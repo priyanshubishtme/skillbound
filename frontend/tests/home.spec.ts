@@ -21,17 +21,17 @@ for (const width of [375, 1440]) {
     await expect(page.getByText(/set of reusable instructions/)).toBeVisible();
     await page.getByText("Back to top").click();
     await expect(page.locator("h1")).toBeInViewport();
-    await page.getByText("Start building").click();
+    await page.getByRole("link", { name: "Write a prompt" }).click();
     await expect(page.locator("#task")).toBeInViewport();
     expect(errors).toEqual([]);
   });
 }
 
 for (const path of ["/#brief", "/brief"]) {
-  test("Download a private brief from " + path, async ({ page }) => {
+  test("Download a private prompt from " + path, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(path);
-    const download = page.getByRole("button", { name: "Download brief" });
+    const download = page.getByRole("button", { name: "Download .txt" });
     await expect(download).toBeDisabled();
     await page.locator("#task").fill("   ");
     await expect(download).toBeDisabled();
@@ -43,10 +43,33 @@ for (const path of ["/#brief", "/brief"]) {
     await download.focus();
     await page.keyboard.press("Enter");
     const result = await file;
-    expect(result.suggestedFilename()).toBe("skill-brief.txt");
+    expect(result.suggestedFilename()).toBe("my-prompt.txt");
     const text = await readFile(await result.path(), "utf8");
-    expect(text).toContain("Agent: Cursor");
+    expect(text).toContain("I’m using Cursor.");
     expect(text).toContain("Write my zebra checklist");
     expect(requests.join("")).not.toContain("zebra");
   });
 }
+
+test("Build and copy a prompt with all three details", async ({ page }) => {
+  await page.addInitScript(() => {
+    let value = "";
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text: string) => { value = text; },
+        readText: async () => value,
+      },
+    });
+  });
+  await page.goto("/brief");
+  await page.getByRole("button", { name: "Review code" }).click();
+  await page.getByRole("button", { name: "Codex" }).click();
+  await page.locator("#rule").fill("Leave my files unchanged.");
+  await expect(page.locator(".meter strong")).toHaveText("3 / 3");
+  await page.getByRole("button", { name: "Copy prompt" }).click();
+  await expect(page.getByRole("status")).toContainText("Copied");
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain("Review my changes");
+  expect(copied).toContain("Codex");
+  expect(copied).toContain("Leave my files unchanged.");
+});

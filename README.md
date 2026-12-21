@@ -1,8 +1,8 @@
 # find-skills
 
 Phase 1 provides the landing page, five-step illustrated walkthrough, FAQ and
-a downloadable task brief. The editor at /brief and the homepage use the same
-component. The brief is plain text and stays local. No token is needed.
+a live prompt editor. The editor at /brief and the homepage use the same
+component. Preview, copy or save the plain text prompt locally. No token is needed.
 
 Change the display name in frontend/config/brand.ts. The book mark is in
 frontend/components/Identity.tsx and the tab icon is frontend/app/icon.svg.
@@ -60,3 +60,4 @@ used in Phase 1. The production UI serves local fonts and art. The API rejects
 unknown hosts and writes, and has no upload, search or scan routes.
 See [the roadmap](docs/roadmap.md) for the proposed risk policy, review process,
 discovery fallbacks and remaining public deployment requirements.
+
