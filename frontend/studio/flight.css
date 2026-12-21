@@ -45,3 +45,20 @@
   .studio .flight p { font-size:13px; margin:12px }
   .flight-head b { font-size:22px }
 }
+.scene { position:relative; overflow:hidden; isolation:isolate }
+.scene .depth-art {
+  position:absolute; inset:-12% 0; z-index:-1;
+  background-position:center; background-size:cover;
+  transform:translateY(calc(8% * var(--shift,0))) scale(calc(1 + .06 * var(--shift,0)));
+}
+.scene h1 { transform:translateY(calc(-12px * var(--shift,0))) }
+.scene::after {
+  content:"✦"; position:absolute; color:#ffdc7b; font-size:clamp(24px,4cqw,65px);
+  text-shadow:0 0 18px #ffce61; top:18%; right:9%;
+  animation:drift 2.3s var(--ease) alternate 2; pointer-events:none;
+}
+@keyframes drift { to { transform:translate(6px,14px) rotate(30deg) scale(.72) } }
+.score-result { animation:arrive .4s var(--ease) }
+@media(prefers-reduced-motion:reduce) {
+  .scene .depth-art,.scene h1 { transform:none }
+}

@@ -28,6 +28,7 @@ export async function api<T>(path:string, data?:object, key=""):Promise<T> {
     body:upload ? data : data ? JSON.stringify(data) : undefined,
     signal:AbortSignal.timeout(115000),
   });
+  if(response.status===429)throw Error("Request limit reached. Try again in "+(response.headers.get("Retry-After")||"60")+" seconds.");
   if(response.status===401){location.replace("/login");throw Error("Sign in again.")}
   const result = await response.json().catch(()=>null);
   if (!response.ok || !result) throw Error(result?.detail || "Local API unavailable. Check the Python service.");

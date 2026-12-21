@@ -38,6 +38,8 @@ export function FlightMap({stage,completed,select,outcomes,scanning,caption}:Pro
   },[visible,run]);
   const focus=tour<0?stage:tour;
   const [manual,setManual]=useState(false);
+  useEffect(()=>{setManual(true)},[stage]);
+  useEffect(()=>{if(visible)setManual(false)},[visible]);
   const active=manual?stage:focus;
   return <div className="flight" ref={box} data-visible={visible}>
     <div className="flight-head">
@@ -47,7 +49,7 @@ export function FlightMap({stage,completed,select,outcomes,scanning,caption}:Pro
     <div className="ocean">
       <svg viewBox="0 0 900 430" role="img" aria-label="Illustrated route from California to India, Japan and Brazil">
         <defs>
-          <marker id={marker} viewBox="0 0 12 12" refX="10" refY="6" markerWidth="5" markerHeight="5" orient="auto">
+          <marker id={marker} viewBox="0 0 12 12" refX="19" refY="6" markerWidth="6" markerHeight="6" orient="auto">
             <path d="M0 0 12 6 0 12 3 6Z" fill="#162d2a"/>
           </marker>
         </defs>
@@ -58,7 +60,7 @@ export function FlightMap({stage,completed,select,outcomes,scanning,caption}:Pro
         {stops.map((stop,i)=>active>=i||completed[i]?
           <path key={stop.name} d={stop.path} className={active===i?"leg current":"leg"}
             pathLength="1" markerEnd={"url(#"+marker+")"}/>:null)}
-        <g key={run+"-"+active} className="paper-plane">
+        <g key={run+"-"+active+"-"+visible} className="paper-plane" aria-hidden="true">
           <path d="M-14 -12 19 0 -14 12 -8 0Z" fill="#ffca52" stroke="#132a29" strokeWidth="2"/>
           <path d="M-8 0H10" stroke="#132a29" strokeWidth="2"/>
           <animateMotion path={stops[active].path} dur="1.12s" fill="freeze" rotate="auto"/>

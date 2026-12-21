@@ -15,7 +15,7 @@ import { Logo } from "../components/Identity";
 import { Brief } from "../components/Brief";
 
 const labels = ["Find a skill","Library","Scan","Build","Test","Prompt templates","Write a prompt","Settings"];
-const covers:Record<Page,string>={find:"atlas", library:"skills-960", scan:"night", build:"agent-960", test:"night", prompts:"skills-960", brief:"atlas", settings:"night"};
+const covers:Record<Page,string>={find:"atlas", library:"skills-960", scan:"night", build:"agent-960", test:"flight", prompts:"skills-960", brief:"atlas", settings:"night"};
 
 const views={brief:Brief,find:Find, library:Library, scan:Safety, build:Build, test:Testing, prompts:Prompts, settings:Settings};
 
@@ -53,6 +53,18 @@ export function Studio({initial="find"}:{initial?:Page}){
     const timer=window.setTimeout(()=>state.setKey(""),15*60*1000);
     return ()=>window.clearTimeout(timer);
   },[state.key,state.setKey]);
+  useEffect(()=>{
+    const scene=document.querySelector<HTMLElement>(".scene");
+    const media=matchMedia("(prefers-reduced-motion: no-preference)");
+    if(!scene || !media.matches)return;
+    function scroll(){
+      const y=Math.max(0,Math.min(1,window.scrollY/430));
+      scene?.style.setProperty("--shift",String(y));
+    }
+    scroll();
+    window.addEventListener("scroll",scroll,{passive:true});
+    return ()=>window.removeEventListener("scroll",scroll);
+  },[page]);
   const s={...state,go};
   return <section data-page={page} className="studio" id="studio" aria-label="Skill workspace">
     <div className="studio-head"><Logo/><a href="/">Home ↗</a>
@@ -62,7 +74,7 @@ export function Studio({initial="find"}:{initial?:Page}){
         onClick={e=>{if(!e.ctrlKey&&!e.metaKey){e.preventDefault();go(target)}}}>
         {i<5 && <small>0{i+1}</small>} {labels[i]}</a>)}
     </div>
-    <div className="scene" key={page} style={{backgroundImage:"linear-gradient(90deg,#16130eef,transparent 75%),url(/"+covers[page]+".webp)"}}>
+    <div className="scene" key={page} ><div className="depth-art" style={{backgroundImage:"linear-gradient(90deg,#16130eef,transparent 75%),url(/"+covers[page]+".webp)"}}/>
       <div><small>✦ &nbsp; {pages.indexOf(page)<5?"SKILL WORKSHOP":"STUDIO"}</small>
       <h1>{labels[pages.indexOf(page)]}</h1></div>
     </div>
@@ -72,7 +84,7 @@ export function Studio({initial="find"}:{initial?:Page}){
     {pages.map(target=>{
       const View=views[target];
       return <div key={target+(target==="test"?s.result?.ticket:"")} hidden={target!==page}>
-        <View key={target==="brief"?s.template:target} s={s}/>
+        {(target!=="settings"||page==="settings") && <View key={target==="brief"?s.template:target} s={s}/>}
       </div>;
     })}
   </section>;

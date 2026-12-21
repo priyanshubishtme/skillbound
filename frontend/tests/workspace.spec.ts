@@ -39,6 +39,15 @@ test("Complete a questionnaire and verify the scanned ZIP", async ({page})=>{
   expect(text).toContain("Share private data");
   await click("Test this skill →");
   await expect(workspace.getByText("Review checklist")).toBeVisible();
+  const route=workspace.locator(".flight:visible");
+  await expect(route.getByText("Replay ↻")).toBeHidden();
+  await workspace.getByLabel("Without skill",{exact:true}).fill("Summary only");
+  await workspace.getByLabel("With skill",{exact:true}).fill("Actions and owners");
+  for(const select of await workspace.locator("select:visible").all())await select.selectOption("b");
+  await expect(route.getByText("Skill wins")).toBeVisible();
+  await route.getByText("Missing input").click();
+  await expect(workspace.getByText(/One required input is missing/)).toBeVisible();
+  await expect(route.getByText("Skill wins")).toBeVisible();
 });
 
 test("Block untrusted instructions during upload",async({page})=>{

@@ -1,3 +1,4 @@
+import { FlightMap } from "./FlightMap";
 import { useState, useEffect } from "react";
 import { api, Props } from "./state";
 
@@ -50,7 +51,17 @@ export function Testing({s}:Props){
   const current=results[index] || {a:"",b:"",verdict:"",assisted:""};
   const criteria=["Completes the task","Respects "+(result?.rule||"all stated limits"),
     "Matches "+(result?.style||"the requested format")];
-  const matrix=<div className="matrix">
+  const outcomes=tests.map((_,i)=>{
+    const grades=criteria.map((_,n)=>ticks[i+"-"+n]);
+    if(!grades.every(Boolean)) return results[i]?.a && results[i]?.b ? "Ready to score" : "Pending";
+    const score=(side:string)=>grades.filter(x=>x===side||x==="both").length;
+    return score("a")===score("b")?"Tie":score("a")>score("b")?"Baseline wins":"Skill wins";
+  });
+  const completed=outcomes.map(value=>value.endsWith("wins")||value==="Tie");
+  const matrix=<>
+    <FlightMap stage={index} select={choose} completed={completed} outcomes={outcomes}
+      caption={completed.filter(Boolean).length+" of 3 scored. Choose a stop to switch scenario."}/>
+    <div className="matrix">
     <table><caption>Test matrix</caption><thead><tr><th>Scenario</th><th>Baseline</th><th>With skill</th><th>Winner</th></tr></thead>
     <tbody>{["Typical task","Missing input","Boundary"].map((name,i)=>{
       const scores=criteria.map((_,n)=>ticks[i+"-"+n]);
@@ -62,7 +73,7 @@ export function Testing({s}:Props){
         <td>{complete?(a===b?"Tie":a>b?"Baseline":"Skill"):"Pending"}</td></tr>
     })}</tbody></table>
     <p>Run each scenario twice, once without the skill and once with it. Each criterion you mark as met earns that answer one point.</p>
-  </div>;
+  </div></>;
   if(!result || result.report.score>=70) return <><h2>Test your skill.</h2>{matrix}
     <div className="pair"><article className="paper"><h3>1. Prepare a skill</h3><p>Build a folder and review the scan. Return here with that result in this tab.</p>
     <button className="button" onClick={()=>s.go("build")}>Open builder →</button></article>
@@ -94,6 +105,7 @@ export function Testing({s}:Props){
           <option value="both">Both</option><option value="a">Without skill only</option>
           <option value="b">With skill only</option><option value="none">Neither</option>
         </select></label>)}
+    {completed[index] && <div role="status" className="score-result">{outcomes[index]} · {completed.filter(Boolean).length} of 3 scenarios scored. <button className="plain" onClick={()=>document.querySelector("[data-page=test] .flight")?.scrollIntoView({block:"center"})}>View route ↑</button></div>}
     </article>
   </>;
 }

@@ -1,3 +1,4 @@
+import { FlightMap } from "./FlightMap";
 import { useState } from "react";
 import { api, Props, Report, risk, Scan } from "./state";
 
@@ -80,11 +81,9 @@ export function Safety({s}:Props){
         }}/>
     </details>
     <section className="network">
-      <div className="atlas">
-        <h3>Network references</h3>
-        <img src="/earth.svg" alt="" />
-        <div>{first ? first.report.hosts.length+" domains listed" : "Awaiting a scan"}</div>
-      </div>
+      <FlightMap key={first?.ticket||"empty"} stage={first?2:0}
+        completed={[!!first,!!first,!!first]} scanning={!!s.busy}
+        caption={first?first.report.hosts.length+" referenced domains.":"Scan a source to see the findings."}/>
       <aside className="dark">
         <small>STATIC ANALYSIS</small>
         <h3>{first ? first.name : "No scan yet"}</h3>
