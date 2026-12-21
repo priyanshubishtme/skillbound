@@ -15,3 +15,6 @@ next-env.d.ts
 *.pem
 *.key
 coverage/
+
+.studio-next/
+out/

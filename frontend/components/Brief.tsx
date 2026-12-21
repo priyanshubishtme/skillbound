@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import type { Props } from "../studio/state";
 import { Arrow } from "./Identity";
 import "./brief.css";
 
@@ -30,15 +31,21 @@ function Progress({ items }: { items: boolean[] }) {
   </aside>;
 }
 
-export function Brief() {
+export function Brief({s}:Props) {
+  const [details,update]=useState<Record<string,string>>({});
+  const modal=useRef<HTMLDialogElement>(null);
+  const [custom,edit]=useState<string|null>(null);
+  const fields = ["Audience","Context and source material","Deliverable","Tone and style","References","Quality checks","Length or deadline"];
   const [task, setTask] = useState("");
   const [agent, setAgent] = useState("");
   const [rule, setRule] = useState("");
   const [message, setMessage] = useState("");
-  const ready = Boolean(task.trim());
-  const prompt = [
+  const ready = Boolean((task.trim() || s.template) && (custom===null||custom.trim()));
+  const prompt = custom ?? [
+    s.template,
     agent && "I’m using " + agent + ".",
     task.trim(),
+    ...fields.filter(k=>details[k]?.trim()).map(k=>k+": "+details[k].trim()),
     rule.trim() && "Ground rule: " + rule.trim(),
     "If anything is unclear, ask me before you start.",
   ].filter(Boolean).join("\n\n");
@@ -63,11 +70,12 @@ export function Brief() {
   }
 
   return <section id="brief" className="brief" aria-labelledby="brief-title">
-    <h2 id="brief-title">Write a prompt.</h2>
-    <p>Describe a task, then copy the instructions into your AI agent’s chat. This won’t install a skill.</p>
+    <h2 id="brief-title">Prompt editor</h2>
+    <p>Start from a task or <button className="plain" onClick={()=>s.go("prompts")}>browse templates</button>. Edit the exact text your agent will receive before copying.</p>
     <div className="workspace">
       <Progress items={[ready, Boolean(agent), Boolean(rule.trim())]}/>
-      <div className="editor" onChange={() => setMessage("")}>
+      <div className="editor" onChange={() => {setMessage("");edit(null)}} onClick={e=>{if(e.target instanceof Element && e.target.closest("button"))edit(null)}}>
+        {s.template && <div><b>Template loaded</b> <button className="chip" onClick={()=>s.setTemplate("")}>Remove ×</button></div>}
         <label htmlFor="task">What should your agent do?</label>
         <div className="examples">
           {examples.map(([name, value, drawing]) =>
@@ -88,17 +96,41 @@ export function Brief() {
               {name}
             </button>)}
         </fieldset>
+        <div className="pair">
+        {fields.slice(0,2).map(k=><label key={k}>{k}
+          <input value={details[k]||""} maxLength={900} onChange={e=>update({...details,[k]:e.target.value})}
+            placeholder={k==="Audience"?"Who is this for?":"What should the agent know?"}/></label>)}
+        </div>
+        <label>Deliverable<select value={details.Deliverable||""} onChange={e=>update({...details,Deliverable:e.target.value})}>
+          <option value="">Choose a format</option>
+          {["Markdown report","Working code with tests","Step-by-step guide","Comparison table","Creative brief","JSON"].map(x=><option key={x}>{x}</option>)}
+        </select></label>
+        <details><summary>Style, references and checks</summary>
+          {fields.slice(3).map(k=><label key={k}>{k}
+          <textarea maxLength={900} value={details[k]||""} onChange={e=>update({...details,[k]:e.target.value})}/></label>)}
+        </details>
         <label htmlFor="rule">Ground rule <small>Optional</small></label>
         <input id="rule" maxLength={200} value={rule} onChange={event => setRule(event.target.value)}
           placeholder="For example, ask before editing files."/>
       </div>
       <div className="preview">
-        <h3>Your prompt</h3>
+        <h3>Live preview</h3>
         <p>{ready ? prompt : "Choose an example or type a task to see your instructions here."}</p>
+        <small>{ready?prompt.trim().split(/\s+/).length:0} words</small>
+        <button className="save" disabled={!task.trim()&&!s.template} onClick={()=>modal.current?.showModal()}>Edit full preview ↗</button>
+        {custom!==null && <small>Changing a field resets manual edits.</small>}
         <button className="button" disabled={!ready} onClick={copy}>Copy prompt <Arrow/></button>
         <button className="save" disabled={!ready} onClick={download}>Download .txt <Arrow down/></button>
         <div role="status">{message}</div>
       </div>
     </div>
+    <dialog ref={modal} className="review-modal paper">
+      <label>Final prompt<textarea autoFocus rows={12} value={prompt} onChange={e=>{edit(e.target.value);setMessage("")}}/></label>
+      <div className="toolbar">
+        <button className="button" disabled={!ready} onClick={copy}>Copy edited prompt</button>
+        <button className="chip" onClick={()=>edit(null)}>Restore fields</button>
+        <button className="plain" onClick={()=>modal.current?.close()}>Done</button>
+      </div>{message}
+    </dialog>
   </section>;
 }

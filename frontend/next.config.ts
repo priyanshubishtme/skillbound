@@ -12,11 +12,12 @@ const policy = [
 ].join("; ");
 
 const config: NextConfig = {
+  distDir: process.env.STUDIO_DIST || ".next",
   poweredByHeader: false,
   devIndicators: false,
   images: { unoptimized: true },
   async rewrites() {
-    return [{ source: "/api/:path*", destination: "http://127.0.0.1:8123/api/:path*" }];
+    return [{ source: "/api/:path*", destination: "http://127.0.0.1:"+(process.env.STUDIO_API_PORT||"8123")+"/api/:path*" }];
   },
   async headers() {
     const headers = [

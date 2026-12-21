@@ -1,3 +1,4 @@
+import os
 from routes import api
 from fastapi.exceptions import RequestValidationError
 
@@ -69,7 +70,7 @@ def create_app(limit: WindowLimit | None = None) -> FastAPI:
             response = JSONResponse({"detail": "Body too large or missing length."}, status_code=413)
         elif writes and (request.headers.get("x-workspace") != "local"
                          or request.headers.get("origin", "") not in (
-                             "", "http://127.0.0.1:3088", "http://localhost:3088")):
+                             "", "http://127.0.0.1:3088", "http://localhost:3088", os.getenv("STUDIO_ORIGIN", "http://127.0.0.1:3091"))):
             response = JSONResponse({"detail": "Invalid request origin."}, status_code=403)
         elif request.method != "GET" and not writes:
             response = JSONResponse(

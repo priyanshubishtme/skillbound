@@ -105,3 +105,19 @@
   .network { display:block }
   .studio .gauge { float:none; width:130px; margin:auto }
 }
+.studio .brief { background:none; padding:0 }
+.studio .workspace { grid-template-columns:17fr 48fr 35fr }
+.studio .workspace .preview { min-width:0; gap:14px }
+.studio .preview p { white-space:pre-wrap; max-height:460px; overflow:auto; width:100% }
+.studio .preview .save { margin-top:0 }
+.studio .sample { padding:24px; background:#efe5c7; border-left:5px solid var(--gold); border-radius:12px }
+.studio dialog.review-modal { width:min(800px,92vw); max-height:90svh; overflow:auto }
+@container(max-width:1000px){
+  .studio .workspace { grid-template-columns:57fr 43fr }
+}
+@container(max-width:700px){
+  .studio .workspace { display:block }
+}
+.studio [role=status]:empty { display:none }
+.studio .preview [role=status] { color:var(--ink) }
+

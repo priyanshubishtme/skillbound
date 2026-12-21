@@ -64,7 +64,7 @@ export function Studio({initial="find"}:{initial?:Page}){
     {pages.map(target=>{
       const View=views[target];
       return <div key={target+(target==="test"?s.result?.ticket:"")} hidden={target!==page}>
-        <View s={s}/>
+        <View key={target==="brief"?s.template:target} s={s}/>
       </div>;
     })}
   </section>;
