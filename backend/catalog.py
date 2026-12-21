@@ -30,6 +30,18 @@ ORIGINALS = {
 }
 
 
+TOPICS = json.loads((ROOT / "research.json").read_text(encoding="utf8"))
+for topic in TOPICS:
+    ORIGINALS[topic["id"]] = ("Research", topic["title"]+" · "+topic["deliverable"], topic["workflow"])
+
+RESEARCH = re.compile(
+    r"(?:^|-)(?:research(?:er)?|literature|academic|arxiv|scholar|semantic-scholar|pubmed|"
+    r"bibliography|citation[s]?|meta-analysis|systematic-review|fact-check(?:er|ing)?|"
+    r"survey-(?:design|generation|analysis)|competitive-analysis|statistical-analysis|"
+    r"experiment-design|data-analysis|patent-search|user-interviews?)(?:-|$)"
+)
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -63,6 +75,8 @@ def inventory():
             ("Marketing", "seo|marketing|campaign"),
             ("Data", "spreadsheet|xlsx|analytics")
         ) if re.search(words, name)), "Community")
+        if RESEARCH.search(name.lower()):
+            category = "Research"
         yield dict(id="directory-"+fingerprint, hash=fingerprint, source=repo,
                    category=category, name=name, route="skills.sh directory",
                    description=FEATURES.get(name, f"{name.replace('-', ' ').capitalize()} from {repo}. Verify the repository and scan before use."),
@@ -88,6 +102,7 @@ FEATURES = {
 }
 LEADERS = json.loads((ROOT / "directory.json").read_text(encoding="utf8"))
 DIRECTORY = json.loads((ROOT / "sitemap.json").read_text(encoding="utf8"))
+DIRECTORY += json.loads((ROOT / "research_links.json").read_text(encoding="utf8"))
 ITEMS = {row["id"]: row for row in inventory()}
 set_leaders = set(LEADERS)
 FEATURED = [row for row in ITEMS.values() if not row["id"].startswith("directory-")

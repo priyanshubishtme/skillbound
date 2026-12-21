@@ -64,3 +64,13 @@ def test_limited_scan_excludes_auxiliary_files(monkeypatch):
     item, data = fetch("", url, instructions_only=True)
     assert item["omitted"] == 1
     assert list(data) == ["SKILL.md"]
+
+
+def test_research_topics_are_buildable():
+    from catalog import ITEMS, TOPICS, browse, original
+    assert len({t["id"] for t in TOPICS}) == len(TOPICS) == 12
+    assert browse("", category="Research")["total"] > 200
+    for topic in TOPICS:
+        assert ITEMS[topic["id"]]["category"] == "Research"
+        assert topic["workflow"] in original(topic["id"])
+        assert browse(topic["query"], category="Research")["total"], topic["query"]

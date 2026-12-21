@@ -13,7 +13,7 @@ export const follow:Record<string,string[]> = {
   UI:["Typography","Components","Accessibility"],
   UX:["Navigation","Onboarding","Usability"],
   Coding:["Review a diff","Fix a bug","Write tests"],
-  Research:["Compare sources","Check facts","Literature review"],
+  Research:["Compare sources","Check facts","Literature review","User interviews","Market research","Survey design","Experiment design","Citation audit","Policy evidence","Paper analysis","Research synthesis","Data analysis","Competitive analysis"],
   "Problem solving":["Choose an option","Find a root cause"],
   Data:["Audit a spreadsheet","Compare trends"],
   Writing:["Meeting notes","Article","Documentation"],
@@ -53,4 +53,3 @@ export const icons=[
   "M3 9h6l11-5v16L9 15H3zM7 15l2 6",
   "M4 12h.5m7 0h.5m7 0h.5",
 ];
-

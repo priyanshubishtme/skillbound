@@ -9,7 +9,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from builder import Build, Text, authorize, build, export, record_scan
-from catalog import search, browse
+from catalog import search, browse, TOPICS
 from discovery import discover, fetch, locate
 from models import client
 from safety import LIMIT, require, unpack, validate, valid_path
@@ -20,6 +20,11 @@ api = APIRouter(prefix="/api")
 @api.get("/library")
 def library(q: str = Query("", max_length=120)):
     return search(q)
+
+
+@api.get("/research")
+def research():
+    return {"topics": TOPICS, "total": browse("", category="Research")["total"]}
 
 
 @api.get("/directory")

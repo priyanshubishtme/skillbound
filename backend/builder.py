@@ -13,7 +13,7 @@ from typing import Annotated
 from pydantic import BaseModel, Field, StringConstraints
 
 from reuse import rights, passages, recommend
-from catalog import ORIGINALS
+from catalog import ORIGINALS, TOPICS
 from safety import inspect, require, valid_path
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, max_length=900)]
@@ -147,7 +147,8 @@ def build(request, model=None):
         label = re.sub(r"[^a-zA-Z0-9 ._-]", "-", row["name"])[:100]
         url = row["url"] or "local"
         if row["key"] in ORIGINALS:
-            url = "https://github.com/priyanshubishtme/find-skills/blob/HEAD/backend/catalog.py"
+            filename = "research.json" if any(t["id"] == row["key"] for t in TOPICS) else "catalog.py"
+            url = "https://github.com/priyanshubishtme/find-skills/blob/main/backend/" + filename
         use = "Workflow included" if row["key"] in ORIGINALS else "Reference only. No text reused"
         if row["selected"]:
             numbers = ", ".join(part["id"] for part in row["selected"])
