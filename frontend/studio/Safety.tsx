@@ -17,6 +17,7 @@ export function Verdict({report:r}:{report:Report}){
     <h3>Risk score · {risk(r.score)}</h3>
     <p>{new Date(r.scanned).toLocaleString()} · {r.files} files · {r.count} findings</p>
     <p>{r.score>=70?"High risk. Blocked from building and export.":"A low score cannot guarantee safety."}</p>
+    <p>{r.coverage} {r.caveat}</p>
     <details><summary>Files inspected ({r.files})</summary>
       {r.inventory.map(file=><p key={file}>{file}</p>)}
     </details>

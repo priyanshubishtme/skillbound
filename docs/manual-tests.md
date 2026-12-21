@@ -42,3 +42,15 @@ a download from that scan.
 - Try the meeting notes example on Test. Switch tasks and verify separate grades. The map belongs only on Scan.
 - Pick Review loop and JSON. Open the prompt editor and confirm that the preview parses as JSON.
 - Sign up locally. Choose two catalog entries, save them in Settings and sign out. Log back in, restore the saved list and confirm the selection in Library.
+
+## WordPress Playground
+
+The [bakery blueprint](wordpress.blueprint.json) is a hand-authored response to the [workshop prompt](../frontend/config/workshop.md#wordpress-acceptance-exercise). It installs a disposable block theme. It is separate from the generated agent skill ZIP. Run in an isolated environment, with no existing site or database mounted.
+
+```sh
+npx --yes @wp-playground/cli@3.1.72 server --port=9418 --blueprint=docs/wordpress.blueprint.json
+```
+
+Wait for Playground to finish installing, then open http://127.0.0.1:9418/. Stop it after testing. Use Tab to focus Bakes, then Visit. Check the three product cards stack at 375 and 774 pixels and form three columns at 1440 pixels. Confirm placeholders remain for business details and scroll width equals viewport width. See the [mobile](wordpress-mobile.png) and [desktop](wordpress-desktop.png) reference renders.
+
+For a separate skill generation check, run frontend/tests/guide.spec.ts. It sends the WordPress task from the prompt library to Build, opts into TESTS.md and checks the scanned result. For large external skill folders use instructions-only inspection deliberately. Never treat that as verification of omitted files.

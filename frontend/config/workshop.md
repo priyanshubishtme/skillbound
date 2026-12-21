@@ -25,7 +25,7 @@ An original with an exact category, one name token and one description term scor
 
 Use /library to browse spines, arrow through the shelf or switch to a list. Type to filter locally. Search online shares the entered query with public providers. Do not search for secrets. Review each result's source and search activity before selecting up to five.
 
-The cached index includes bundled workflows, pinned repository metadata and GitHub-backed skills.sh listings. The [refresh job](../../docs/deploy.md#refresh-discovery) runs separately from user searches. Live discovery streams cached results, GitHub code search with a server token or public repository search, the Vercel Labs Git tree via a shallow clone and optional authenticated skills.sh search. Failure of a provider leaves other results available. Use the directory pages to browse beyond the featured shelf. A directory link can change or fail to resolve. Import a specific public folder, Markdown file or ZIP as a fallback.
+The cached index includes bundled workflows, pinned repository metadata and GitHub-backed skills.sh listings. The [refresh job](../../docs/deploy.md#refresh-discovery) runs separately from user searches. Live discovery streams cached results, GitHub code search with a server token or public repository search, the Vercel Labs Git tree via a shallow clone and optional authenticated skills.sh search. Failure of a provider leaves other results available. The featured shelf supplies Find and the builder picker. Switch to Full directory for the larger sitemap index, with 12 results per page and prefix matching across the indexed fields. Select an entry, then use Scan selected or Scan shortlist inside Build. Use Check SKILL.md only for a deliberately narrower review. The bookshelf accepts left and right arrow keys, swipes or the navigation buttons. A directory link can change or fail to resolve. Import a specific public folder, Markdown file or ZIP as a fallback.
 
 ## Scan and decide
 
@@ -33,7 +33,7 @@ A GitHub repository link opens a folder chooser when needed. Paste a precise ski
 
 For oversized repositories choose the instructions-only option on a library entry. Only SKILL.md and its applicable terms are requested for inspection. Excluded code, assets and other files have no safety verdict. Do not infer that the whole package is safe.
 
-SkillSpector runs without an LLM. Local rules inspect hidden text, credential handling, command execution and network behavior. Incomplete scans fail closed. A domain in text is not evidence of a connection. Map locations are illustrative. Activity totals describe only the current tab.
+SkillSpector runs without an LLM. Local rules inspect hidden text, credential handling, command execution and network behavior. Incomplete scans fail closed. Check the coverage count and unresolved references. A missing reference can mean a file was left out or an instruction refers to something the agent is expected to create. A domain in text is not evidence of a connection. Map locations are illustrative. Activity totals describe only the current tab.
 
 Severity bases are info 0, low 10, medium 30, high 70 and critical 95. Unknown severity defaults to 70. Use the highest base and add five per additional distinct finding, at most 20 extra, capped at 100. The report displays up to 60 highest-priority findings.
 
@@ -68,6 +68,6 @@ Try WordPress bakery → Use example → Use task in builder in Prompt templates
 
 ## Access and data
 
-Guests can use local tools. Membership saves up to five indexed IDs on request. Sign-out and reload clear the editor. Hosted membership requires an invitation. Sessions and scan tickets expire within an hour and end on server restart. Passwords are salted and hashed. Hosted HTTPS protects transport. Usernames and saved IDs are readable by the database operator. Protect the volume and backups. Never put API tokens in skill files, search terms or browser storage.
+Guests can use local tools. Membership saves up to five indexed IDs on request. Sign-out and reload clear the editor. Hosted membership requires an invitation. Sessions and scan tickets expire within an hour and end on server restart. Member passwords use Argon2id. The private owner credential uses bcrypt. Sign-in and signup share six attempts per minute. The single-server deployment shares a per-minute budget of 60 API requests including 14 writes or live searches and five model requests. External provider quotas and charges are separate. Hosted HTTPS protects transport. Usernames and saved IDs are readable by the database operator. Protect the volume and backups. Never put API tokens in skill files, search terms or browser storage.
 
 See [deployment and secret handling](../../docs/deploy.md) and [manual checks](../../docs/manual-tests.md).

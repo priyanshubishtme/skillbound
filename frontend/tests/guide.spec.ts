@@ -20,7 +20,7 @@ test("Read the field guide and open the full directory",async({page})=>{
 test("Generate the WordPress workshop skill and a test plan",async({page})=>{
   test.setTimeout(95000);
   await page.goto("/prompts");
-  await page.getByText("WordPress bakery",{exact:true}).click();
+  await page.getByRole("button",{name:/WordPress bakery/}).click();
   await page.getByText("Use example",{exact:true}).click();
   await expect(page.locator("pre:visible")).toContainText("neighborhood bakery");
   await page.getByText("Use task in builder →").click();

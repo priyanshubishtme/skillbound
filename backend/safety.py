@@ -132,8 +132,13 @@ def inspect(files, name):
     finally:
         SCANNERS.release()
     complete = report.get("analysis_completeness", {})
-    require(complete.get("fully_inspected_files", 0) >= len(files) and report.get("execution_successful") and complete.get("is_complete")
-            and not report.get("suppressed_count"), "Incomplete scan. Export blocked.", 422)
+    inspected = int(complete.get("fully_inspected_files") or 0)
+    missing = any(entry.get("reason_code") == "reference_missing"
+                  for entry in complete.get("ledger_exceptions", []) if isinstance(entry, dict))
+    coverage = f"{inspected} of {len(files)} files fully inspected."
+    note = " Some local references could not be resolved." if missing else ""
+    require(inspected >= len(files) and report.get("execution_successful") and complete.get("is_complete")
+            and not report.get("suppressed_count"), "Incomplete scan. Export blocked. " + coverage + note, 422)
     findings = list(local_rules(files))
     for issue in report["issues"]:
         level = str(issue.get("severity", "high")).lower()
@@ -151,5 +156,5 @@ def inspect(files, name):
     hosts = {m.lower() for data in files.values()
              for m in re.findall(r"https?://([a-zA-Z0-9.-]{1,180})", data.decode(), re.I)
              if "." in m}
-    return dict(inventory=sorted(files), hosts=sorted(hosts)[:30], score=score, findings=unique[:60], count=len(unique), hash=fingerprint,
+    return dict(coverage=coverage, caveat=note.strip(), inventory=sorted(files), hosts=sorted(hosts)[:30], score=score, findings=unique[:60], count=len(unique), hash=fingerprint,
                 scanned=datetime.now(timezone.utc).isoformat(), files=len(files))
