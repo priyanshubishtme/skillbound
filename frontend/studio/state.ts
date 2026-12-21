@@ -6,7 +6,7 @@ export type Book = {
   id:string; name:string; category:string; description:string; source:string; hash:string;
   license:string; url?:string; stars?:number; updated?:string; route:string; tools?:string;
 };
-export type Report = {
+export type Report = {hosts:string[];
   hash:string; score:number; count:number; scanned:string; files:number;
   findings:{file:string;line?:number;level:string;reason:string}[];
 };

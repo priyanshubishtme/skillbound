@@ -31,16 +31,22 @@ export function Verdict({report:r}:{report:Report}){
 }
 
 export function Safety({s}:Props){
+  const [choices,list]=useState<{name:string;url:string}[]>([]);
   const [url,change]=useState("");
   const [note,setNote]=useState("");
   const first=s.scans[0];
+  async function scan(link:string){
+    list([]);setNote("");
+    s.addScan(await api<Scan>("scan",{url:link}));
+  }
   return <>
-    <h2>Safety check.</h2>
-    <p>Scan a public GitHub skill folder, SKILL.md or a folder or a single-skill ZIP. UTF-8 text only, up to 40 files and 512 KB.</p>
+    <h2>Inspect a skill</h2>
+    <p>Paste a public GitHub repository, folder or file link. You can also upload SKILL.md, a folder or one ZIP. UTF-8 text only, up to 40 files and 512 KB.</p>
     <div className="toolbar">
-      <input aria-label="Public GitHub folder" placeholder="https://github.com/owner/repo/tree/main/skill" value={url} onChange={e=>change(e.target.value)}/>
+      <input aria-label="Public GitHub folder" placeholder="https://github.com/owner/repo/tree/main/skill" value={url} onChange={e=>{list([]);change(e.target.value)}}/>
       <button className="button" disabled={!url.trim()||!!s.busy} onClick={()=>s.run("Inspecting repository…",async()=>{
-        s.addScan(await api<Scan>("scan",{url}));setNote("");
+        const options=await api<typeof choices>("locate",{url});
+        if(options.length)list(options);else await scan(url);
       })}>Scan link</button>
       <input type="file" aria-label="Upload skill" accept=".zip,.md" disabled={!!s.busy} onChange={e=>{
         const file=e.target.files?.[0]; if(!file)return;
@@ -52,6 +58,10 @@ export function Safety({s}:Props){
         });
       }}/>
     </div>
+    {choices.length>0 && <article className="paper"><h3>Choose a folder to scan</h3>
+      <div className="passages">{choices.map(c=><button key={c.url} className="line" disabled={!!s.busy}
+        onClick={()=>s.run("Scanning "+c.name+"…",()=>scan(c.url))}>{c.name} ↗</button>)}</div>
+    </article>}
     <details>
       <summary>Choose a local skill folder</summary>
       <p>Choose just the skill folder. All files inside it will be sent to the local scanner.</p>
@@ -69,9 +79,24 @@ export function Safety({s}:Props){
           });
         }}/>
     </details>
+    <section className="network">
+      <div className="atlas">
+        <h3>Network references</h3>
+        <img src="/earth.svg" alt="" />
+        <div>{first ? first.report.hosts.length+" domains listed" : "Awaiting a scan"}</div>
+      </div>
+      <aside className="dark">
+        <small>STATIC ANALYSIS</small>
+        <h3>{first ? first.name : "No scan yet"}</h3>
+        <p>{first ? first.report.files+" files inspected · "+first.report.count+" findings" : "Scan a source to review risk, license and referenced hosts."}</p>
+        {first && <p>{first.license} · {first.parts.length} eligible passages</p>}
+        <div className="hosts">{first?.report.hosts.map(host=><div key={host}>{host}</div>)}</div>
+        <p>URLs in files do not prove network activity. No locations are inferred.</p>
+      </aside>
+    </section>
     {first ? <div className="split reverse">
       <div>
-        <h3>{first.name}</h3>
+        <h3>Inspection report</h3>
         <Verdict key={first.ticket} report={first.report}/>
         {s.key && <button className="plain" onClick={()=>s.run("Explaining findings…",async()=>{
           setNote((await api<{text:string}>("model",{ticket:"",mode:"explain",text:JSON.stringify(first.report.findings).slice(0,4800)},s.key)).text);

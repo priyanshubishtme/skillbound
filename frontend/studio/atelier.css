@@ -91,3 +91,17 @@
 .studio .passages label:has(:checked) { background:#faedc3; border-color:var(--gold) }
 .studio .passages small { margin-bottom:6px; font-weight:750 }
 #output { padding-top:20px }
+.network { display:grid; grid-template-columns:1.7fr 1fr; gap:18px; margin-top:22px }
+.atlas { background:linear-gradient(130deg,#fbf9ec,#f7e5af); padding:24px; position:relative; border-radius:20px; border:1px solid #c7bfaa }
+.atlas h3 { margin:0 }
+.atlas img { width:100%; margin:auto; max-height:330px; object-fit:contain }
+.atlas div { background:var(--ink); color:white; width:fit-content; padding:6px 14px; border-radius:30px; font-size:14px }
+.network .dark { align-self:stretch; background:#182626; min-width:0 }
+.network small { color:#efc454 }
+.hosts { max-height:140px; overflow:auto; color:var(--gold) }
+.studio .gauge { float:right; width:32%; margin:12px; }
+.studio .gauge strong { font-size:clamp(19px,2.5cqw,36px) }
+@container(max-width:800px){
+  .network { display:block }
+  .studio .gauge { float:none; width:130px; margin:auto }
+}

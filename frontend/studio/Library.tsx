@@ -66,7 +66,7 @@ export function Library({s}:Props){
   function shift(delta:number){move(Math.min(rows.length-1,Math.max(0,current+delta)))}
   const offset=list?Math.floor(current/10)*10:Math.max(0,current-5);
   return <>
-    <h2>Skill library.</h2>
+    <h2>Explore {rows.length} {rows.length===1?"skill":"skills"}</h2>
     <div className="toolbar">
       <input type="search" placeholder="Search skills" aria-label="Search skills" maxLength={72}
         value={s.query} onChange={e=>{s.setQuery(e.target.value);move(0);s.setLogs([])}}/>
@@ -118,7 +118,7 @@ export function Library({s}:Props){
         <p>{book.source} · {book.route} · {book.license}</p>
         <p>{book.updated && book.stars!==undefined ? book.stars.toLocaleString()+" repo stars · Last push "+book.updated:"No repository metrics"}</p>
         <p>{book.tools || "Check upstream requirements before use."}</p>
-        <p>{book.source==="Original"?"Markdown for Claude Code, Codex or Cursor":"External sources are linked only. Check agent support upstream."}</p>
+        <p>{book.source==="Original"?"Markdown for Claude Code, Codex or Cursor":"Eligible passages can be reused after scanning the source and checking its license."}</p>
         {book.url && <a className="plain" href={book.url} target="_blank" rel="noreferrer">View source ↗</a>}
       </dialog>
     </> : <p>No matches. Clear the filters or try a public search.</p>}
@@ -126,10 +126,12 @@ export function Library({s}:Props){
       {s.selected.map(b=><button className="chip" key={b.id} onClick={()=>select(b)}>{b.name} ×</button>)}
       <button className="button" disabled={!!s.busy || !s.selected.length} onClick={()=>s.run("Scanning selection…",async()=>{
         s.go("scan");
+        const failures=[];
         for(const b of s.selected){
-          const row=await api<Scan>("scan",{key:b.id,url:b.url||""});
-          s.addScan(row);
+          try { s.addScan(await api<Scan>("scan",{key:b.id,url:b.url||""})); }
+          catch(e){failures.push(b.name+": "+(e instanceof Error ? e.message:"Unavailable"))}
         }
+        if(failures.length)throw Error(failures.join(" · "));
       })}>Scan selected ({s.selected.length}) →</button>
     </div>
   </>;

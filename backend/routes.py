@@ -9,7 +9,7 @@ from pydantic import BaseModel
 
 from builder import Build, Text, authorize, build, export, record_scan
 from catalog import search
-from discovery import discover, fetch
+from discovery import discover, fetch, locate
 from models import client
 from safety import LIMIT, require, unpack, validate, valid_path
 
@@ -29,6 +29,14 @@ def live(q: str = Query(min_length=2, max_length=72, pattern=r"^[a-zA-Z0-9 +.#_-
 class Source(BaseModel):
     key: Text = ""
     url: Text = ""
+
+
+@api.post("/locate")
+def folders(source: Source):
+    try:
+        return locate(source.url)
+    except (httpx.HTTPError, ValueError, KeyError):
+        raise HTTPException(502, "Unable to list public skills. Try a ZIP instead.")
 
 
 @api.post("/scan")

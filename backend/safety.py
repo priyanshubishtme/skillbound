@@ -139,5 +139,8 @@ def inspect(files, name):
     score = max([weights.get(f["level"], 70) for f in unique] or [0])
     score = min(100, score + min(20, max(0, len(unique)-1)*5))
     fingerprint = digest(json.dumps({p: digest(v) for p, v in files.items()}, sort_keys=True).encode())
-    return dict(score=score, findings=unique[:60], count=len(unique), hash=fingerprint,
+    hosts = {m.lower() for data in files.values()
+             for m in re.findall(r"https?://([a-zA-Z0-9.-]{1,180})", data.decode(), re.I)
+             if "." in m}
+    return dict(hosts=sorted(hosts)[:30], score=score, findings=unique[:60], count=len(unique), hash=fingerprint,
                 scanned=datetime.now(timezone.utc).isoformat(), files=len(files))

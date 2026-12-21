@@ -36,6 +36,11 @@ def github(endpoint, params=None, public_only=False):
 
 
 def parse_link(link):
+    link = link.strip().split("?", 1)[0].split("#", 1)[0]
+    if link.startswith("https://raw.githubusercontent.com/"):
+        pieces = link.split("/", 5)
+        require(len(pieces) == 6, "Invalid GitHub raw URL.")
+        link = "https://github.com/" + "/".join(pieces[3:5]) + "/blob/" + pieces[5]
     match = re.fullmatch(rf"https://github\.com/({REPO})(?:/(?:tree|blob)/([\w.-]+)/(.+))?",
                          link.strip().rstrip("/"))
     require(match, "Use a public GitHub repository or skill folder URL.")
@@ -53,6 +58,22 @@ def tree(repo, revision):
     result = github(f"repos/{repo}/git/trees/{revision}", {"recursive": 1}, True)
     require(not result["truncated"], "Repository listing incomplete. Upload the skill ZIP.")
     return result["sha"], result["tree"]
+
+
+def locate(link):
+    repo, revision, path = parse_link(link)
+    sha, items = tree(repo, revision)
+    prefix = path + "/" if path else ""
+    choices = []
+    for entry in items:
+        filename = entry["path"]
+        if not filename.startswith(prefix) or filename.split("/")[-1] != "SKILL.md":
+            continue
+        if filename == prefix+"SKILL.md":
+            return []
+        choices.append(dict(name=filename[:-9], url=f"https://github.com/{repo}/tree/{sha}/{filename[:-9]}"))
+    require(choices, "No SKILL.md found at that public GitHub location.")
+    return choices[:100]
 
 
 def fetch(key, link):
