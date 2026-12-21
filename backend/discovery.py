@@ -1,0 +1,157 @@
+import json
+import os
+import re
+import subprocess
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
+from urllib.parse import quote, unquote
+
+import httpx
+from dotenv import load_dotenv
+from fastapi import HTTPException
+
+from catalog import ITEMS, ROOT, original, search
+from safety import LIMIT, require, valid_path, validate
+
+load_dotenv(ROOT / ".env")
+REPO = r"[A-Za-z0-9_-][A-Za-z0-9_.-]{0,70}/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,90}"
+
+
+def read(url, cap, token=None, params=None):
+    headers = {"Authorization": "Bearer " + token} if token else {}
+    with httpx.stream("GET", url, headers=headers, params=params, timeout=12) as response:
+        require(response.status_code == 200, f"Source returned HTTP {response.status_code}.", 502)
+        data = bytearray()
+        for chunk in response.iter_bytes(16384):
+            data.extend(chunk)
+            require(len(data) <= cap, "Remote response exceeds the size limit.")
+        return bytes(data)
+
+
+def github(endpoint, params=None, public_only=False):
+    return json.loads(read("https://api.github.com/" + endpoint, 4_000_000,
+                           None if public_only else os.getenv("GITHUB_TOKEN"), params))
+
+
+def parse_link(link):
+    match = re.fullmatch(rf"https://github\.com/({REPO})(?:/(?:tree|blob)/([\w.-]+)/(.+))?",
+                         link.strip().rstrip("/"))
+    require(match, "Use a public GitHub repository or skill folder URL.")
+    repo, revision, path = match.groups()
+    path = unquote(path or "").removesuffix("SKILL.md").rstrip("/")
+    if path:
+        valid_path(path)
+    require(revision not in (".", ".."), "Invalid revision.")
+    return repo, revision or "HEAD", path
+
+
+@lru_cache(maxsize=12)
+def tree(repo, revision):
+    result = github(f"repos/{repo}/git/trees/{revision}", {"recursive": 1}, True)
+    require(not result["truncated"], "Repository listing incomplete. Upload the skill ZIP.")
+    return result["sha"], result["tree"]
+
+
+def fetch(key, link):
+    if key in ITEMS:
+        item = ITEMS[key]
+        if not item.get("url"):
+            return item, {"SKILL.md": original(key).encode()}
+        link = item["url"]
+    repo, revision, path = parse_link(link)
+    sha, entries = tree(repo, revision)
+    prefix = path + "/" if path else ""
+    blobs = [i for i in entries if i["type"] != "tree" and i["path"].startswith(prefix)]
+    require(any(i["path"] == prefix+"SKILL.md" for i in blobs),
+            "Choose a folder containing SKILL.md, or upload the skill directly.")
+    require(len(blobs) <= 40 and all(i["mode"] in ("100644", "100755") and
+            i["size"] <= 128000 for i in blobs) and sum(i["size"] for i in blobs) <= LIMIT,
+            "Folder too large or includes links. Choose a smaller text-only skill.")
+
+    def download(entry):
+        name = entry["path"][len(prefix):]
+        valid_path(name)
+        data = read(f"https://raw.githubusercontent.com/{repo}/{sha}/" +
+                    quote(entry["path"]), entry["size"])
+        require(len(data) == entry["size"], "Incomplete file.")
+        return name, data
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        files = validate(dict(pool.map(download, blobs)))
+    return dict(name=(path or repo).split("/")[-1], source=repo,
+                url=f"https://github.com/{repo}/tree/{sha}/{path}",
+                license="Link only"), files
+
+
+def event(message, rows=()):
+    return json.dumps(dict(message=message, rows=list(rows))) + "\n"
+
+
+def entry(repo, revision, path, route, fingerprint):
+    name = path.split("/")[-1] if path else repo.split("/")[-1]
+    return dict(id="remote-" + fingerprint, name=name, category="Community",
+                description=f"Inspect {name} in {repo} before using it.", hash=fingerprint,
+                source=repo, route=route, license="Link only",
+                url=f"https://github.com/{repo}/tree/{revision}/{path}" if path
+                else "https://github.com/" + repo)
+
+
+def clone_matches(query):
+    repo = "vercel-labs/agent-skills"
+    with tempfile.TemporaryDirectory() as directory:
+        def git(*args):
+            return subprocess.check_output(["git", *args], cwd=directory, timeout=22,
+                                           stderr=subprocess.DEVNULL, text=True)
+        git("clone", "--bare", "--depth=1", "--filter=blob:none",
+            "https://github.com/" + repo + ".git", "index")
+        sha = git("-C", "index", "rev-parse", "HEAD").strip()
+        for line in git("-C", "index", "ls-tree", "-r", "HEAD").splitlines():
+            meta, path = line.split("\t", 1)
+            if path.endswith("/SKILL.md") and query.lower() in path.lower():
+                yield entry(repo, sha, path[:-9], "Git clone", meta.split()[-1])
+
+
+def discover(query):
+    cached = search(query)
+    yield event(f"{len(cached)} cached matches", cached)
+    if os.getenv("GITHUB_TOKEN"):
+        try:
+            result = github("search/code", {"q": query + " filename:SKILL.md is:public", "per_page": 12})
+            rows = [entry(i["repository"]["full_name"], "HEAD", i["path"][:-9],
+                          "GitHub search", i["sha"]) for i in result["items"]
+                    if not i["repository"]["private"] and i["path"].split("/")[-1] == "SKILL.md"]
+            yield event(f"{len(rows)} public GitHub matches", rows)
+        except Exception:
+            yield event("GitHub search unavailable. Check token or quota.")
+    else:
+        yield event("GitHub code search needs a server token. Cached results remain available.")
+    if any(r["source"] == "vercel-labs/agent-skills" for r in cached):
+        return
+    yield event("Checking the Vercel Labs repository…")
+    try:
+        rows = list(clone_matches(query))
+        if rows:
+            yield event("Found skills via git clone.", rows)
+            return
+    except Exception:
+        yield event("Clone unavailable.")
+    yield event("Website crawling skipped because permission has not been established.")
+    if token := os.getenv("VERCEL_TOKEN"):
+        try:
+            data = json.loads(read("https://skills.sh/api/v1/skills/search", 300000,
+                                   token, {"q": query, "limit": 5}))
+            for item in data.get("skills", data.get("data", [])):
+                repo = item["source"]
+                if not re.fullmatch(REPO, repo):
+                    continue
+                sha, listing = tree(repo, "HEAD")
+                for file in listing:
+                    if file["path"].endswith("/" + item["slug"] + "/SKILL.md"):
+                        yield event("Directory match", [entry(repo, sha, file["path"][:-9],
+                                                             "skills.sh API", file["sha"])])
+        except Exception:
+            yield event("Directory API unavailable.")
+    else:
+        yield event("Optional Vercel API token absent.")
+    yield event("You can also import a GitHub link or upload a ZIP.")
