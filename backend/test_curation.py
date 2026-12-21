@@ -17,6 +17,8 @@ def test_publication(monkeypatch, tmp_path):
     for key in ("ITEMS", "BASE", "FEATURED", "LEADERS", "DIRECTORY"):
         monkeypatch.setattr(catalog, key, getattr(catalog, key).copy())
     monkeypatch.setattr(catalog, "INDEX", catalog.INDEX)
+    monkeypatch.setattr(catalog, "FEATURED_GZIP", catalog.FEATURED_GZIP)
+    monkeypatch.setattr(catalog, "APPEARANCE", catalog.APPEARANCE)
     monkeypatch.setattr(catalog, "MATCH_INDEX", catalog.MATCH_INDEX)
     origin = "http://localhost:3091"
     c = TestClient(create_app(), base_url=origin, headers={"origin":origin, "x-workspace":"local"})
@@ -36,11 +38,19 @@ def test_publication(monkeypatch, tmp_path):
     assert any(r.get("url") == url for r in c.get("/api/match-index").json())
     assert catalog.search("")[0]["url"] == url
     assert catalog.browse("unique-placeholder-abc")["total"] == 1
-    appearance = c.get("/api/appearance").json()
+    with monkeypatch.context() as guard:
+        guard.setattr(curation, "current", lambda: pytest.fail("Unexpected settings read"))
+        appearance = c.get("/api/appearance").json()
+    shelf = c.get("/api/library")
+    assert shelf.headers["content-encoding"] == "gzip"
+    assert shelf.json()[0]["url"] == url
+    assert shelf.json() == c.get("/api/library", headers={"Accept-Encoding":"identity"}).json()
     assert appearance["headline"] == "Studio" and "batches" not in appearance
     state = c.get("/api/admin").json()
     restore = dict(version=1, settings=state["previous"])
     assert c.post("/api/admin/publish", json=restore).status_code == 200
+    assert c.get("/api/appearance").json()["version"] == 2
+    assert all(r.get("url") != url for r in c.get("/api/library").json())
     assert catalog.browse("unique-placeholder-abc")["total"] == 0
     assert all(r.get("url") != url for r in c.get("/api/match-index").json())
     assert c.post("/api/account/logout").status_code == 200

@@ -67,7 +67,7 @@ export function Library({s}:Props){
         const data=await res.json();
         if(!abort.signal.aborted)load(data);
       }catch{if(!abort.signal.aborted)notify("Directory unavailable. The featured shelf is still available.")}
-    },300);
+    },s.query.trim()?250:0);
     return ()=>{clearTimeout(timer);abort.abort()};
   },[s.page,page,s.query,category,generation]);
   function startLive(query:string){

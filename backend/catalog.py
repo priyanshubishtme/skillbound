@@ -111,12 +111,31 @@ DIRECTORY = list(snapshot["links"]) if snapshot else json.loads((ROOT / "sitemap
 DIRECTORY += json.loads((ROOT / "research_links.json").read_text(encoding="utf8"))
 del snapshot
 BASE = {row["id"]: row for row in inventory()}
-ITEMS, PICKS = curation.compose(curation.Settings(**curation.current()["settings"]), BASE)
+def appearance(settings, version):
+    return {**settings.model_dump(exclude={"batches"}), "version": version}
+
+
+def initial_catalog():
+    state = curation.current()
+    settings = curation.Settings(**state["settings"])
+    return (*curation.compose(settings, BASE), appearance(settings, state["version"]))
+
+
+ITEMS, PICKS, APPEARANCE = initial_catalog()
 pinned_ids = set(PICKS)
 set_leaders = set(LEADERS)
 FEATURED = [ITEMS[k] for k in PICKS] + [row for row in ITEMS.values() if row["id"] not in pinned_ids and (not row["id"].startswith("directory-")
             or row["source"] in {"wordpress/agent-skills", "nextlevelbuilder/ui-ux-pro-max-skill"}
             or row["source"]+"/"+row["name"] in set_leaders)]
+
+
+def featured_payload():
+    return gzip.compress(json.dumps(FEATURED, separators=(",", ":")).encode(), compresslevel=4)
+
+
+FEATURED_GZIP = featured_payload()
+
+
 def match_index(rows):
     """Prepare public metadata once so guided answers never leave the browser."""
     data = json.dumps(list(rows.values()), separators=(",", ":")).encode()
@@ -173,7 +192,7 @@ def load_snapshot(data=None):
 
 
 def publish_index(settings, base=None, leaders=None, publication=None, data=None):
-    global INDEX, MATCH_INDEX
+    global INDEX, MATCH_INDEX, FEATURED_GZIP, APPEARANCE
     rows, picks = curation.compose(settings, BASE if base is None else base)
     db = database(rows)
     payload = match_index(rows)
@@ -195,4 +214,7 @@ def publish_index(settings, base=None, leaders=None, publication=None, data=None
                    or r["source"]+"/"+r["name"] in known)]
     INDEX = db
     MATCH_INDEX = payload
+    FEATURED_GZIP = featured_payload()
+    if publication is not None:
+        APPEARANCE = appearance(settings, publication["version"])
     return len(rows)

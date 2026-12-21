@@ -38,7 +38,10 @@ def match_index():
 
 
 @api.get("/library")
-def library(q: str = Query("", max_length=120)):
+def library(request: Request, q: str = Query("", max_length=120)):
+    if not q and "gzip" in request.headers.get("accept-encoding", "").lower().split(", "):
+        return Response(catalog.FEATURED_GZIP, media_type="application/json",
+                        headers={"Content-Encoding": "gzip", "Vary": "Accept-Encoding"})
     return search(q)
 
 
@@ -58,9 +61,7 @@ def owner_only(request):
 
 @api.get("/appearance")
 def appearance():
-    config = curation.current()
-    return {**curation.Settings(**config["settings"]).model_dump(exclude={"batches"}),
-            "version": config["version"]}
+    return catalog.APPEARANCE
 
 
 @api.get("/admin")

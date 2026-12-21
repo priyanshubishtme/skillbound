@@ -26,7 +26,13 @@ const views={research:Research,design:Design,brief:Brief,find:Find, library:Libr
 
 export function Studio({initial="find"}:{initial?:Page}){
   const [menu,toggle]=useState(false);
-  const [page,show]=useState<Page>(initial);
+  const [page,setPage]=useState<Page>(initial);
+  // Mount tools on demand, then keep their drafts across tab and history changes.
+  const [visited,remember]=useState<Page[]>([initial]);
+  function show(target:Page){
+    remember(old=>old.includes(target)?old:[...old,target]);
+    setPage(target);
+  }
   const state=useStudio();
   const [offline,fail]=useState(false);
   function go(target:Page){
@@ -46,13 +52,19 @@ export function Studio({initial="find"}:{initial?:Page}){
     window.addEventListener("pageshow",restore);
     window.addEventListener("popstate",sync);
     window.addEventListener("hashchange",sync);
-    api<Book[]>("library").then(state.setBooks).catch(()=>fail(true));
+
     return ()=>{
       window.removeEventListener("pageshow",restore);
       window.removeEventListener("popstate",sync);
       window.removeEventListener("hashchange",sync);
     };
-  },[state.setBooks]);
+  },[]);
+  const needsShelf=visited.some(name=>["find","library","build","settings"].includes(name));
+  useEffect(()=>{
+    if(needsShelf)api<Book[]>("library").then(rows=>state.setBooks(old=>
+      [...rows,...old.filter(row=>row.id.startsWith("remote-"))]
+    )).catch(()=>fail(true));
+  },[needsShelf,state.setBooks]);
   useEffect(()=>{
     if(!state.key)return;
     const timer=window.setTimeout(()=>state.setKey(""),15*60*1000);
@@ -90,7 +102,7 @@ export function Studio({initial="find"}:{initial?:Page}){
     {pages.map(target=>{
       const View=views[target];
       return <div key={target+(target==="test"?s.result?.ticket:"")} hidden={target!==page}>
-        {(target!=="settings"||page==="settings") && <View key={target==="brief"?s.template:target} s={s}/>}
+        {(target==="settings"?page==="settings":visited.includes(target)) && <View key={target==="brief"?s.template:target} s={s}/>}
       </div>;
     })}
   </section>;
