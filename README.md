@@ -1,4 +1,6 @@
-# find-skills
+# Skillbound
+
+[Deploy privately with Docker and HTTPS](docs/deploy.md) · [Manual tests](docs/manual-tests.md)
 
 Build a reusable Markdown skill for an AI agent. Start both services below in
 separate PowerShell terminals. No token is needed for the core workflow.
@@ -10,8 +12,8 @@ separate PowerShell terminals. No token is needed for the core workflow.
 | /scan | Inspect a public GitHub folder, ZIP, local folder or SKILL.md |
 | /build | Assemble a skill, rescan and export |
 | /test | Three comparisons with manual or optional AI review |
-| /prompts | Four original design templates |
-| /brief | One-off prompt editor |
+| /prompts | Seven templates with editable examples |
+| /brief | Prompt editor with full preview and ten fields |
 | /settings | Optional session-only OpenAI key |
 
 Use workspace tabs to keep selections. Reloading starts a new session.
@@ -74,20 +76,34 @@ in backend/.env only. See backend/.env.example for names. Use read-only access.
 Refresh the official metadata with backend/refresh.py and restart the API.
 The SQLite full-text index is built from the bundled snapshot at startup.
 
-The ten original workflows and four prompt templates are offered under CC0-1.0.
-Third-party skill text is never copied into exports. External sources and uploads
-are references only. A build using only references uses the local task planner.
-The opt-in OpenAI comparison tests text completions, not an installed agent.
-Calls can incur provider charges. Clear your key in Settings when done.
+The ten original workflows and seven prompt templates are offered under CC0-1.0.
+The builder recognizes full standard grants for MIT, Apache-2.0, BSD-2-Clause,
+BSD-3-Clause, ISC, 0BSD and CC0-1.0. Missing, conflicting or unsupported terms
+keep a source reference-only. A label alone is insufficient. Check attribution
+and the actual terms yourself before distributing a generated skill.
+The license fingerprints come from SPDX license-list-data text files and can be
+regenerated with backend/generate_grants.py and a local copy of its text directory.
 
-The local service accepts up to 40 UTF-8 files, 128 KB each, 512 KB total.
-It refuses incomplete scans, requires confirmation for medium risk and blocks
-high risk. Static inspection cannot guarantee safety. Opaque scan handles expire
-after one hour or earlier if the bounded in-memory cache fills.
+The builder selects up to three relevant prose passages by default. Edit these
+selections before building. Fenced examples and commands are excluded from
+automatic selection. Duplicate lines are removed. The archive includes adapted
+source line numbers, URL, license and applicable notice files. When no contributions
+remain, the task planner provides a fallback. Third-party text does not enter
+the optional model merge. The final assembled folder is scanned before export.
+Optional AI comparisons send the completed text to the configured model provider.
+They compare text completions, not installed agents.
 
-This preview is for one local user. Before public hosting, add TLS, authentication,
-account-scoped storage, shared quotas, edge body limits, scanner isolation and a
-nonce-based CSP. Keep proxy logs free of credentials. The false-positive review
-download records a rationale for a reviewer and cannot bypass a block.
-See [the original design plan](docs/roadmap.md) for the scoring policy.
+Use the illustrated workshop menu to switch tools without losing the current
+draft. On a phone open All tools. Page refresh clears selections and the API key.
 
+The service accepts up to 40 UTF-8 files of 128 KB each, capped at 512 KB total.
+Incomplete inspections fail closed. High risk blocks reuse and medium risk
+requires confirmation. Scan handles expire after one hour or earlier on eviction.
+
+The map is derived from Natural Earth boundaries via world-atlas 110m.
+The network panel lists domains found in text, not observed or geolocated traffic.
+
+For the live two-source browser test, set TEST_PUBLIC_SOURCES=1 and run npm.cmd test.
+For an existing preview, set BASE_URL to the running site before testing.
+The isolated development preview uses port 3091 and STUDIO_API_PORT=8124.
+The original branch remains at codex/complete-site.

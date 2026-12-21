@@ -1,0 +1,63 @@
+# Private HTTPS deployment
+
+This release targets a single owner on one Linux server with Docker Engine and
+Compose v2. One worker holds short-lived scan handles in memory. Run one replica.
+Refreshing the browser clears the editor. Restarting the container clears scan handles.
+Do not use this configuration as an anonymous, multi-user service.
+
+## Prepare the host
+
+1. Point a domain to the host. Allow inbound TCP 80 and 443. Keep port 8123 private.
+2. Check out codex/skillbound-studio. Run commands from the repository root.
+3. Generate a password hash interactively, using a unique password from a manager.
+
+```sh
+docker run --rm -it caddy:2.10-alpine caddy hash-password
+```
+
+4. Create a private .env in the project root. Use the domain only, with no scheme
+   or slash. Keep the single quotes around the hash to prevent interpolation.
+   The gateway username is owner. Use a hash, never a plaintext password.
+
+```dotenv
+SITE_DOMAIN=skills.example.org
+OWNER_HASH='replace-with-the-generated-bcrypt-hash'
+```
+
+Optional GITHUB_TOKEN and VERCEL_TOKEN go in the server environment for Compose.
+Use least-privilege public-only access. Never put these values in the repository
+or Next.js configuration. Keep .env readable only by the deployment operator.
+Caddy terminates HTTPS, requests certificates and authenticates every route.
+The backend is intentionally inaccessible through host ports.
+
+## Validate and launch
+
+```sh
+docker compose config --quiet
+docker compose build --pull app
+docker compose run --rm --no-deps gateway caddy validate --config /etc/caddy/Caddyfile
+docker compose up -d --wait
+docker compose ps
+python3 scripts/check_release.py https://skills.example.org
+```
+
+The image build runs a real static scan of the sample. The smoke check prompts
+for your password and verifies the challenge, CSP, catalog and a benign upload.
+Run the two [acceptance tests](manual-tests.md) before sharing access.
+Stop with docker compose down. Keep the certificate volumes. To roll back,
+check out the last tested release and run docker compose up -d --build --wait.
+
+## Security model
+
+- The Docker build includes only required app files. Frontend scripts are served
+  from the static export with inline script hashes. The runtime uses a non-root
+  user, read-only filesystem, bounded temporary storage and no added capabilities.
+- Origin checks require the configured HTTPS domain for writes. The private
+  gateway strips Basic credentials before proxying, and caps request bodies.
+- Per-minute limits are 60 API requests, 14 expensive operations and 1800 page or
+  asset requests per peer. Because there is one owner, gateway traffic shares
+  this budget. There are at most two concurrent static scanner subprocesses.
+- Import only content you can share with the host. Static review is advisory.
+  URLs in skill text do not prove a network connection. No location is inferred.
+- For public access, add individual identities, session-scoped data, durable
+  quotas, isolated scanning workers and abuse monitoring before opening signup.

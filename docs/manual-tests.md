@@ -1,6 +1,15 @@
 # Two acceptance tests
 
-## 1. Build meeting notes without credentials
+## 1. Combine two external sources
+
+Open /library and expand “Try a two-skill workflow”. Select the pair, then scan
+both sources. In Build, inspect the selected passages and deselect one. Add an
+instruction about which workflow takes priority. Build and scan, then download.
+Verify the two source sections, upstream revisions and both Apache licenses.
+This test needs network access and uses a fresh tab. Upstream availability and
+scan verdicts may change. A high-risk result must still block building.
+
+### Offline alternative
 
 Open /find on the local site. Choose Writing and Meeting notes.
 Enter "Turn meeting notes into decisions and actions with owners and due dates."
