@@ -1,0 +1,45 @@
+.rotunda {
+  container-type:inline-size; isolation:isolate; overflow:hidden; color:#272439;
+  background:#fff7e6; border-radius:28px; border:1px solid #d1c2a2; margin-block:20px
+}
+.hall-top,.caption-row,.hall-buttons { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap }
+.hall-top,.caption-row { padding:20px 4% }
+.hall-top button,.hall-buttons button { border:1px solid; font-size:14px; font-weight:700; border-radius:40px; padding:10px 16px }
+.hall-buttons button:last-child { background:#2a283f; color:#fff6da; padding-inline:22px }
+.hall-buttons button:hover,.hall-top button:hover { background:#f0ba4b; color:#2a283f }
+.room {
+  height:37cqw; perspective:72cqw; position:relative; touch-action:pan-y; user-select:none; cursor:grab;
+  background:radial-gradient(ellipse 68% 38% at 50% 98%,#e5c99e 5%,#f2dfbe 60%,transparent 62%),
+    linear-gradient(90deg,#e7ceaa88,#fffaf0 27%,#f6e9cc 52%,#fffaf0 80%,#e7ceaa88)
+}
+.room:active { cursor:grabbing }
+.room:before { content:""; position:absolute; inset:-28% -4% 89%; border-radius:50%; background:#fff7e6; box-shadow:0 6px 28px #88673812 }
+.room:after { content:""; position:absolute; inset:auto 0 0; height:16%; background:linear-gradient(transparent,#fff7e6); pointer-events:none }
+.framed {
+  position:absolute; left:50%; top:45%; width:14.5cqw; transition:transform .65s cubic-bezier(.22,.7,.15,1);
+  background:#fffdf2; padding:.38cqw; border:.28cqw solid #aa8051; box-shadow:.3cqw .45cqw #825930,1cqw 1.6cqw 2cqw #74502140;
+  transform-style:preserve-3d
+}
+.framed svg,.flat-art svg { display:block; width:100%; height:auto; pointer-events:none }
+.framed[aria-current] { outline:2px solid #29233c; outline-offset:.45cqw }
+.framed span { position:absolute; top:111%; left:0; width:100%; text-align:left; font:750 1.12cqw/1.1 var(--display) }
+.framed span:after {content:attr(data-caption)}
+.framed:focus-visible { outline:3px solid #1d4091; outline-offset:5px }
+.framed:hover svg { filter:saturate(1.25) brightness(1.04) }
+.rotunda .caption-row h2 { text-transform:uppercase; font:900 clamp(28px,5cqw,84px)/.95 var(--display); letter-spacing:-.06em; margin:8px 0 0; animation:rise .38s both }
+.studio .rotunda>p { font-size:14px; margin:0 4% 20px; color:#564c43 }
+.flat-art { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(140px,42%),1fr)); gap:18px; padding:2% 4%; align-items:start }
+.flat-art button { font:750 17px var(--display) }
+.flat-art svg { border:4px solid #a78453; box-shadow:3px 5px #c8b38c; margin-bottom:12px }
+.flat-art button:hover svg { transform:translateY(-4px) }
+.flat-art [aria-pressed=true] svg { outline:2px solid; outline-offset:4px }
+@container(max-width:720px) {
+  .room { height:80cqw; perspective:130cqw }
+  .framed { width:31cqw; left:50%; margin:0; border-width:2px; padding:3px }
+  .framed span { font-size:2.6cqw }
+  .framed:not([aria-current]) { opacity:.88 }
+  .hall-top { padding-block:12px }
+  .hall-top small { font-size:10px }
+  .hall-buttons button,.hall-top button { font-size:13px; padding:10px 14px }
+}
+@media(prefers-reduced-motion:reduce){.framed {transition:none}}

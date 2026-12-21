@@ -1,3 +1,4 @@
+import {Gallery} from "./Gallery";
 import {useTechnique} from "./Techniques";
 import { useState, useEffect, useRef } from "react";
 import { api, Props } from "./state";
@@ -234,6 +235,7 @@ const templates = [
 
 export function Prompts({s}:Props){
   const [index,choose]=useState(0);
+  const editor=useRef<HTMLDivElement>(null);
   const [idea,write]=useState("");
   const [audience,target]=useState("");
   const [references,reference]=useState("");
@@ -250,7 +252,9 @@ export function Prompts({s}:Props){
     "Acceptance: test 375px and 1440px, keyboard navigation, visible focus, AA contrast, loading, empty and failure states."]:["Acceptance: flag missing information, check every claim and respect source permissions."])
   ]);
   return <>
-    <h2>Prompt library.</h2>
+    <Gallery labels={templates.map(t=>t[0])} active={index} title="Prompt collection"
+      select={i=>{choose(i);set("")}} open={()=>editor.current?.scrollIntoView({block:"start"})}/>
+    <div ref={editor}><h2>Prompt library.</h2></div>
     <p>Choose a technique, layout and task. Preview the instructions before copying. Agent and tool workflows run in the agent you give the prompt to.</p>
     {technique.controls}
     <div className="templates">{templates.map(([name,tags],i)=>
@@ -265,7 +269,7 @@ export function Prompts({s}:Props){
         <label>What do you want to make?<textarea maxLength={900} value={idea} onChange={e=>write(e.target.value)}/></label>
         <label>Who is it for?<input maxLength={500} value={audience} onChange={e=>target(e.target.value)}/></label>
         <label>Context and references<textarea value={references} onChange={e=>reference(e.target.value)}/></label>
-        {s.key && <button className="button" disabled={!!s.busy} onClick={()=>s.run("Rewriting…",async()=>{
+        {s.key && technique.layout==="Brief" && <button className="button" disabled={!!s.busy} onClick={()=>s.run("Rewriting…",async()=>{
           set((await api<{text:string}>("model",{ticket:"",mode:"rewrite",text:draft},s.key)).text);
         })}>Rewrite with OpenAI</button>}
       </div>
@@ -279,8 +283,8 @@ export function Prompts({s}:Props){
             audience:audience.slice(0,500),workflow:templates[index][2],checks:index<10?"Verify mobile and desktop layouts, keyboard support and visible focus.":"Check claims against supplied sources."});
           s.go("build")
         }}>Use task in builder →</button>
-        <button className="button" onClick={()=>{s.setTemplate(output||draft);s.go("brief")}}>Open in prompt editor →</button><a className="plain" download="design-prompt.txt"
-        href={"data:text/plain;charset=utf-8,"+encodeURIComponent(output||draft)}>Save prompt ↓</a></div>
+        <button className="button" onClick={()=>{s.setTemplate(output||draft);s.go("brief")}}>Open in prompt editor →</button><a className="plain" download={"design-prompt."+({JSON:"json",Markdown:"md",XML:"xml",Brief:"txt"}[technique.layout])}
+        href={"data:"+(technique.layout==="JSON"?"application/json":technique.layout==="Markdown"?"text/markdown":"text/plain")+";charset=utf-8,"+encodeURIComponent(output||draft)}>Save prompt ↓</a></div>
     </div>
   </>;
 }
