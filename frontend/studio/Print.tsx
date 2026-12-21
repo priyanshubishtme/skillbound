@@ -1,3 +1,4 @@
+import {ResearchArt} from "./ResearchArt";
 import {useId} from "react";
 
 export const palettes=[
@@ -7,7 +8,7 @@ export const palettes=[
 ];
 const n=(size:number)=>Array.from({length:size},(_,i)=>i);
 
-export function Print({index}:{index:number}){
+export function Print({index,topic}:{index:number;topic?:number}){
   const [paper,ink,pop]=palettes[index%6];
   const id=useId().replace(/:/g,"");
   const white="#fff7e5";
@@ -20,7 +21,7 @@ export function Print({index}:{index:number}){
       <path fill={white} d="M0 0h10v10H0zM10 10h10v10H10z"/>
     </pattern></defs>
     <rect width="200" height="260" fill={paper}/>
-    {[
+    {topic?<ResearchArt topic={topic} ink={ink} pop={pop} paper={paper}/>: [
       <g key="grove">
         <path d="M0 191H200V260H0Z" fill="#2e56bd"/><path d="M0 191H200V260H0Z" fill={"url(#"+id+")"}/>
         <path d="M98 178Q110 66 47 32M106 160Q100 105 167 55" fill="none" stroke={ink} strokeWidth="4"/>

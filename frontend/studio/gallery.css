@@ -43,3 +43,11 @@
   .hall-buttons button,.hall-top button { font-size:13px; padding:10px 14px }
 }
 @media(prefers-reduced-motion:reduce){.framed {transition:none}}
+.hall-top { position:relative; z-index:12; background:#fff7e6 }
+.room { overflow:clip; background:radial-gradient(ellipse 77% 42% at 50% 110%,#f5dfbc 35%,#eed1a4 95%,transparent 97%),linear-gradient(90deg,#e7ceaa88,#fffaf0 27%,#f6e9cc 52%,#fffaf0 80%,#e7ceaa88) }
+.room:before { inset:-30% -4% 93% }
+.room:after { height:9% }
+.room[data-zoom=true] .framed[aria-current=true] { scale:1.15; transform-origin:0 0 }
+.framed { transition-property:transform,scale }
+@container(max-width:720px){ .hall-top { gap:4px } .hall-top button { padding:8px 10px } }
+

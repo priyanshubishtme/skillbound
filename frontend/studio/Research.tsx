@@ -82,7 +82,7 @@ export function Research({s}:Props){
         <p>Check the source, license and scan before reuse. These listings haven’t been verified for your project.</p>
         {failed&&<p>Directory unavailable. Try again in the library.</p>}
         {matches?.rows.slice(0,4).map((b,i)=><div key={b.id} className="related">
-          <Print index={index+i+3}/>
+          <Print index={index+i+3} topic={index}/>
           <div><b>{b.name}</b><small>{b.source}</small>
             {b.url&&<a href={b.url} target="_blank" rel="noreferrer">Source ↗</a>}
             <button disabled={!!s.busy} onClick={()=>{s.go("scan");s.run("Scanning "+b.name+"…",async()=>{
