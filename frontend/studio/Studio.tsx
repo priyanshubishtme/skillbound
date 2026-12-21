@@ -14,7 +14,7 @@ import "./atelier.css";
 import { Logo } from "../components/Identity";
 import { Brief } from "../components/Brief";
 
-const labels = ["Find a skill","Library","Scan","Build","Test","Templates","Write a prompt","Settings"];
+const labels = ["Find a skill","Library","Scan","Build","Test","Prompt templates","Write a prompt","Settings"];
 const covers:Record<Page,string>={find:"atlas", library:"skills-960", scan:"night", build:"agent-960", test:"night", prompts:"skills-960", brief:"atlas", settings:"night"};
 
 const views={brief:Brief,find:Find, library:Library, scan:Safety, build:Build, test:Testing, prompts:Prompts, settings:Settings};

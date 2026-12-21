@@ -36,9 +36,15 @@ export function Build({s}:Props){
     });
   }
   return <>
-    <h2>Compose one workflow</h2>
-    <p>Choose the useful parts. The highest matching passages start selected. Duplicate passages are removed.</p>
-    <div className="split reverse">
+    <h2>Turn your sources into an installable skill</h2>
+    <p>Choose your task and the instructions worth keeping. We combine them into SKILL.md, check the finished folder, then let you review and download it.</p>
+    {!s.approved.length && <article className="paper">
+      <h3>First, choose a skill to build from</h3>
+      <p>Scan a skill from the library or import your own. Scanning reads files without running them. Review medium-risk findings before including a source.</p>
+      <div className="toolbar"><button className="button" onClick={()=>s.go("library")}>Browse skills →</button>
+      <button className="chip" onClick={()=>s.go("scan")}>Import or review a scan</button></div>
+    </article>}
+    <div className="split reverse" hidden={!s.approved.length}>
       <div className="paper">
         <label>Folder name<input value={name} maxLength={60} onChange={e=>rename(e.target.value)}/></label>
         <label>Task<textarea value={a.task} onChange={e=>s.setAnswers({...a,task:e.target.value})}
@@ -73,13 +79,13 @@ export function Build({s}:Props){
         <button className="button" disabled={disabled} onClick={assemble}>{s.key?"Refine with OpenAI and scan":"Build and scan"}</button>
       </div>
       <aside className="dark">
-        <h3>Included sources</h3>
+        <h3>Skills to combine</h3>
         {s.approved.map(row=><label key={row.ticket}>
           <input type="checkbox" checked={!skipped.includes(row.ticket)}
             onChange={e=>skip(e.target.checked?skipped.filter(t=>t!==row.ticket):[...skipped,row.ticket])}/>
           {row.name}</label>)}
-        <button className="plain" onClick={()=>s.go("scan")}>Manage scans →</button>
-        <p>Scans expire in one hour. Reused text includes attribution and license files.</p>
+        <button className="plain" onClick={()=>s.go("scan")}>Review findings or add another →</button>
+        <p>For safety, we keep a scan available for one hour. After that, scan the source again before building. Your downloaded ZIP stays yours.</p>
         <p>Unverified terms or empty selections result in a citation only. If no workflows remain, the local task planner provides the base.</p>
       </aside>
     </div>

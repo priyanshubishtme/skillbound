@@ -155,20 +155,60 @@ def clone_matches(query):
                 yield entry(repo, sha, path[:-9], "Git clone", meta.split()[-1])
 
 
+def public_matches(query):
+    response = github("search/repositories", {
+        "q": query+" agent skills is:public archived:false",
+        "per_page":5}, public_only=True)
+    terms = set(re.findall(r"[a-z0-9]+", query.lower()))
+
+    def inspect_repo(repo):
+        source = repo["full_name"]
+        try:
+            sha, files = tree(source, "HEAD")
+        except (httpx.HTTPError, HTTPException, ValueError, KeyError):
+            return []
+        matches = []
+        for f in files:
+            path = f["path"]
+            if path.split("/")[-1] != "SKILL.md" or f["type"] != "blob":
+                continue
+            text = (source+"/"+path).lower()
+            score = sum(term in text for term in terms)
+            if not score and matches:
+                continue
+            row = entry(source, sha, path[:-9], "GitHub repository search", f["sha"])
+            row.update(description=(repo.get("description") or row["description"])[:300],
+                       stars=repo["stargazers_count"], updated=repo["pushed_at"][:10])
+            matches.append((score,row))
+        return [row for _,row in sorted(matches,key=lambda pair:-pair[0])[:3]]
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        return [row for rows in pool.map(inspect_repo,response["items"]) for row in rows]
+
+
 def discover(query):
     cached = search(query)
     yield event(f"{len(cached)} cached matches", cached)
+    found = []
     if os.getenv("GITHUB_TOKEN"):
         try:
             result = github("search/code", {"q": query + " filename:SKILL.md is:public", "per_page": 12})
             rows = [entry(i["repository"]["full_name"], "HEAD", i["path"][:-9],
                           "GitHub search", i["sha"]) for i in result["items"]
                     if not i["repository"]["private"] and not i["repository"].get("visibility") == "internal" and i["path"].split("/")[-1] == "SKILL.md"]
+            found = rows
             yield event(f"{len(rows)} public GitHub matches", rows)
         except Exception:
             yield event("GitHub search unavailable. Check token or quota.")
     else:
-        yield event("GitHub code search needs a server token. Cached results remain available.")
+        yield event("Using public GitHub search. Full code search needs a server token.")
+    if not found:
+        yield event("Checking public GitHub repositories for SKILL.md files…")
+        try:
+            found = public_matches(query)
+            yield event(f"{len(found)} skills located in public repositories", found)
+        except (httpx.HTTPError, HTTPException, ValueError, KeyError):
+            yield event("GitHub search unavailable or rate limited. Showing cached results.")
     if any(r["source"] == "vercel-labs/agent-skills" for r in cached):
         return
     yield event("Checking the Vercel Labs repository…")
@@ -198,3 +238,4 @@ def discover(query):
     else:
         yield event("Optional Vercel API token absent.")
     yield event("You can also import a GitHub link or upload a ZIP.")
+

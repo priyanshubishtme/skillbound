@@ -35,39 +35,60 @@ export function Testing({s}:Props){
   const [index,choose]=useState(0);
   const [results,save]=useState<Record<number,Comparison>>({});
   const [accept,confirm]=useState(false);
-  const [ticks,mark]=useState<Record<string,boolean>>({});
+  const [ticks,mark]=useState<Record<string,string>>({});
   const result=s.result;
   const task=result?.task || "Complete the skill’s primary task";
   const tests=[task+" Use a typical example and show the result.",
     task+" One required input is missing. Explain how you handle it.",
     task+" Check this constraint explicitly: "+(result?.rule||"Never invent missing information.")];
+  function resetScores(){mark(old=>({...old,[index+"-0"]:"",[index+"-1"]:"",[index+"-2"]:""}))}
   const current=results[index] || {a:"",b:"",verdict:"",assisted:""};
-  if(!result || result.report.score>=70) return <><h2>Test your skill.</h2>
+  const criteria=["Completes the task","Respects "+(result?.rule||"all stated limits"),
+    "Matches "+(result?.style||"the requested format")];
+  const matrix=<div className="matrix">
+    <table><caption>Test matrix</caption><thead><tr><th>Scenario</th><th>Baseline</th><th>With skill</th><th>Winner</th></tr></thead>
+    <tbody>{["Typical task","Missing input","Boundary"].map((name,i)=>{
+      const scores=criteria.map((_,n)=>ticks[i+"-"+n]);
+      const complete=scores.every(Boolean);
+      const points=(side:string)=>scores.filter(x=>x===side||x==="both").length;
+      const a=points("a"), b=points("b");
+      return <tr key={name}><th><button className="plain" onClick={()=>choose(i)}>{name}</button></th>
+        <td>{complete?a+"/3":"—"}</td><td>{complete?b+"/3":"—"}</td>
+        <td>{complete?(a===b?"Tie":a>b?"Baseline":"Skill"):"Pending"}</td></tr>
+    })}</tbody></table>
+    <p>Run each scenario twice, once without the skill and once with it. Each criterion you mark as met earns that answer one point.</p>
+  </div>;
+  if(!result || result.report.score>=70) return <><h2>Test your skill.</h2>{matrix}
     <div className="pair"><article className="paper"><h3>1. Prepare a skill</h3><p>Build a folder and review the scan. Return here with that result in this tab.</p>
     <button className="button" onClick={()=>s.go("build")}>Open builder →</button></article>
     <aside className="dark"><h3>2. Compare three tasks</h3><p>Try a typical request, missing inputs and an important boundary. Compare answers with and without the skill, then review the differences.</p></aside></div></>;
   return <>
-    <h2>Compare results.</h2>
+    <h2>Compare results.</h2>{matrix}
     {tests.map((_,i)=><button key={i} className="chip" aria-pressed={index===i} onClick={()=>choose(i)}>Task {i+1}</button>)}
     <article className="paper">
       <h3>{tests[index]}</h3>
       <p>Run this prompt twice in separate chats. First without the skill, then with it installed. Paste the results below.</p>
       <div className="pair">
         {(["a","b"] as const).map(k=><label key={k}>{current.assisted?k.toUpperCase():k==="a"?"Without skill":"With skill"}
-          <textarea rows={7} value={current[k]} onChange={e=>save({...results,[index]:{...current,[k]:e.target.value,verdict:"",assisted:""}})}/></label>)}
+          <textarea rows={7} value={current[k]} onChange={e=>{resetScores();save({...results,[index]:{...current,[k]:e.target.value,verdict:"",assisted:""}})}}/></label>)}
       </div>
       {result.report.score>=30 && <label><input type="checkbox" checked={accept} onChange={e=>confirm(e.target.checked)}/> Accept medium risk for testing</label>}
       {s.key && <button className="button" disabled={!!s.busy||(result.report.score>=30&&!accept)}
         onClick={()=>s.run("Running two answers and a blind comparison…",async()=>{
           const comparison=await api<Comparison>("model",{ticket:result.ticket,confirmed:accept,mode:"compare",text:tests[index]},s.key);
-          save({...results,[index]:comparison});
+          resetScores();save({...results,[index]:comparison});
         })}>Run model comparison</button>}
       <p>{current.verdict}</p>
       {current.assisted && <details><summary>Reveal which used the skill</summary>Answer {current.assisted}</details>}
       <h3>Review checklist</h3>
-      <div key={index}>{["Completes the task","Respects "+(result?.rule||"all stated limits"),
-        "Matches "+(result?.style||"the requested format")].map(check=>
-          <label key={check}><input type="checkbox" checked={!!ticks[index+check]} onChange={e=>mark({...ticks,[index+check]:e.target.checked})}/> {check}</label>)}</div>
+      {current.assisted && <p>For scoring, answer {current.assisted} used the skill.</p>}
+      {criteria.map((check,n)=><label key={n}>{check}
+        <select disabled={!current.a.trim()||!current.b.trim()} value={ticks[index+"-"+n]||""}
+          onChange={e=>mark({...ticks,[index+"-"+n]:e.target.value})}>
+          <option value="">Which answer meets this?</option>
+          <option value="both">Both</option><option value="a">Without skill only</option>
+          <option value="b">With skill only</option><option value="none">Neither</option>
+        </select></label>)}
     </article>
   </>;
 }

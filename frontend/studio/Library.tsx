@@ -15,7 +15,7 @@ function rank(book:Book,s:StudioState){
   return {book,score,why,badge:scan ? risk(scan.report.score)+" risk":"Unscanned"};
 }
 
-async function live(s:StudioState){
+async function live(s:StudioState, collect:(rows:Book[])=>void){
   s.setLogs([]);
   const response = await fetch("/api/live?q="+encodeURIComponent(s.query.trim()),{signal:AbortSignal.timeout(90000)});
   if(!response.ok || !response.body) throw Error("Search unavailable. Use 2–72 simple characters or retry later.");
@@ -28,6 +28,7 @@ async function live(s:StudioState){
     buffer=lines.pop()!;
     for(const line of lines){
       const data:{message:string;rows:Book[]}=JSON.parse(line);
+      collect(data.rows);
       s.setLogs(old=>[...old,data.message]);
       s.setBooks(old=>Array.from(new Map([...old,...data.rows].map(b=>[b.hash,b])).values()));
     }
@@ -43,11 +44,12 @@ export function Library({s}:Props){
   const [index,move]=useState(0);
   const [list,toggle]=useState(false);
   const [category,filter]=useState("");
+  const [found,setFound]=useState<Book[]>([]);
   const start=useRef(0);
   const dialog=useRef<HTMLDialogElement>(null);
   const rows=s.books.filter(b=>(!category||b.category===category) &&
-    [b.name,b.category,b.description,b.source].join(" ").toLowerCase().replaceAll("-"," ")
-      .includes(s.query.trim().toLowerCase().replaceAll("-"," ")))
+    (found.some(x=>x.hash===b.hash)||[b.name,b.category,b.description,b.source].join(" ").toLowerCase().replaceAll("-"," ")
+      .includes(s.query.trim().toLowerCase().replaceAll("-"," "))))
     .map(b=>rank(b,s)).sort((a,b)=>b.score-a.score);
   const current=Math.min(index,Math.max(rows.length-1,0));
   const nearby=Array.from({length:Math.min(11,rows.length)},(_,i)=>{
@@ -68,15 +70,16 @@ export function Library({s}:Props){
   return <>
     <h2>Explore {rows.length} {rows.length===1?"skill":"skills"}</h2>
     <div className="toolbar">
-      <input type="search" placeholder="Search skills" aria-label="Search skills" maxLength={72}
-        value={s.query} onChange={e=>{s.setQuery(e.target.value);move(0);s.setLogs([])}}/>
+      <input type="search" placeholder="Search skills" disabled={!!s.busy} aria-label="Search skills" maxLength={72}
+        value={s.query} onChange={e=>{setFound([]);s.setQuery(e.target.value);move(0);s.setLogs([])}}/>
       <select aria-label="Filter category" value={category} onChange={e=>{filter(e.target.value);move(0)}}>
         <option value="">All categories</option>
         {[...new Set(s.books.map(b=>b.category))].map(c=><option key={c}>{c}</option>)}
       </select>
       <button className="chip" onClick={()=>toggle(!list)}>{list?"Shelf view":"List view"}</button>
       <button className="chip" disabled={!!s.busy||s.query.trim().length<2}
-        onClick={()=>s.run("Searching public sources…",()=>live(s))}>Search online ↗</button>
+        onClick={()=>{move(0);filter("");setFound([]);s.run("Searching public sources…",()=>live(s,
+          matches=>setFound(old=>Array.from(new Map([...old,...matches].map(b=>[b.hash,b])).values()))))}}>Search online ↗</button>
     </div>
     <p>Online search shares search terms only. Your questionnaire stays in this tab until you build.</p>
     <details className="recipe">
@@ -90,7 +93,17 @@ export function Library({s}:Props){
       }}>Select this pair</button>
       <p>This replaces your current selection. Scroll to Scan selected to check both sources.</p>
     </details>
-    {s.logs.map((log,i)=><p key={i}>{log}</p>)}
+    {s.logs.length>0 && <article className="paper discovery">
+      <h3>Search preview · {found.length} matches</h3>
+      <p>Check the source before selecting. Website scraping is off. Results come from the index, GitHub or an available directory API.</p>
+      <div className="passages">{found.map(b=><section key={b.hash}>
+        <b>{b.name}</b> · {b.source} <small>{b.route}</small>
+        <p>{b.description}</p>
+        <button className="chip" onClick={()=>select(b)}>{checked(b)?"Remove":"Select"} {b.name}</button>
+        {b.url && <a className="plain" href={b.url} target="_blank" rel="noreferrer">View source ↗</a>}
+      </section>)}</div>
+      <details><summary>Search activity</summary>{s.logs.map((log,i)=><p key={i}>{log}</p>)}</details>
+    </article>}
     {book ? <>
       {!list ? <div className="shelf" tabIndex={0} aria-label="Bookshelf. Use left and right arrows"
         onPointerDown={e=>{start.current=e.clientX}}

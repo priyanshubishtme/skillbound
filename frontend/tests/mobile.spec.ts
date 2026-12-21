@@ -6,7 +6,7 @@ test("Open a sample, edit its exact text and download it on a small phone", asyn
   await page.locator(".intro a").click();
   await expect(page).toHaveURL(/\/find$/);
   await page.getByText("All tools").click();
-  await page.getByRole("link",{name:"Templates"}).click();
+  await page.getByRole("link",{name:"Prompt templates"}).click();
   await page.getByText("Use example").click();
   await page.getByText("Open in prompt editor").click();
   await expect(page).toHaveURL(/\/brief$/);
@@ -30,3 +30,4 @@ test("Invalid GitHub location fails visibly without a scan",async({page})=>{
   await expect(page.locator("#studio").getByRole("alert")).toContainText("public GitHub");
   await expect(page.getByText("No scan yet")).toBeVisible();
 });
+

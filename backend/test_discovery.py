@@ -21,6 +21,7 @@ def test_directory_fallback(monkeypatch):
     monkeypatch.delenv("GITHUB_TOKEN", raising=False)
     monkeypatch.delenv("VERCEL_TOKEN", raising=False)
     monkeypatch.setattr("discovery.clone_matches", lambda q: [])
+    monkeypatch.setattr("discovery.public_matches", lambda q: [])
     messages = list(discover("unmatched"))
     assert "cached" in messages[0]
     assert "upload" in messages[-1]
