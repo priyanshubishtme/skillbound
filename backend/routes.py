@@ -1,5 +1,6 @@
 import json
 import secrets
+import re
 from typing import Literal
 
 import httpx
@@ -52,11 +53,28 @@ def scan(source: Source):
 def upload(file: UploadFile = File()):
     data = file.file.read(LIMIT+1)
     require(len(data) <= LIMIT, "Upload too large.", 413)
-    name = file.filename or ""
-    require(name.lower().endswith(".zip") or name.lower() == "skill.md",
-            "Choose SKILL.md or a ZIP.")
-    files = unpack(data) if name.lower().endswith(".zip") else {"SKILL.md": data}
-    return record_scan(dict(name="uploaded-skill", source="Upload", license="Reference only"), files)
+    name = (file.filename or "").strip().lower()
+    require(name.endswith((".zip", ".md", ".markdown")), "Choose Markdown (.md or .markdown) or one ZIP.")
+    if name.endswith(".zip"):
+        files = unpack(data)
+        note = ""
+    else:
+        require(len(data) <= 128000, "Markdown exceeds 128 KB.", 413)
+        require(data.strip() and b"\0" not in data, "Choose a non-empty text document.")
+        try:
+            text = data.decode("utf-8-sig")
+        except UnicodeError:
+            raise HTTPException(400, "Save this Markdown file as UTF-8 and try again.")
+        require(text.strip(), "This document is empty.")
+        header = text.lstrip().split("---", 2)
+        note = "Scanned the file as SKILL.md. Your original file is unchanged."
+        if len(header) != 3 or header[0] or not all(
+                re.search(r"(?m)^"+field+r":\s*\S", header[1]) for field in ("name", "description")):
+            text = "---\nname: uploaded-skill\ndescription: User Markdown for inspection\n---\n\n"+text
+            note = "Added a temporary name and description for inspection. The original text is unchanged."
+        files = {"SKILL.md": text.lstrip().encode()}
+    return dict(record_scan(dict(name="uploaded-skill", source="Upload", license="Reference only"), files),
+                importNote=note)
 
 
 @api.post("/folder")

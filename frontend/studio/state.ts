@@ -11,7 +11,7 @@ export type Report = {inventory:string[];hosts:string[];
   findings:{file:string;line?:number;level:string;reason:string}[];
 };
 export type Part = {id:string;title:string;text:string};
-export type Scan = {parts:Part[];ticket:string;name:string;source:string;license:string;report:Report;url?:string};
+export type Scan = {importNote?:string;parts:Part[];ticket:string;name:string;source:string;license:string;report:Report;url?:string};
 export type Result = {attachments:string[];task:string;rule:string;style:string;ticket:string;body:string;sources:string;report:Report};
 export const initial = {workflow:"",audience:"",output:"",checks:"",goal:"",task:"",agent:"",level:"",style:"",tools:"",rule:"",focus:""};
 export type Answers = typeof initial;

@@ -1,4 +1,4 @@
-import { FlightMap } from "./FlightMap";
+
 import { useState, useEffect } from "react";
 import { api, Props } from "./state";
 
@@ -100,8 +100,18 @@ export function Testing({s}:Props){
   });
   const completed=outcomes.map(value=>value.endsWith("wins")||value==="Tie");
   const matrix=<>
-    <FlightMap stage={index} select={choose} completed={completed} outcomes={outcomes}
-      caption={completed.filter(Boolean).length+" of 3 scored. Choose a stop to switch scenario."}/>
+    <section className="scenarios">
+      <small>ANSWER COMPARISON　·　{completed.filter(Boolean).length} / 3 SCORED</small>
+      <progress value={completed.filter(Boolean).length} max={3}/>
+      <div className="scenario-grid">
+        {["Typical task","Missing input","Boundary"].map((name,i)=>
+          <button key={name} aria-pressed={index===i} onClick={()=>choose(i)}>
+            <small>0{i+1}　{completed[i]?"✓":""}</small>
+            <b>{name}</b>{outcomes[i]}
+          </button>)}
+      </div>
+      <p key={index}>{["Check whether the answer completes the task.","Omit an input and check whether the answer asks for it.","Set a limit and check whether the answer respects it."][index]}</p>
+    </section>
     <div className="matrix">
     <table><caption>Test matrix</caption><thead><tr><th>Scenario</th><th>Baseline</th><th>With skill</th><th>Winner</th></tr></thead>
     <tbody>{["Typical task","Missing input","Boundary"].map((name,i)=>{
@@ -115,13 +125,18 @@ export function Testing({s}:Props){
     })}</tbody></table>
     <p>Run each scenario twice, once without the skill and once with it. Each criterion you mark as met earns that answer one point.</p>
   </div></>;
-  if(!result || result.report.score>=70) return <><h2>Test your skill.</h2>{matrix}
-    <div className="pair"><article className="paper"><h3>1. Prepare a skill</h3><p>Build a folder and review the scan. Return here with that result in this tab.</p>
+  if(!result || result.report.score>=70) return <><h2>Test your skill.</h2>
+    <div className="draft-note"><h3>Compare two answers</h3>
+      <p>Use the same request with and without a skill. Score accuracy, limits and format. Try a sample if you haven’t built one.</p>
+      <button className="button" disabled={!!s.busy} onClick={()=>s.run("Preparing a scanned sample…",async()=>{
+        s.setResult(await api<import("./state").Result>("build",{name:"meeting-summary",task:"Summarize meeting notes with owners and deadlines.",workflow:"Extract decisions and actions separately. Mark missing details unknown.",rule:"Never invent an owner or date.",style:"Checklist",tickets:[]}))
+      })}>Try a meeting notes test →</button></div>{matrix}
+    <div className="pair"><article className="paper"><h3>1. Prepare a skill</h3><p>Create a skill with your own task and rules, then test the latest scanned version.</p>
     <button className="button" onClick={()=>s.go("build")}>Open builder →</button></article>
     <aside className="dark"><h3>2. Compare three tasks</h3><p>Try a typical request, missing inputs and an important boundary. Compare answers with and without the skill, then review the differences.</p></aside></div></>;
   return <>
     <h2>Compare results.</h2>{matrix}
-    {tests.map((_,i)=><button key={i} className="chip" aria-pressed={index===i} onClick={()=>choose(i)}>Task {i+1}</button>)}
+
     <article className="paper">
       <h3>{tests[index]}</h3>
       <p>Run this prompt twice in separate chats. First without the skill, then with it installed. Paste the results below.</p>
@@ -146,7 +161,7 @@ export function Testing({s}:Props){
           <option value="both">Both</option><option value="a">Without skill only</option>
           <option value="b">With skill only</option><option value="none">Neither</option>
         </select></label>)}
-    {completed[index] && <div role="status" className="score-result">{outcomes[index]} · {completed.filter(Boolean).length} of 3 scenarios scored. <button className="plain" onClick={()=>document.querySelector("[data-page=test] .flight")?.scrollIntoView({block:"center"})}>View route ↑</button></div>}
+    {completed[index] && <div role="status" className="score-result">{outcomes[index]} · {completed.filter(Boolean).length} of 3 scenarios scored. <button className="plain" onClick={()=>document.querySelector("[data-page=test] .scenarios")?.scrollIntoView({block:"center"})}>View scores ↑</button></div>}
     </article>
   </>;
 }

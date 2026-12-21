@@ -53,17 +53,17 @@ export function Safety({s}:Props){
   return <>
     <h2>Inspect a skill</h2>
     <p>SkillSpector and local checks read files without running them. They flag hidden instructions, risky commands, credential access and network calls.</p>
-    <p>Paste a public GitHub repository, folder or file link. You can also upload SKILL.md, a folder or one ZIP. UTF-8 text only, up to 40 files and 512 KB.</p>
+    <p>Paste a public GitHub repository, folder or file link. You can also upload Markdown under any name, a skill folder or one ZIP. UTF-8 text, 128 KB per file, 40 files and 512 KB total.</p>
     <div className="toolbar">
       <input aria-label="Public GitHub folder" placeholder="https://github.com/owner/repo/tree/main/skill" value={url} onChange={e=>{list([]);change(e.target.value)}}/>
       <button className="button" disabled={!url.trim()||!!s.busy} onClick={()=>s.run("Inspecting repository…",async()=>{
         const options=await api<typeof choices>("locate",{url});
         if(options.length)list(options);else await scan(url);
       })}>Scan link</button>
-      <input type="file" aria-label="Upload skill" accept=".zip,.md" disabled={!!s.busy} onChange={e=>{
+      <input type="file" aria-label="Upload skill" accept=".zip,.md,.markdown" disabled={!!s.busy} onChange={e=>{
         const file=e.target.files?.[0]; if(!file)return;
         e.target.value="";
-        s.run("Inspecting upload…",async()=>{
+        s.run("Inspecting "+file.name+"…",async()=>{
           if(file.size>512000) throw Error("Upload exceeds 512 KB.");
           const data=new FormData();data.append("file",file);
           s.addScan(await api<Scan>("upload",data));setNote("");
@@ -91,10 +91,13 @@ export function Safety({s}:Props){
           });
         }}/>
     </details>
+    {first && <div className="draft-note" role="status">
+      <b>Scan complete · {risk(first.report.score)} risk · {first.report.count} findings</b>
+      <p>{first.importNote}</p>
+      <button className="plain" onClick={()=>document.getElementById("report")?.scrollIntoView()}>Read inspection report ↓</button>
+    </div>}
     <section className="network">
-      <FlightMap key={first?.ticket||"empty"} stage={first?2:0}
-        completed={[!!first,!!first,!!first]} scanning={!!s.busy}
-        caption={first?first.report.hosts.length+" referenced domains.":"Scan a source to see the findings."}/>
+      <FlightMap scans={s.scans}/>
       <aside className="dark">
         <small>STATIC ANALYSIS</small>
         <h3>{first ? first.name : "No scan yet"}</h3>
@@ -106,7 +109,7 @@ export function Safety({s}:Props){
     </section>
     {first ? <div className="split reverse">
       <div>
-        <h3>Inspection report</h3>
+        <h3 id="report">Inspection report</h3>
         <Verdict key={first.ticket} report={first.report}/>
         {s.key && <button className="plain" onClick={()=>s.run("Explaining findings…",async()=>{
           setNote((await api<{text:string}>("model",{ticket:"",mode:"explain",text:JSON.stringify(first.report.findings).slice(0,4800)},s.key)).text);

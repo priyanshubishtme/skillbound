@@ -165,3 +165,37 @@
 .connections dl { margin:16px 0 }
 .connections dl div { display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; padding:12px 0; border-top:1px solid #dfd7c0 }
 .connections dd { font-weight:700; color:#365b48 }
+.match-grid,.scenario-grid { display:grid; gap:16px; grid-template-columns:repeat(3,minmax(0,1fr)) }
+.match-card,.scenario-grid button,.draft-note,.stat {
+  background:#fffdf5; padding:clamp(16px,2cqw,30px); border-radius:20px;
+  border:1px solid #c4b798; text-align:left; min-width:0
+}
+.match-card { display:flex; flex-direction:column; animation:rise .34s both }
+.match-card .toolbar { margin:auto 0 0 }
+.match-card:first-child,.scenario-grid button[aria-pressed=true] { background:#f7dc8f; border-color:#322615 }
+.match-card:has([aria-pressed=true]) { box-shadow:inset 0 0 0 2px #2b644a; background:#e9f4df }
+.studio .draft-note { margin-block:20px; background:linear-gradient(130deg,#f9e7b5,#f3dac4 65%,#e0ecd8) }
+.studio .draft-note[role=status] { position:static }
+.studio .recipe blockquote { margin:12px 0 22px; font-size:25px }
+.recipe .button { margin-right:12px }
+.studio .picker { margin-bottom:18px; background:#fffcf2 }
+.source-option { display:flex; gap:10px; align-items:center; justify-content:space-between; width:100%; padding:14px 0; border-bottom:1px solid #cebf9d; text-align:left }
+.source-option b:last-child { white-space:nowrap }
+.source-option small,.scenario-grid b { display:block }
+.source-option:hover { color:#77521c }
+.scenarios progress { width:100%; accent-color:#386a50; height:12px; margin:12px 0 18px }
+.scenario-grid button { transition:transform .2s,background .2s }
+.scenario-grid button[aria-pressed=true] { transform:translateY(-4px); box-shadow:0 4px #463419 }
+.scenario-grid b { font:750 clamp(18px,2cqw,32px) var(--display); margin:6px 0 }
+.scenarios p,.stat { animation:rise .3s both }
+.stat { text-align:center; padding:10px; font-size:14px }
+.stat b { font:800 26px var(--display) }
+@keyframes rise { from { opacity:0; transform:translateY(10px) } }
+@container(max-width:1020px){ .match-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@container(max-width:620px){
+  .match-grid,.scenario-grid { grid-template-columns:1fr }
+  .scenario-grid { gap:8px }
+  .scenario-grid button { display:flex; align-items:center; gap:10px; padding:12px }
+  .scenario-grid b { margin-right:auto }
+  .stat { padding:8px 2px }
+}
