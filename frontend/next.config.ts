@@ -15,6 +15,9 @@ const config: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
   images: { unoptimized: true },
+  async rewrites() {
+    return [{ source: "/api/:path*", destination: "http://127.0.0.1:8123/api/:path*" }];
+  },
   async headers() {
     const headers = [
       { key: "X-Content-Type-Options", value: "nosniff" },

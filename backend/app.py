@@ -1,4 +1,5 @@
-"""Local, single-worker API. No credential or repository access in Phase 1."""
+from routes import api
+from fastapi.exceptions import RequestValidationError
 
 from collections import deque
 from math import ceil
@@ -40,19 +41,37 @@ class WindowLimit:
 def create_app(limit: WindowLimit | None = None) -> FastAPI:
     app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+    app.include_router(api)
+    expensive = WindowLimit(count=14)
+
+    @app.exception_handler(RequestValidationError)
+    async def validation(request, error):
+        return JSONResponse({"detail": "Missing or invalid field. Check length and format."}, status_code=422)
+
     requests = limit or WindowLimit()
 
     @app.middleware("http")
     async def protect(request: Request, call_next):
         address = request.client.host if request.client else "unknown"
         retry = requests.retry_after(address, monotonic())
+        writes = request.method == "POST" and request.url.path.startswith("/api/")
+        if writes or request.url.path == "/api/live":
+            retry = retry or expensive.retry_after(address, monotonic())
+        length = request.headers.get("content-length", "")
         if retry:
             response = JSONResponse(
                 {"detail": "Too many requests. Try again later."},
                 status_code=429,
                 headers={"Retry-After": str(retry)},
             )
-        elif request.method != "GET":
+        elif writes and (not length.isdigit() or len(length) > 7 or int(length) > 550000
+                         or "transfer-encoding" in request.headers):
+            response = JSONResponse({"detail": "Body too large or missing length."}, status_code=413)
+        elif writes and (request.headers.get("x-workspace") != "local"
+                         or request.headers.get("origin", "") not in (
+                             "", "http://127.0.0.1:3088", "http://localhost:3088")):
+            response = JSONResponse({"detail": "Invalid request origin."}, status_code=403)
+        elif request.method != "GET" and not writes:
             response = JSONResponse(
                 {"detail": "Read only."}, status_code=405, headers={"Allow": "GET"}
             )
