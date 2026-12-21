@@ -33,3 +33,12 @@ The quoted override phrase is deliberately included to exercise the local rule.
 Expected result: high risk, a finding with a line number and no approved source.
 Saving a review request must not enable a build. The Build page must not allow
 a download from that scan.
+
+## Checks at 774 × 782
+
+- Choose Web design and Responsive code, skip to Review and find matches. Verify the top result includes responsive-site. Edit answers to change the ranking.
+- Open Build directly. Write a task and custom steps, build, then inspect the ZIP. Add a source from the picker to try blending.
+- Upload a renamed Markdown file without frontmatter. Check the temporary header notice and file count. Inspect the report without executing the file.
+- Try the meeting notes example on Test. Switch tasks and verify separate grades. The map belongs only on Scan.
+- Pick Review loop and JSON. Open the prompt editor and confirm that the preview parses as JSON.
+- Sign up locally. Choose two catalog entries, save them in Settings and sign out. Log back in, restore the saved list and confirm the selection in Library.

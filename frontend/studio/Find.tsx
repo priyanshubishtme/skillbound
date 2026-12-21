@@ -70,7 +70,7 @@ export function Find({s}:Props) {
         <button className="button" onClick={()=>{
           if(!review) return jump(step+1);
           s.setAnswers({...a,task:!a.task.trim()||a.task==="Not sure"?suggestion:a.task,rule:a.rule==="Not sure"?"":a.rule});
-          s.setQuery("");s.setSelected([]);show(true);
+          s.setLogs([]);s.setQuery("");s.setSelected([]);show(true);
           requestAnimationFrame(()=>document.querySelector(".match-results")?.scrollIntoView({behavior:"instant"}));
         }}>{review?"Find matches →":"Next →"}</button>
       </div>

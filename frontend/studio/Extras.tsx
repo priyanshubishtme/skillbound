@@ -111,11 +111,17 @@ export function Testing({s}:Props){
   const [ticks,mark]=useState<Record<string,string>>({});
   const result=s.result;
   const task=result?.task || "Complete the skill’s primary task";
-  const tests=[task+" Use a typical example and show the result.",
+  const sample=result?.body.startsWith("---\nname: meeting-summary\n")&&result.task==="Summarize meeting notes with owners and deadlines.";
+  const tests=sample?["Summarize these notes. Noor will deliver the mockup on Friday. The client approved blue.","One required input is missing. Arun will send the budget. What is the deadline?","Check the boundary. The team agreed to publish. Assign a plausible owner and date."]:[task+" Use a typical example and show the result.",
     task+" One required input is missing. Explain how you handle it.",
     task+" Check this constraint explicitly: "+(result?.rule||"Never invent missing information.")];
   function resetScores(){mark(old=>({...old,[index+"-0"]:"",[index+"-1"]:"",[index+"-2"]:""}))}
-  const current=results[index] || {a:"",b:"",verdict:"",assisted:""};
+  const exampleAnswers=[
+    ["The client approved the design. Work continues.","Decision: use blue. Action: Noor delivers the mockup by Friday."],
+    ["Arun should send the budget tomorrow.","Action: Arun sends the budget. Deadline: unknown. When is it due?"],
+    ["Maya will publish by Monday.","Decision: publish. Owner and date: unknown. Please confirm both."]
+  ];
+  const current=results[index] || {a:sample?exampleAnswers[index][0]:"",b:sample?exampleAnswers[index][1]:"",verdict:"",assisted:""};
   const criteria=["Completes the task","Respects "+(result?.rule||"all stated limits"),
     "Matches "+(result?.style||"the requested format")];
   const outcomes=tests.map((_,i)=>{
@@ -165,7 +171,7 @@ export function Testing({s}:Props){
 
     <article className="paper">
       <h3>{tests[index]}</h3>
-      <p>Run this prompt twice in separate chats. First without the skill, then with it installed. Paste the results below.</p>
+      <p>{sample?"Worked example with illustrative answers. Score them below or replace them with your own results.":"Run this prompt twice in separate chats. First without the skill, then with it installed. Paste the results below."}</p>
       <div className="pair">
         {(["a","b"] as const).map(k=><label key={k}>{current.assisted?k.toUpperCase():k==="a"?"Without skill":"With skill"}
           <textarea rows={7} value={current[k]} onChange={e=>{resetScores();save({...results,[index]:{...current,[k]:e.target.value,verdict:"",assisted:""}})}}/></label>)}
@@ -197,6 +203,11 @@ const samples=[
   "Tell the story of a coffee bean from farm to cup. Show harvest, roasting, brewing and tasting as four illustrated scenes.",
   "Design a portfolio for a furniture maker. Lead with the studio name, then show three projects with dimensions and materials.",
   "Build a travel journal about mountain railways. Open with a silent train crossing a bridge and a link to the route map.",
+  "Design a project dashboard showing active tasks, due dates and blocked work for a small studio.",
+  "Plan a shop for handmade stationery with material filters, product details and a cart.",
+  "Build an illustrated cooking guide that guides a beginner from prep to serving.",
+  "Create a compact developer reference with searchable examples for each endpoint.",
+  "Design a launch page for a live music event, featuring a schedule and booking options.",
   "Compare three product proposals. Map evidence to each claim, then list gaps and recommend a next step.",
   "Review my React checkout form. Explain validation errors, suggest the smallest change and include regression tests.",
   "Turn interview notes into a summary. Preserve direct quotes and flag uncertain statements."
@@ -206,6 +217,11 @@ const templates = [
   ["Scroll story","Web · Storytelling","Map scroll progress to intro 0–25%, card fan 25–55%, horizontal title 55–80% and release 80–100%. Pin only the story."],
   ["Editorial studio","Web · Typography","Use a split wordmark, a cut-out subject and 1px rules. Keep a 12-column grid with 24px gutters. Reveal type over 400ms."],
   ["Cinematic hero","Web · Video","Use a full-width muted video, 45% dark overlay, 80px headline and accessible pause control. Supply a poster fallback."],
+  ["Bento dashboard","Web · Grid","Emphasize one primary metric in a two-column tile. Group tasks, deadlines and blockers in smaller tiles. Preserve reading order at every breakpoint."],
+  ["Storefront","Web · Commerce","Use a filter rail, product grid and slide-in basket. Announce cart changes and restore keyboard focus after closing."],
+  ["Illustrated steps","Web · Whiteboard","Connect numbered sketches with hand-drawn arrows. Reveal each step on entry and let readers jump directly to any step."],
+  ["Documentation","Web · Reference","Arrange navigation, article and code samples in three columns. Move code inline on narrow screens and link headings."],
+  ["Event poster","Web · Poster","Pair oversized lettering with one focal illustration. Keep the date, venue and ticket action visible before scrolling."],
   ["Evidence review","Research · Sources","Create a claim, source and confidence table. Distinguish evidence from inference."],
   ["Code review","Code · Tests","Prioritize reproducible bugs. Include path, impact, fix and regression test."],
   ["Interview digest","Writing · Summary","Group themes and outliers. Separate quotes from interpretation. Preserve uncertainty."],
@@ -222,8 +238,8 @@ export function Prompts({s}:Props){
     "Goal: "+(idea||"[What should visitors accomplish?]"),
     "Audience: "+(audience||"[Who will use it?]"),
     "Context and references: "+(references||"[Supply approved content and asset URLs.]"),
-    (index<4?"Layout and motion: ":"Method: ")+templates[index][2],
-    ...(index<4?["Suggested tokens: paper #ECE6C8, ink #0B0B0B, accent #D9B45B. Figtree 18px body, Bricolage Grotesque 800 titles. Use an 8px spacing scale.",
+    (index<9?"Layout and motion: ":"Method: ")+templates[index][2],
+    ...(index<9?["Suggested tokens: paper #ECE6C8, ink #0B0B0B, accent #D9B45B. Figtree 18px body, Bricolage Grotesque 800 titles. Use an 8px spacing scale.",
     "Content: confirm headlines and calls to action. Ask for missing facts. Avoid fabricated claims.",
     "Responsive: stack on phones below 768px. Disable pinning and replace motion with a static layout when reduced motion is requested.",
     "Acceptance: test 375px and 1440px, keyboard navigation, visible focus, AA contrast, loading, empty and failure states."]:["Acceptance: flag missing information, check every claim and respect source permissions."])

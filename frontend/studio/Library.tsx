@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { Book, Props, StudioState, Scan, api, risk } from "./state";
+import { useEffect, useRef, useState } from "react";
+import { Book, Props, StudioState } from "./state";
 
 import {rank, inspectBooks} from "./Matches";
 
@@ -34,6 +34,9 @@ export function Library({s}:Props){
   const [list,toggle]=useState(false);
   const [category,filter]=useState("");
   const [found,setFound]=useState<Book[]>([]);
+  useEffect(()=>{
+    if(!s.logs.length){setFound([]);move(0)}
+  },[s.logs]);
   const start=useRef(0);
   const dialog=useRef<HTMLDialogElement>(null);
   const terms=s.query.trim().toLowerCase().split(/[\s-]+/).filter(Boolean);
@@ -71,7 +74,7 @@ export function Library({s}:Props){
         onClick={()=>{move(0);filter("");setFound([]);s.run("Searching public sources…",()=>live(s,
           matches=>setFound(old=>Array.from(new Map([...old,...matches].map(b=>[b.hash,b])).values()))))}}>Search online ↗</button>
     </div>
-    <p>Online search shares search terms only. Your questionnaire stays in this tab until you build.</p>
+    <p>Includes GitHub-backed listings from the skills.sh leaderboard. Online search shares search terms only. Your questionnaire stays in this tab until you build.</p>
     {!terms.length && !category && <section className="recipe">
       <small>EXAMPLE　/　TWO SOURCES → ONE SKILL</small>
       <h3>Create a weekly update writer</h3>

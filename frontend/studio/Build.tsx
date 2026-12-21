@@ -37,11 +37,15 @@ export function Build({s}:Props){
     });
   }
   return <>
-    <h2>Turn your sources into an installable skill</h2>
-    <p>Choose your task and the instructions worth keeping. We combine them into SKILL.md, check the finished folder, then let you review and download it.</p>
+    <h2>Build an installable skill</h2>
+    <p>Write your own steps or add sources below. Build and scan creates a checked SKILL.md, source credits and a downloadable ZIP.</p>
     <div className="split reverse">
       <div className="paper">
         <small>01　YOUR DRAFT</small>
+        {s.approved.length>0&&<div className="toolbar">
+          <button className="chip" aria-pressed={!active.length} onClick={()=>skip(s.approved.map(r=>r.ticket))}>Use my instructions only</button>
+          <button className="chip" aria-pressed={active.length===s.approved.length} onClick={()=>skip([])}>Include all approved</button>
+        </div>}
         <h3>{active.length?"Combine "+active.length+" source"+(active.length===1?"":"s"):"Start from scratch"}</h3>
         <label>Folder name<input value={name} maxLength={60} onChange={e=>rename(e.target.value)}/></label>
         <label>Task<textarea value={a.task} onChange={e=>s.setAnswers({...a,task:e.target.value})}
@@ -79,9 +83,11 @@ export function Build({s}:Props){
           </section>;
         })}
         {active.length>1 && <label>When instructions overlap, which should take priority?
+          <button type="button" className="chip" onClick={()=>decide("Prioritize "+active[0].name+" for the primary task. Apply the other sources as checks only where compatible with my rules.")}>Use {active[0].name} first</button>
           <textarea value={decision} onChange={e=>decide(e.target.value)} placeholder="Prioritize the first workflow and use the second for review."/></label>}
         {!active.length && <p>Only your instructions and the built-in planning workflow will be used.</p>}
         {active.length>5 && <p>Choose up to five sources.</p>}
+        {active.length>1&&!decision.trim()&&<p>Choose a priority above to enable the build.</p>}
         <button className="button" disabled={disabled} onClick={assemble}>{s.key?"Refine with OpenAI and scan":"Build and scan"}</button>
       </div>
       <div><SourcePicker s={s}/>

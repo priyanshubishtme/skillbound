@@ -47,7 +47,7 @@ export function Brief({s}:Props) {
     task.trim(),
     ...fields.filter(k=>details[k]?.trim()).map(k=>k+": "+details[k].trim()),
     rule.trim() && "Ground rule: " + rule.trim(),
-    "If anything is unclear, ask me before you start.",
+    !s.template && "If anything is unclear, ask me before you start.",
   ].filter(Boolean).join("\n\n");
 
   function download() {

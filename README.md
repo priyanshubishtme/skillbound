@@ -7,16 +7,16 @@ separate PowerShell terminals. No token is needed for the core workflow.
 
 | Route | Purpose |
 | --- | --- |
-| /find | Questionnaire and editable summary |
+| /find | Questionnaire, ranked matches and selection |
 | /library | Ranked shelf, list and live discovery |
 | /scan | Inspect a public GitHub folder, ZIP, local folder or SKILL.md |
-| /build | Assemble a skill, rescan and export |
+| /build | Create from scratch or blend approved sources, rescan and export |
 | /test | Three comparisons with manual or optional AI review |
-| /prompts | Seven templates with editable examples |
+| /prompts | Twelve templates, ten techniques and four prompt layouts |
 | /brief | Prompt editor with full preview and ten fields |
-| /settings | Optional session-only OpenAI key |
+| /settings | Member login, saved shortlist and temporary OpenAI key |
 
-Use workspace tabs to keep selections. Reloading starts a new session.
+Use workspace tabs to keep selections. Reloading clears drafts, in-memory API keys and unsaved selections. Signed-in users can save and restore a shortlist of up to five catalog IDs in Settings. Local guest access needs no account. See [deployment guidance](docs/deploy.md) for hosted invitations.
 Try Writing → Meeting notes, then choose meeting-notes, scan, build and download.
 Review the generated instructions and attribution before installation.
 
@@ -76,7 +76,7 @@ in backend/.env only. See backend/.env.example for names. Use read-only access.
 Refresh the official metadata with backend/refresh.py and restart the API.
 The SQLite full-text index is built from the bundled snapshot at startup.
 
-The ten original workflows and seven prompt templates are offered under CC0-1.0.
+The ten original workflows and the initial seven prompt templates are offered under CC0-1.0.
 The builder recognizes full standard grants for MIT, Apache-2.0, BSD-2-Clause,
 BSD-3-Clause, ISC, 0BSD and CC0-1.0. Missing, conflicting or unsupported terms
 keep a source reference-only. A label alone is insufficient. Check attribution
@@ -106,6 +106,8 @@ The network panel lists domains found in text, not observed or geolocated traffi
 For the live two-source browser test, set TEST_PUBLIC_SOURCES=1 and run npm.cmd test.
 For an existing preview, set BASE_URL to the running site before testing.
 The isolated development preview uses port 3091 and STUDIO_API_PORT=8124.
-The original branch remains at codex/complete-site.
+The public leaderboard is indexed by [a headless refresh job](scripts/refresh_directory.py). See [refresh instructions](docs/deploy.md#refresh-discovery). Directory entries are unverified until their GitHub sources resolve and pass inspection. The library includes a separate opt-in live search.
+
+Prompt techniques draw on [Anthropic’s agent workflow guide](https://www.anthropic.com/engineering/building-effective-agents) and [OpenAI’s prompting guide](https://developers.openai.com/api/docs/guides/prompt-engineering/). Templates produce instructions for an agent. They do not provision tools or execute external agents.
 
 The shared scan and test illustration highlights India using the simplified [DataMeet composite boundary](https://github.com/datameet/maps/tree/master/Country) (CC0), including the full Indian claim in Kashmir. The numbered stops illustrate workflow steps only.

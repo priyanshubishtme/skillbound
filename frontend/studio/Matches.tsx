@@ -49,8 +49,8 @@ export function Matches({s,edit}:{s:StudioState;edit:()=>void}){
     <p>{a.task}</p>
     <div className="toolbar">
       <button className="chip" onClick={edit}>Edit answers</button>
-      <button className="chip" onClick={()=>{s.setQuery("");s.go("library")}}>All {s.books.length} skills →</button>
-      <button className="plain" onClick={()=>{s.setQuery(a.focus||a.goal);s.go("library")}}>Search online ↗</button>
+      <button className="chip" onClick={()=>{s.setLogs([]);s.setQuery("");s.go("library")}}>All {s.books.length} skills →</button>
+      <button className="plain" onClick={()=>{s.setLogs([]);s.setQuery(a.focus||a.goal);s.go("library")}}>Choose online search terms ↗</button>
     </div>
     <div className="match-grid">
       {(rows.length?rows:s.books.map(b=>rank(b,s))).slice(0,count).map(({book:b,why,badge},i)=>{
