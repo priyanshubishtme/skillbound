@@ -4,10 +4,10 @@ import type {Scan} from "./state";
 
 // Kaspersky 2024, top 10 countries by share of users encountering phishing.
 const rates=[
-  ["Peru",19.06,264,277],["Greece",18.21,505,128],
+  ["Peru",19.06,266,277],["Greece",18.21,505,128],
   ["Vietnam",17.53,721,202],["Madagascar",17.17,567,307],
   ["Ecuador",16.90,254,252],["Lesotho",16.87,521,339],
-  ["Somalia",16.70,571,232],["Brunei",16.55,736,234],
+  ["Somalia",16.70,567,232],["Brunei",16.55,736,234],
   ["Tunisia",16.51,474,145],["Kenya",16.38,544,248]
 ] as const;
 
@@ -20,7 +20,7 @@ export function FlightMap({scans}:{scans:Scan[]}){
     <div className="ocean">
       <svg viewBox="0 0 900 430" aria-hidden="true">
         <image href="/earth.svg" width="900" height="430"/>
-        <image href="/india.svg" width="900" height="430" style={{filter:"grayscale(1)"}}/>
+        <image href="/india.svg" width="900" height="430"/>
         {rates.map(([name,,x,y],i)=><g key={name} transform={"translate("+x+" "+y+")"}
           onClick={()=>select(i)} style={{cursor:"pointer"}}>
           <circle r="16" fill="transparent"/>

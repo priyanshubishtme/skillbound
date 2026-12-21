@@ -118,3 +118,13 @@ The public leaderboard is indexed by [a headless refresh job](scripts/refresh_di
 Prompt techniques draw on [Anthropic’s agent workflow guide](https://www.anthropic.com/engineering/building-effective-agents) and [OpenAI’s prompting guide](https://developers.openai.com/api/docs/guides/prompt-engineering/). Templates produce instructions for an agent. They do not provision tools or execute external agents.
 
 The shared scan and test illustration highlights India using the simplified [DataMeet composite boundary](https://github.com/datameet/maps/tree/master/Country) (CC0), including the full Indian claim in Kashmir. The numbered stops illustrate workflow steps only.
+
+## How to use the workspace
+
+The [workshop guide](frontend/config/workshop.md) is also available at /guide. The two galleries use Three.js with WebGL 2 and a grid fallback. Prompt templates produce instructions. Research produces an evidence plan and can seed a skill build.
+
+POST /api/instructions resolves a source through the bounded importer and checks the reuse grant. Originals download as Markdown. Supported external sources include only instructions, source attribution and notices. This path does not run SkillSpector, authorize any build or include scripts. Treat the text as untrusted. POST /api/scan and the final build check remain separate.
+
+The Scan map uses the ten highest national shares in [Kaspersky’s 2024 phishing encounter table](https://securelist.com/spam-and-phishing-report-2024/115536/). It measures encounters among that provider’s users. Dots are country markers. Nothing is geolocated from a scan. The table is a fixed snapshot independent of file scores.
+
+Run browser tests serially against the local preview with one worker. When exercising live sources, allow the API rate window to reset between groups of tests. Keep the same limits in production.

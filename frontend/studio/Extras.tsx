@@ -193,7 +193,7 @@ export function Testing({s}:Props){
       <div className="pair">
         {(["a","b"] as const).map(k=><Drop key={k} receive={file=>read(k,file)}>
           <label>{current.assisted?k.toUpperCase():k==="a"?"Without skill":"With skill"}
-          <textarea rows={7} value={current[k]} onChange={e=>answer(k,e.target.value)}/></label>
+          <textarea aria-label={current.assisted?k.toUpperCase():k==="a"?"Without skill":"With skill"} rows={7} value={current[k]} onChange={e=>answer(k,e.target.value)}/></label>
           <small>Drop a .txt or .md answer here</small>
           <input aria-label={"Import answer "+k} type="file" accept=".md,.txt,.markdown" onChange={e=>{
             const file=e.target.files?.[0];if(file)read(k,file);e.target.value=""

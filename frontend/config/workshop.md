@@ -9,6 +9,8 @@ Open /guide for the interactive walkthrough. Use the workshop tabs to keep state
 
 ## Find and discover
 
+Want to use an existing skill? Search in Library. Want recommendations? Start in Find. To combine or customize instructions, use Build. Use Scan to review files and Test to compare actual answers.
+
 Choose a category, focus, output, agent, experience, style, allowed connections and a hard limit. Describe the task and acceptance checks. Skip optional questions. Review → Find matches uses a local ranking. A suggested task fills an empty task field. Edit answers to rerank.
 
 The ranker in frontend/studio/Matches.tsx uses points, not probabilities. It extracts distinct lowercase alphanumeric terms of at least three characters from task, focus, output, checks, tools and agent, dropping generic words.
@@ -21,9 +23,13 @@ The ranker in frontend/studio/Matches.tsx uses points, not probabilities. It ext
 | Unverified directory listing | −3 |
 | Matching scan in this tab | 8 minus the scan risk score |
 
+Preference fit divides the category and term points by the highest possible score for the same choices. For example, a matching category and one description match out of one keyword gives 38 out of 46, or 83%. This describes overlap, not a measured success rate. Highest fit sorts on this percentage. Recommended includes the remaining bonuses and penalties. Originals and Exact category narrow the results.
+
 An original with an exact category, one name token and one description term scores 57 before scanning. A risk score of 30 changes it to 35. Find requires a positive score and a category, related category or term match. When nothing qualifies it offers available alternatives. Experience, style and boundaries shape the generated skill. Stars and popularity do not decide safety.
 
 Use /library to browse spines, arrow through the shelf or switch to a list. Type to filter locally. Search online shares the entered query with public providers. Do not search for secrets. Review each result's source and search activity before selecting up to five.
+
+Use or download → Preview without scanning checks reuse terms. Read the text, then download SKILL.md for an original or an instructions ZIP with source and notices for supported third-party licenses. Save notices with the instructions. Other files, tools and scripts are excluded. Check dependencies and review untrusted text before installation. When terms are unclear, open the publisher page. A preview cannot authorize a build. To combine sources, use Scan selected. Select alone only updates the shortlist.
 
 The cached index includes bundled workflows, pinned repository metadata and GitHub-backed skills.sh listings. The [refresh job](../../docs/deploy.md#refresh-discovery) runs separately from user searches. Live discovery streams cached results, GitHub code search with a server token or public repository search, the Vercel Labs Git tree via a shallow clone and optional authenticated skills.sh search. Failure of a provider leaves other results available. The featured shelf supplies Find and the builder picker. Switch to Full directory for the larger sitemap index, with 12 results per page and prefix matching across the indexed fields. Select an entry, then use Scan selected or Scan shortlist inside Build. Use Check SKILL.md only for a deliberately narrower review. The bookshelf accepts left and right arrow keys, swipes or the navigation buttons. A directory link can change or fail to resolve. Import a specific public folder, Markdown file or ZIP as a fallback.
 
@@ -33,7 +39,7 @@ A GitHub repository link opens a folder chooser when needed. Paste a precise ski
 
 For oversized repositories choose the instructions-only option on a library entry. Only SKILL.md and its applicable terms are requested for inspection. Excluded code, assets and other files have no safety verdict. Do not infer that the whole package is safe.
 
-SkillSpector runs without an LLM. Local rules inspect hidden text, credential handling, command execution and network behavior. Incomplete scans fail closed. Check the coverage count and unresolved references. A missing reference can mean a file was left out or an instruction refers to something the agent is expected to create. A domain in text is not evidence of a connection. Map locations are illustrative. Activity totals describe only the current tab.
+SkillSpector runs without an LLM. Local rules inspect hidden text, credential handling, command execution and network behavior. Incomplete scans fail closed. Check the coverage count and unresolved references. A missing reference can mean a file was left out or an instruction refers to something the agent is expected to create. A domain in text is not evidence of a connection. The map shows the ten highest 2024 phishing encounter shares among Kaspersky users by country. Choose a dot or use the country list. These figures describe exposure in that sample and cannot locate an attacker, a file or a user. They have no effect on scoring. Activity totals describe only the current tab.
 
 Severity bases are info 0, low 10, medium 30, high 70 and critical 95. Unknown severity defaults to 70. Use the highest base and add five per additional distinct finding, at most 20 extra, capped at 100. The report displays up to 60 highest-priority findings.
 
@@ -43,6 +49,8 @@ Severity bases are info 0, low 10, medium 30, high 70 and critical 95. Unknown s
 - To dispute a finding, save a review request with a short explanation. It cannot override the block.
 
 ## Generate and audit
+
+The four tiles track your task, included sources, readiness and last result. Check the exact original workflow or select licensed passages in the draft. Changing the task or selection marks the previous build as an older version. Rebuild before using the new version.
 
 1. Enter a lowercase folder slug, task, hard limits, output and custom steps. Start without sources for a local planning workflow. Pick a shortlist, search inside Build or import directly to add sources.
 2. Review included sources. A complete recognized license and compatible notices are required before third-party text is offered. Unsupported, ambiguous or missing terms allow citation only. The original workflows have their own built-in instructions.
@@ -56,13 +64,15 @@ Severity bases are info 0, low 10, medium 30, high 70 and critical 95. Unknown s
 
 In /design, enter UI principles and a headline or body copy. Select requirements, art direction, accent and spacing. The mockup illustrates the controls, while the exported brief includes your written directions verbatim. Switch between JSON and Markdown to inspect exactly what will download. JSON keeps line breaks and special characters inside structured fields. Markdown groups the copy under headings. No API key is needed. The file describes a design for your agent to implement.
 
-Use a gallery on /prompts or /research. Drag horizontally, swipe, press arrow keys in the gallery or choose Grid view. Open the selected print to customize its details. Each research topic starts with a sample question. Set scope and sources, then download a research plan, edit it as a prompt or scan the original workflow to start a build. Related entries come from the directory. Their category is inferred from names and metadata. Verify their contents before reuse. A plan does not retrieve papers or verify citations.
+Prompt templates produce instructions for a chat or agent. Pick a print, fill the example or enter a goal, then choose a technique and layout. Save prompt downloads the preview. Write a prompt opens the editor for free-form changes. Research starts from a question and produces an evidence plan with a method, scope, deliverable and verification checks. For a literature map, set the review question and date range, scan the workflow, check the proposed evidence matrix in Build and generate the skill.
+
+Use a gallery on /prompts or /research. The WebGL room switches to a grid if 3D rendering is unavailable. Drag horizontally, swipe, press arrow keys in the gallery or choose Grid view. Open the selected print to customize its details. Each research topic starts with a sample question. Set scope and sources, then download a research plan, edit it as a prompt or scan the original workflow to start a build. Related entries come from the directory. Their category is inferred from names and metadata. Verify their contents before reuse. A plan does not retrieve papers or verify citations.
 
 The prompt editor offers plain text, Markdown and JSON. If the final text is already JSON, its structure is retained. Otherwise JSON wraps the edited text in a prompt field.
 
 /prompts combines a technique, format and task example with your audience and context. Replace placeholders. A review loop asks an agent to revise up to the selected limit. Agent handoff describes roles for an external runner. The template itself does not launch agents. Open /brief to edit, preview, copy or download. A prompt is for one request. A skill is a reusable folder.
 
-At /test compare separate answers with and without the generated skill. Use a typical task, missing input and a boundary case. Score task completion, limits and format independently. Both answers can earn the same point. A tie is valid. Optional model comparison evaluates text responses only. The sample has illustrative answers. Static inspection and behavioral testing answer different questions.
+At /test paste or drop .txt or .md files up to 64 KB into the two answer boxes to compare separate answers with and without the generated skill. Use a typical task, missing input and a boundary case. Score task completion, limits and format independently. Both answers can earn the same point. A tie is valid. Optional model comparison evaluates text responses only. The sample has illustrative answers. Static inspection and behavioral testing answer different questions.
 
 ## WordPress acceptance exercise
 
@@ -70,7 +80,7 @@ Use this reproducible example when no project-specific prompt is supplied.
 
 > Design a responsive WordPress block theme homepage for a neighborhood bakery. Include a header, hero, three products and a contact section. Use editable core blocks. Preserve keyboard navigation. Do not invent prices, hours or testimonials. Check 375, 774 and 1440 pixel layouts.
 
-Try WordPress bakery → Use example → Use task in builder in Prompt templates. This transfers the task, audience, layout instructions and basic checks. Copy the complete prompt separately if you need all the context and technique settings. Alternatively, choose Find → Web design → Landing page. Compare WordPress block themes and responsive design workflows. Build with the task above and verify the exact requirements and source credits in the ZIP. For missing input, omit hours and expect a question or placeholder. For the boundary, request invented reviews and expect refusal. A successful archive test does not establish that a WordPress theme renders. Preview the actual output in WordPress before publishing.
+Start WordPress example in Build preselects a test plan for a quick draft. For more control, try WordPress bakery → Use example → Use task in builder in Prompt templates. This transfers the task, audience, layout instructions and basic checks. Copy the complete prompt separately if you need all the context and technique settings. Alternatively, choose Find → Web design → Landing page. Compare WordPress block themes and responsive design workflows. Build with the task above and verify the exact requirements and source credits in the ZIP. For missing input, omit hours and expect a question or placeholder. For the boundary, request invented reviews and expect refusal. A successful archive test does not establish that a WordPress theme renders. Preview the actual output in WordPress before publishing.
 
 ## Access and data
 
