@@ -1,0 +1,26 @@
+{
+  "headline": "Find a skill for your next project.",
+  "intro": "Explore research methods, review a design or build your own skill from trusted sources.",
+  "accent": "Mint",
+  "batches": [
+    {
+      "category": "Research",
+      "keywords": "evidence, literature, citation",
+      "limit": 6,
+      "links": ""
+    },
+    {
+      "category": "Web design",
+      "keywords": "responsive, accessibility",
+      "limit": 4,
+      "links": "https://skills.sh/nextlevelbuilder/ui-ux-pro-max-skill/ui-ux-pro-max"
+    }
+  ],
+  "templates": [
+    {
+      "title": "Evidence check",
+      "goal": "Review a proposed change using the supplied customer feedback.",
+      "method": "List each claim, quote the supporting feedback, flag conflicting evidence and propose a measurable test."
+    }
+  ]
+}

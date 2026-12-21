@@ -1,0 +1,55 @@
+import bcrypt
+import pytest
+from fastapi import HTTPException
+from fastapi.testclient import TestClient
+
+import catalog
+import curation
+from app import create_app
+
+
+def test_publication(monkeypatch, tmp_path):
+    monkeypatch.setenv("ACCOUNT_DIR", str(tmp_path))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    folder = tmp_path / "SkillboundPrivate"
+    folder.mkdir()
+    (folder / "admin.hash").write_bytes(bcrypt.hashpw(b"test-only", bcrypt.gensalt(4)))
+    for key in ("ITEMS", "BASE", "FEATURED", "LEADERS", "DIRECTORY"):
+        monkeypatch.setattr(catalog, key, getattr(catalog, key).copy())
+    monkeypatch.setattr(catalog, "INDEX", catalog.INDEX)
+    origin = "http://localhost:3091"
+    c = TestClient(create_app(), base_url=origin, headers={"origin":origin, "x-workspace":"local"})
+    url = "https://github.com/sample/unique-placeholder-abc"
+    change = dict(version=0, settings=dict(headline="Studio", batches=[
+        dict(category="Research", links=url+"\n"+url, limit=1)]))
+    assert c.get("/api/admin").status_code == 403
+    assert c.post("/api/admin/publish", json=change).status_code == 403
+    assert c.post("/api/account/login", data={"password":"wrong"}).status_code == 403
+    assert c.post("/api/account/login", data={"password":"test-only"}).status_code == 200
+    preview = c.post("/api/admin/preview", json=change).json()
+    assert len(preview["picks"]) == 2
+    assert curation.current()["version"] == 0
+    assert c.post("/api/admin/publish", json=change).status_code == 200
+    assert c.post("/api/admin/publish", json=change).status_code == 409
+    catalog.load_snapshot()
+    assert catalog.search("")[0]["url"] == url
+    assert catalog.browse("unique-placeholder-abc")["total"] == 1
+    appearance = c.get("/api/appearance").json()
+    assert appearance["headline"] == "Studio" and "batches" not in appearance
+    state = c.get("/api/admin").json()
+    restore = dict(version=1, settings=state["previous"])
+    assert c.post("/api/admin/publish", json=restore).status_code == 200
+    assert catalog.browse("unique-placeholder-abc")["total"] == 0
+    assert c.post("/api/account/logout").status_code == 200
+    assert c.get("/api/admin").status_code == 403
+
+
+@pytest.mark.parametrize("link", [
+    "https://github.com/name/../tree/main/sample",
+    "https://skills.sh.evil.invalid/user/repo/skill",
+    "https://github.com/owner/repo?token=private",
+    "https://github.com/name/repo/blob/main/file.js",
+])
+def test_link_validation(link):
+    with pytest.raises(HTTPException):
+        curation.parse_url(link)
