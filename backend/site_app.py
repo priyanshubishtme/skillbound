@@ -63,6 +63,11 @@ def home():
 
 @app.get("/{name}")
 def route(name: str):
+    if name in ("auth-display.woff2", "auth-body.woff2"):
+        font = "bricolage-grotesque" if name == "auth-display.woff2" else "figtree"
+        asset = next((ROOT / "_next/static/media").glob(font + "-latin-wght-normal.*.woff2"), None)
+        if asset:
+            return FileResponse(asset, media_type="font/woff2")
     if name == "world-report.csv":
         return FileResponse(ROOT / name, media_type="text/csv", filename=name)
     if name in pages:

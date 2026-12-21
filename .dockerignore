@@ -11,6 +11,7 @@
 !frontend/studio/**
 !backend/
 !backend/*.py
+!backend/auth.html
 !backend/*.txt
 !backend/*.sql
 !scripts/
