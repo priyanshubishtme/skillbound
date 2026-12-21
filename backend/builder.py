@@ -11,6 +11,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, Field, StringConstraints
 
+from reuse import rights, passages, recommend
 from catalog import ORIGINALS
 from safety import inspect, require, valid_path
 
@@ -39,9 +40,13 @@ def record_scan(item, files):
     name = re.sub("[^a-z0-9-]", "-", item["name"].lower()).strip("-")[:60] or "import"
     valid_path(name)
     report = inspect(files, name)
+    grant, notices = rights(item, files)
+    parts = []
+    if report["score"] < 70 and notices:
+        parts = list(passages(files["SKILL.md"]))
     record = dict(name=item["name"], source=item["source"], url=item.get("url"),
-                  license=item["license"], report=report, key=item.get("id"))
-    return dict(**record, ticket=remember(record))
+                  license=grant, report=report, key=item.get("id"), parts=parts)
+    return dict(**record, ticket=remember(dict(**record, notices=notices)))
 
 
 class Build(BaseModel):
@@ -56,6 +61,10 @@ class Build(BaseModel):
     tools: Text = ""
     focus: Text = ""
     resolution: Text = ""
+    chosen: dict[str, list[str]] = Field(default_factory=dict, max_length=5)
+    audience: Text = ""
+    output: Text = ""
+    checks: Text = ""
 
 
 def authorize(tickets, confirmed):
@@ -80,14 +89,15 @@ def compose(request, rows):
         "## Goal", request.task,
     ]
     for title, value in (("Target agent", request.agent), ("Audience experience", request.level),
-                         ("Focus", request.focus), ("Style", request.style),
+                         ("Audience", request.audience), ("Output format", request.output),
+                         ("Acceptance criteria", request.checks), ("Focus", request.focus), ("Style", request.style),
                          ("Permitted connections", request.tools or "None"),
                          ("Never do", request.rule), ("Conflict decision", request.resolution)):
         if value:
             lines.append(f"- {title}: {value}")
     lines += ["", "## Workflow", "1. Confirm required inputs and clarify any missing facts."]
     workflows = [ORIGINALS[r["key"]][2] for r in rows if r["key"] in ORIGINALS]
-    if not workflows:
+    if not workflows and not any(r.get("selected") for r in rows):
         workflows = [ORIGINALS["task-planner"][2]]
     for n, workflow in enumerate(dict.fromkeys(workflows), 2):
         lines.append(f"{n}. {workflow}")
@@ -99,6 +109,22 @@ def compose(request, rows):
 def build(request, model=None):
     rows = authorize(request.tickets, request.confirmed)
     require(all("key" in row for row in rows), "Select source scans only.")
+    rows = [dict(row) for row in rows]
+    seen = set()
+    for row in rows:
+        parts = row.get("parts", [])
+        chosen = request.chosen.get(row["report"]["hash"])
+        if chosen is None:
+            picked = recommend(parts, request.task+" "+request.focus+" "+request.output)
+        else:
+            picked = [part for part in parts if part["id"] in chosen]
+            require(len(picked) == len(set(chosen)) <= 8, "Choose up to eight valid passages per source.")
+        row["selected"] = []
+        for part in picked:
+            normalized = " ".join(part["text"].lower().split())
+            if normalized not in seen:
+                row["selected"].append(part)
+                seen.add(normalized)
     body = compose(request, rows)
     if len(rows) > 1:
         require(request.resolution, "Specify which workflow takes priority.", 409)
@@ -106,21 +132,33 @@ def build(request, model=None):
         workflow = model("Improve the workflow for this skill. Return plain numbered steps only. "
                          "Do not add tools, executable code or change boundaries.", body)
         body = body.split("## Workflow")[0] + "## Workflow\n" + workflow + "\n\n## Checks\n" + body.rsplit("## Checks", 1)[1]
-    require(len(body.splitlines()) < 500, "Shorten the instructions to fewer than 500 lines.")
+    # Never send third-party text to the model. Insert approved excerpts after model processing.
     sources = ["# Sources", ""]
-    for row in rows:
+    extras = {}
+    extracts = []
+    for index, row in enumerate(rows, 1):
         label = re.sub(r"[^a-zA-Z0-9 ._-]", "-", row["name"])[:100]
         url = row["url"] or "local"
         if row["key"] in ORIGINALS:
             url = "https://github.com/priyanshubishtme/find-skills/blob/HEAD/backend/catalog.py"
         use = "Workflow included" if row["key"] in ORIGINALS else "Reference only. No text reused"
-        sources.append(f"- {label} — {url} — {row['license']} — {use}")
-    if not any(row["key"] in ORIGINALS for row in rows):
+        if row["selected"]:
+            numbers = ", ".join(part["id"] for part in row["selected"])
+            use = f"Adapted from SKILL.md lines {numbers}. Formatting changed. See licenses/source-{index}/."
+            extras.update({f"licenses/source-{index}/{path}": data
+                           for path, data in row["notices"].items()})
+            extracts.extend(f"- {part['text']} [source {index}]" for part in row["selected"])
+        sources.append(f"- [{index}] {label} — {url} — {row['license']} — {use}")
+    if not extracts and not any(row["key"] in ORIGINALS for row in rows):
         sources.append("- task-planner — local — CC0-1.0 — Base workflow")
-    files = {"SKILL.md": body.encode(), "SOURCES.md": "\n".join(sources).encode()}
+    if extracts:
+        before, checks = body.rsplit("## Checks", 1)
+        body = before+"## Selected practices\n"+"\n".join(extracts)+"\n\n## Checks"+checks
+    require(len(body.splitlines()) < 500, "Shorten the instructions to fewer than 500 lines.")
+    files = {**extras, "SKILL.md": body.encode(), "SOURCES.md": "\n".join(sources).encode()}
     report = inspect(files, request.name)
     ticket = remember(dict(report=report, files=files, name=request.name))
-    return dict(task=request.task, rule=request.rule, style=request.style, body=body, sources="\n".join(sources), report=report, ticket=ticket)
+    return dict(attachments=list(extras), task=request.task, rule=request.rule, style=request.style, body=body, sources="\n".join(sources), report=report, ticket=ticket)
 
 
 def export(ticket, confirmed):

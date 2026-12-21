@@ -14,7 +14,12 @@ def canonical(text):
     text = text.lstrip("\ufeff").replace("https://www.apache.org/licenses/",
                                          "http://www.apache.org/licenses/")
     text = re.sub(r"(?im)^(?:#*\s*)?(?:the )?(?:mit|isc|bsd [23]-clause) license(?: \(mit\))?\s*$", "", text)
-    text = re.sub(r"(?im)^[ \t]*(?:copyright |©)[^\n]*\n", "", text)
+    text = re.sub(r"(?i)^\s*(?:(?:copyright |©)[^\n]*\n\s*)+", "", text)
+    text = text.replace("“", '"').replace("”", '"').replace("’", "'")
+    text = text.lower().replace("don\\'t", "don't")
+    if text.strip().startswith("apache license"):
+        text = re.sub(r"(?im)^\s*Copyright (?:19|20)\d{2} [^\n]{1,120}$",
+                      "\nCopyright [yyyy] [name of copyright owner]", text)
     return " ".join(text.lower().split())
 
 
