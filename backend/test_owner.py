@@ -1,5 +1,5 @@
 import bcrypt
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.testclient import TestClient
 from app import WindowLimit
 from owner import install
@@ -35,7 +35,6 @@ def test_owner_session(monkeypatch):
 
 
 def test_invited_member(monkeypatch, tmp_path):
-    from fastapi import Request
     origin = "https://studio.example"
     monkeypatch.setenv("STUDIO_ORIGIN", origin)
     monkeypatch.setenv("OWNER_HASH", bcrypt.hashpw(b"test-only", bcrypt.gensalt(4)).decode())
@@ -61,3 +60,29 @@ def test_invited_member(monkeypatch, tmp_path):
     assert c.post("/login", data=data).status_code == 303
     assert c.get("/who").json() == "reader"
     assert data["password"].encode() not in (tmp_path / "members.sqlite3").read_bytes()
+
+
+def test_local_sessions_and_tickets(monkeypatch, tmp_path):
+    from app import create_app
+    from builder import remember, recall
+    monkeypatch.setenv("ACCOUNT_DIR", str(tmp_path))
+    app = create_app()
+
+    @app.get("/new-ticket")
+    def issue():
+        return remember({"example": True})
+
+    @app.get("/check-ticket")
+    def check(ticket: str):
+        return recall(ticket)
+
+    c = TestClient(app, base_url="http://localhost", headers={"Origin":"http://localhost:3091"})
+    data = {"username":"artist","password":"a private test phrase"}
+    assert c.post("/api/account/signup", data=data).status_code == 200
+    ticket = c.get("/new-ticket").json()
+    assert c.get("/check-ticket", params={"ticket":ticket}).json()["example"]
+    assert c.post("/api/account/logout").status_code == 200
+    assert c.get("/check-ticket", params={"ticket":ticket}).status_code == 410
+    assert c.post("/api/account/login", data=data).status_code == 200
+    assert c.get("/api/session").json()["username"] == "artist"
+    assert c.get("/check-ticket", params={"ticket":ticket}).status_code == 410

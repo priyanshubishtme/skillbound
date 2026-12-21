@@ -19,6 +19,11 @@ for(const width of [375,1440]){
         await page.getByText("Read more").click();
         await expect(page.getByRole("dialog")).toBeVisible();
         await page.keyboard.press("Escape");
+        await page.getByRole("button",{name:"Select this pair"}).click();
+        await expect(page.getByText("Scan selected (2)",{exact:false})).toBeEnabled();
+        await page.getByLabel("Search skills").fill("simplified english");
+        await expect(page.locator(".studio article:visible h3")).toHaveText("asd-ste100");
+        await page.getByLabel("Search skills").fill("");
         await page.getByText("List view").click();
         await page.getByLabel("Search skills").fill("campaign");
         await expect(page.locator(".studio article:visible h3")).toHaveText("campaign-brief");
@@ -33,4 +38,3 @@ for(const width of [375,1440]){
     expect(errors).toEqual([]);
   });
 }
-

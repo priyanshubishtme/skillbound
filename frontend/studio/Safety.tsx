@@ -3,6 +3,8 @@ import { useState } from "react";
 import { api, Props, Report, risk, Scan } from "./state";
 
 export function Verdict({report:r}:{report:Report}){
+  const [severity,filter]=useState("");
+  const levels=[...new Set(r.findings.map(f=>f.level))];
   const [review,write]=useState("");
   return <article className="paper">
     <div className="gauge">
@@ -15,7 +17,15 @@ export function Verdict({report:r}:{report:Report}){
     <h3>Risk score · {risk(r.score)}</h3>
     <p>{new Date(r.scanned).toLocaleString()} · {r.files} files · {r.count} findings</p>
     <p>{r.score>=70?"High risk. Blocked from building and export.":"A low score cannot guarantee safety."}</p>
-    {r.findings.map((f,i)=><p key={i}><b>{f.level} · {f.file}:{f.line||"?"}</b> {f.reason}</p>)}
+    <details><summary>Files inspected ({r.files})</summary>
+      {r.inventory.map(file=><p key={file}>{file}</p>)}
+    </details>
+    {!!levels.length && <div className="toolbar">{["",...levels].map(level=>
+      <button className="chip" key={level} aria-pressed={level===severity} onClick={()=>filter(level)}>
+        {level||"All"} · {r.findings.filter(f=>!level||level===f.level).length}
+      </button>)}</div>}
+    {r.count>r.findings.length && <p>Showing the 60 highest-priority findings.</p>}
+    {r.findings.filter(f=>!severity||severity===f.level).map((f,i)=><p key={i}><b>{f.level} · {f.file}:{f.line||"?"}</b> {f.reason}</p>)}
     <details><summary>How scoring works</summary>
       <p>Higher means riskier. The strongest finding sets the base (0, 10, 30, 70 or 95).
         Each extra finding adds 5 up to 20 extra, capped at 100.
@@ -42,6 +52,7 @@ export function Safety({s}:Props){
   }
   return <>
     <h2>Inspect a skill</h2>
+    <p>SkillSpector and local checks read files without running them. They flag hidden instructions, risky commands, credential access and network calls.</p>
     <p>Paste a public GitHub repository, folder or file link. You can also upload SKILL.md, a folder or one ZIP. UTF-8 text only, up to 40 files and 512 KB.</p>
     <div className="toolbar">
       <input aria-label="Public GitHub folder" placeholder="https://github.com/owner/repo/tree/main/skill" value={url} onChange={e=>{list([]);change(e.target.value)}}/>

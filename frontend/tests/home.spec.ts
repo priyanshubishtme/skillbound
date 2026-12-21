@@ -13,6 +13,8 @@ for (const width of [375, 1440]) {
     expect(response?.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
     await page.evaluate(() => document.fonts.ready);
     expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width);
+    await expect(page.locator("header a[href='/library']")).toBeVisible();
+    await expect(page.locator(".connector:visible")).toHaveCount(4);
     await page.locator("nav").getByText("How it works").click();
     await expect(page.locator("#how-title")).toBeInViewport();
     await page.getByRole("button", { name: "Check" }).click();

@@ -2,35 +2,76 @@ import { FlightMap } from "./FlightMap";
 import { useState, useEffect } from "react";
 import { api, Props } from "./state";
 
+type Session={username:string;remaining:number;hosted:boolean;github:boolean;vercel:boolean};
+
 export function Settings({s}:Props){
-  const [owner,mode]=useState(false);
-  useEffect(()=>{api<{owner:boolean}>("session").then(data=>mode(data.owner)).catch(()=>{})},[]);
+  const [session,update]=useState<Session>();
+  const [signup,switchMode]=useState(false);
+  const [error,warn]=useState("");
+  const [pending,wait]=useState(false);
+  useEffect(()=>{
+    const refresh=()=>api<Session>("session").then(update).catch(()=>warn("Session unavailable. Refresh to retry."));
+    refresh();
+    const timer=setInterval(refresh,60000);
+    return ()=>clearInterval(timer);
+  },[]);
+  async function account(action:string,form?:HTMLFormElement){
+    wait(true);warn("");
+    try{
+      const body=new URLSearchParams();
+      if(form)new FormData(form).forEach((v,k)=>body.set(k,String(v)));
+      const response=await fetch("/api/account/"+action,{method:"POST",body,signal:AbortSignal.timeout(15000)});
+      if(!response.ok){warn((await response.json()).detail);return}
+      s.setKey("");location.replace("/settings");
+    }catch{warn("Unable to reach the account service.")}
+    finally{wait(false)}
+  }
   const [draft,type]=useState("");
   const [show,reveal]=useState(false);
-  return <div className="split">
-    <aside className="dark"><small>SESSION</small><h2>Connections</h2>
-      <p>{s.key?"OpenAI enabled for this tab":"Key-free mode"}</p>
-      <p>Local search, scans and downloads work without a personal key.</p>
+  return <div className="split connections">
+    <aside className="paper">
+      <small>01　ACCOUNT</small><h3>{session?.username||"Your session"}</h3>
+      {error && <p role="alert">{error}</p>}
+      {session && (session.username?<><p>Signed in · {Math.ceil(session.remaining/60)} min left</p>
+        {session.hosted?<form method="post" action="/logout"><button className="button">Sign out</button></form>:
+          <button className="button" disabled={pending} onClick={()=>account("logout")}>Sign out</button>}</>:
+        <form onSubmit={e=>{e.preventDefault();account(signup?"signup":"login",e.currentTarget)}}>
+          <div className="toolbar">{["Sign in","Sign up"].map((text,i)=>
+            <button key={text} type="button" className="chip" aria-pressed={signup===!!i}
+              onClick={()=>{switchMode(!!i);warn("")}}>{text}</button>)}</div>
+          <label>Username<input autoComplete="username" name="username" required minLength={3} maxLength={32}/></label>
+          <label>Password<input type="password" name="password" required minLength={15} maxLength={72}
+            autoComplete={signup?"new-password":"current-password"}/></label>
+          {signup && <p>Use letters, numbers, hyphens or underscores for your name. Passwords need 15+ characters, up to 72 bytes.</p>}
+          <button className="button" disabled={pending}>{signup?"Create account":"Continue"} →</button>
+          <p>Guest access is available on this PC.</p>
+        </form>)}
+      <p>Changing sessions clears unsaved work. Download your files first.</p>
       <button className="plain" onClick={()=>s.go("prompts")}>Try a template →</button>
-      <p>{owner?"Signed in as owner · One-hour session":"Local preview · No login required"}</p>
-      {owner ? <form method="post" action="/logout"><button className="button">Sign out</button></form> :
-        <button className="button" onClick={()=>{s.setKey("");location.replace("/")}}>End local session</button>}
     </aside>
-    <div className="paper">
-      <h3>OpenAI</h3>
-      <p>Optional. While connected, builds send your task and local workflow to OpenAI.
-        AI rewrites, explanations and comparisons send their displayed content on request.
-        Provider charges may apply. Up to five AI requests per minute. The key stays in this tab’s memory for up to 15 minutes. Clear it sooner with Clear key or by refreshing.</p>
-      <label>Session key<input type={show?"text":"password"} autoComplete="off" placeholder="Paste your API key"
-        value={draft} onChange={e=>type(e.target.value.trim())}/></label>
-      <div className="toolbar">
-        <button className="chip" onClick={()=>reveal(!show)}>{show?"Hide":"Show"}</button>
-        <button className="button" disabled={draft.length<12||/\s/.test(draft)} onClick={()=>{s.setKey(draft);type("");reveal(false)}}>Use for this session</button>
-        <button className="plain" disabled={!s.key&&!draft} onClick={()=>{s.setKey("");type("");reveal(false)}}>Clear key</button>
-      </div>
-      <p>Saving a key does not test or charge it. Refresh this tab to clear the entire workspace.</p>
-      <h3>Public search</h3>
-      <p>GitHub and Vercel tokens are configured on the server only. Never put them in your task or prompt.</p>
+    <div>
+      <section className="paper">
+        <small>02　OPTIONAL AI</small><h3>OpenAI</h3>
+        <b className="signal">{s.key?"Key loaded · unverified":"Key-free mode"}</b>
+        <p>15 minutes in this tab · 5 requests/min · Provider fees may apply</p>
+        <label>Session key<input type={show?"text":"password"} autoComplete="off" placeholder="Paste your API key"
+          value={draft} onChange={e=>type(e.target.value.trim())}/></label>
+        <div className="toolbar">
+          <button className="chip" onClick={()=>reveal(!show)}>{show?"Hide":"Show"}</button>
+          <button className="button" disabled={draft.length<12||/\s/.test(draft)} onClick={()=>{s.setKey(draft);type("");reveal(false)}}>Use for this session</button>
+          <button className="plain" disabled={!s.key&&!draft} onClick={()=>{s.setKey("");type("");reveal(false)}}>Clear key</button>
+        </div>
+        <details><summary>What goes to OpenAI?</summary>
+          <p>With a key loaded, builds send the task and workflow. Rewrites, explanations and comparisons send the selected content when requested. Refreshing clears the key.</p>
+        </details>
+      </section>
+      <section className="paper"><small>03　DISCOVERY</small><h3>Public search</h3>
+        <p>Search online shares your query. Provider tokens stay on the server.</p>
+        {session && <dl>{[["Local library",s.books.length+" skills"],["GitHub",session.github?"Token configured":"Public access"],
+          ["Vercel API",session.vercel?"Token configured":"Off"]].map(([name,value])=>
+          <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>}
+        <button className="chip" onClick={()=>s.go("library")}>Search skills →</button>
+      </section>
     </div>
   </div>;
 }
@@ -139,7 +180,7 @@ export function Prompts({s}:Props){
     "Goal: "+(idea||"[What should visitors accomplish?]"),
     "Audience: "+(audience||"[Who will use it?]"),
     "Context and references: "+(references||"[Supply approved content and asset URLs.]"),
-    "Layout and motion: "+templates[index][2],
+    (index<4?"Layout and motion: ":"Method: ")+templates[index][2],
     ...(index<4?["Suggested tokens: paper #ECE6C8, ink #0B0B0B, accent #D9B45B. Figtree 18px body, Bricolage Grotesque 800 titles. Use an 8px spacing scale.",
     "Content: confirm headlines and calls to action. Ask for missing facts. Avoid fabricated claims.",
     "Responsive: stack on phones below 768px. Disable pinning and replace motion with a static layout when reduced motion is requested.",
@@ -164,7 +205,11 @@ export function Prompts({s}:Props){
           set((await api<{text:string}>("model",{ticket:"",mode:"rewrite",text:draft},s.key)).text);
         })}>Rewrite with OpenAI</button>}
       </div>
-      <div><h3>Template preview</h3><pre>{output||draft}</pre>
+      <div className="prompt-sheet"><small>✦　{templates[index][1]}</small><h3>Template preview</h3>
+        <pre>{output||draft.split("\n\n").map((line,i)=>{
+          const end=line.indexOf(":")+1;
+          return <span key={i}><b>{line.slice(0,end)}</b>{line.slice(end)}{"\n\n"}</span>
+        })}</pre>
         <button className="button" onClick={()=>{s.setTemplate(output||draft);s.go("brief")}}>Open in prompt editor →</button><a className="plain" download="design-prompt.txt"
         href={"data:text/plain;charset=utf-8,"+encodeURIComponent(output||draft)}>Save prompt ↓</a></div>
     </div>

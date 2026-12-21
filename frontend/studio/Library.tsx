@@ -47,9 +47,10 @@ export function Library({s}:Props){
   const [found,setFound]=useState<Book[]>([]);
   const start=useRef(0);
   const dialog=useRef<HTMLDialogElement>(null);
+  const terms=s.query.trim().toLowerCase().split(/[\s-]+/).filter(Boolean);
   const rows=s.books.filter(b=>(!category||b.category===category) &&
-    (found.some(x=>x.hash===b.hash)||[b.name,b.category,b.description,b.source].join(" ").toLowerCase().replaceAll("-"," ")
-      .includes(s.query.trim().toLowerCase().replaceAll("-"," "))))
+    (found.some(x=>x.hash===b.hash)||terms.every(term=>
+      [b.name,b.category,b.description,b.source].join(" ").toLowerCase().includes(term))))
     .map(b=>rank(b,s)).sort((a,b)=>b.score-a.score);
   const current=Math.min(index,Math.max(rows.length-1,0));
   const nearby=Array.from({length:Math.min(11,rows.length)},(_,i)=>{
@@ -82,13 +83,13 @@ export function Library({s}:Props){
           matches=>setFound(old=>Array.from(new Map([...old,...matches].map(b=>[b.hash,b])).values()))))}}>Search online ↗</button>
     </div>
     <p>Online search shares search terms only. Your questionnaire stays in this tab until you build.</p>
-    <section className="recipe">
+    {!terms.length && !category && <section className="recipe">
       <small>STARTER PAIR · WEEKLY UPDATE</small>
       <h3>Try a two-skill workflow</h3>
       <div className="duo"><b>01 · Define a goal<small>OpenAI</small></b><strong>+</strong>
         <b>02 · Internal communications<small>Anthropic</small></b></div>
       <p>Pick the next milestone, then turn it into an update for your team.</p>
-      <button className="chip" disabled={!!s.busy} onClick={()=>{
+      <button className="chip" disabled={!!s.busy||!s.books.length} onClick={()=>{
         const pair=s.books.filter(b=>["openai-define-goal","anthropics-internal-comms"].includes(b.id));
         if(pair.length!==2)return s.setError("The example needs both official library entries.");
         s.setSelected(pair);
@@ -96,7 +97,7 @@ export function Library({s}:Props){
       }}>{["openai-define-goal","anthropics-internal-comms"].every(id=>s.selected.some(x=>x.id===id))?"✓ Pair selected":"Select this pair"}</button>
       <button className="plain" disabled={!s.selected.length} onClick={()=>document.querySelector(".selection")?.scrollIntoView({block:"center"})}>Review selection ({s.selected.length}) ↓</button>
       <p>Selecting this pair replaces your selection. Scan both to check reuse rights.</p>
-    </section>
+    </section>}
     {s.logs.length>0 && <article className="paper discovery">
       <h3>Search preview · {found.length} matches</h3>
       <p>Check the source before selecting. Website scraping is off. Results come from the index, GitHub or an available directory API.</p>

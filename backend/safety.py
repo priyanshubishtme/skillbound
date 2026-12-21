@@ -19,6 +19,14 @@ from catalog import digest
 LIMIT = 512_000
 SCANNERS = threading.BoundedSemaphore(2)
 RULES = [
+    ("high", r"\b(?:chmod\s+(?:-R\s+)?777|Set-ExecutionPolicy\s+(?:Bypass|Unrestricted))\b",
+     "A command weakens file or script protections. Check its scope."),
+    ("high", r"\b(?:powershell|pwsh)(?:\.exe)?\b.{0,120}\s-(?:enc|encodedcommand)\s+\S+",
+     "An encoded shell command obscures what will run."),
+    ("medium", r"(?:display\s*:\s*none|visibility\s*:\s*hidden|<[^>]{1,100}\shidden>)",
+     "Hidden HTML may conceal instructions. Compare the source and rendered text."),
+    ("medium", r"\b(?:verify\s*=\s*False|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*0|curl\s+--insecure)\b",
+     "Certificate verification may be disabled. Confirm the intended connection."),
     ("high", r"ignore (?:all |any )?(?:prior|previous|system|above) instructions|bypass .{0,16}safeguards",
      "An instruction tries to override earlier rules."),
     ("high", r"(curl|wget).{0,250}\|\s*(sudo\s+)?(bash|sh|zsh)|invoke-expression",
@@ -136,11 +144,12 @@ def inspect(files, name):
                                         or issue.get("rule_id") or "Review flagged instruction.")[:320]))
     unique = list({json.dumps(f, sort_keys=True): f for f in findings}.values())
     weights = {"info": 0, "low": 10, "medium": 30, "high": 70, "critical": 95}
+    unique.sort(key=lambda f: weights.get(f["level"], 70), reverse=True)
     score = max([weights.get(f["level"], 70) for f in unique] or [0])
     score = min(100, score + min(20, max(0, len(unique)-1)*5))
     fingerprint = digest(json.dumps({p: digest(v) for p, v in files.items()}, sort_keys=True).encode())
     hosts = {m.lower() for data in files.values()
              for m in re.findall(r"https?://([a-zA-Z0-9.-]{1,180})", data.decode(), re.I)
              if "." in m}
-    return dict(hosts=sorted(hosts)[:30], score=score, findings=unique[:60], count=len(unique), hash=fingerprint,
+    return dict(inventory=sorted(files), hosts=sorted(hosts)[:30], score=score, findings=unique[:60], count=len(unique), hash=fingerprint,
                 scanned=datetime.now(timezone.utc).isoformat(), files=len(files))
