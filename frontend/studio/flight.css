@@ -1,0 +1,47 @@
+.flight {
+  background:#f4efd8;
+  border:1.5px solid #a89f7b;
+  border-radius:22px;
+  overflow:hidden;
+  margin:20px 0;
+  min-width:0;
+}
+.flight-head { display:flex; align-items:center; justify-content:space-between; padding:16px 22px }
+.flight-head b { font:800 26px var(--display); letter-spacing:-.05em }
+.flight-head button { border:1px solid; padding:8px 14px; border-radius:24px; font-weight:650 }
+.flight-head button:hover { background:var(--gold) }
+.ocean {
+  background:radial-gradient(#928d7530 1px,transparent 1.2px) 0 0/13px 13px,linear-gradient(145deg,#fffdf4,#efe9cb);
+  border-block:1px solid #cdc49f;
+}
+.ocean svg { display:block; width:100%; max-height:370px; margin:auto }
+.trail,.leg { fill:none; stroke:#162d2a; stroke-width:4; stroke-linecap:round }
+.trail { stroke-dasharray:5 10; opacity:.4 }
+.leg { stroke-dasharray:1 }
+.current { animation:draw-leg 1.12s linear both }
+.beacon { transform-origin:center; transform-box:fill-box; animation:beacon 1.25s ease-out 3 }
+@keyframes draw-leg { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
+@keyframes beacon { from { transform:scale(.5); opacity:.85 } to { transform:scale(1.65); opacity:0 } }
+.waypoints { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:14px; gap:9px }
+.studio .waypoints button { padding:14px; border-radius:14px; background:#fffdf6; text-align:left; opacity:1; color:#162d2a; border:1px solid transparent }
+.waypoints button[data-active=true] { background:#ffcf69; border-color:#162d2a }
+.waypoints button[aria-pressed=true] { box-shadow:inset 0 0 0 2px #162d2a }
+.waypoints button:enabled:hover { border-color:#162d2a }
+.waypoints b,.waypoints span { display:block; margin-top:3px }
+.waypoints span,.studio .flight p { font-size:15px }
+.studio .flight p { margin:12px 18px 18px }
+.network .flight { margin:0 }
+.studio .network .dark { margin-top:0 }
+@media(prefers-reduced-motion:reduce) {
+  .paper-plane,.flight-head button { display:none }
+}
+@container(max-width:800px) {
+  .studio .network .dark { margin-top:14px }
+  .flight-head { padding:12px }
+  .waypoints { margin:8px; gap:4px }
+  .studio .waypoints button { font-size:13px; padding:10px 5px; text-align:center }
+  .studio .waypoints small { font-size:11px; letter-spacing:0 }
+  .waypoints span { font-size:12px }
+  .studio .flight p { font-size:13px; margin:12px }
+  .flight-head b { font-size:22px }
+}
