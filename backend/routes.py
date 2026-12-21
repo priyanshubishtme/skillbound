@@ -17,7 +17,7 @@ from typing import Literal
 
 import httpx
 from fastapi import Request, APIRouter, File, Header, HTTPException, Query, UploadFile
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel
 
 from builder import Build, Text, authorize, build, export, record_scan
@@ -27,6 +27,12 @@ from models import client
 from safety import LIMIT, require, unpack, validate, valid_path
 
 api = APIRouter(prefix="/api")
+
+
+@api.get("/match-index")
+def match_index():
+    return Response(catalog.MATCH_INDEX, media_type="application/json",
+                    headers={"Content-Encoding": "gzip"})
 
 
 @api.get("/library")

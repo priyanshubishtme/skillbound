@@ -17,6 +17,7 @@ def test_publication(monkeypatch, tmp_path):
     for key in ("ITEMS", "BASE", "FEATURED", "LEADERS", "DIRECTORY"):
         monkeypatch.setattr(catalog, key, getattr(catalog, key).copy())
     monkeypatch.setattr(catalog, "INDEX", catalog.INDEX)
+    monkeypatch.setattr(catalog, "MATCH_INDEX", catalog.MATCH_INDEX)
     origin = "http://localhost:3091"
     c = TestClient(create_app(), base_url=origin, headers={"origin":origin, "x-workspace":"local"})
     url = "https://github.com/sample/unique-placeholder-abc"
@@ -32,6 +33,7 @@ def test_publication(monkeypatch, tmp_path):
     assert c.post("/api/admin/publish", json=change).status_code == 200
     assert c.post("/api/admin/publish", json=change).status_code == 409
     catalog.load_snapshot()
+    assert any(r.get("url") == url for r in c.get("/api/match-index").json())
     assert catalog.search("")[0]["url"] == url
     assert catalog.browse("unique-placeholder-abc")["total"] == 1
     appearance = c.get("/api/appearance").json()
@@ -40,6 +42,7 @@ def test_publication(monkeypatch, tmp_path):
     restore = dict(version=1, settings=state["previous"])
     assert c.post("/api/admin/publish", json=restore).status_code == 200
     assert catalog.browse("unique-placeholder-abc")["total"] == 0
+    assert all(r.get("url") != url for r in c.get("/api/match-index").json())
     assert c.post("/api/account/logout").status_code == 200
     assert c.get("/api/admin").status_code == 403
 

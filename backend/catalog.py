@@ -1,5 +1,6 @@
 """Original portable skills and a snapshot of official source metadata."""
 import curation
+import gzip
 import hashlib
 import json
 import re
@@ -111,6 +112,13 @@ set_leaders = set(LEADERS)
 FEATURED = [ITEMS[k] for k in PICKS] + [row for row in ITEMS.values() if row["id"] not in pinned_ids and (not row["id"].startswith("directory-")
             or row["source"] in {"wordpress/agent-skills", "nextlevelbuilder/ui-ux-pro-max-skill"}
             or row["source"]+"/"+row["name"] in set_leaders)]
+def match_index(rows):
+    """Prepare public metadata once so guided answers never leave the browser."""
+    data = json.dumps(list(rows.values()), separators=(",", ":")).encode()
+    return gzip.compress(data, compresslevel=2)
+
+
+MATCH_INDEX = match_index(ITEMS)
 INDEX = database()
 
 
@@ -155,9 +163,10 @@ def load_snapshot():
 
 
 def publish_index(settings, base=None, leaders=None, publication=None):
-    global INDEX
+    global INDEX, MATCH_INDEX
     rows, picks = curation.compose(settings, BASE if base is None else base)
     db = database(rows)
+    payload = match_index(rows)
     if publication is not None:
         curation.persist(publication)
     ITEMS.update(rows)
@@ -173,4 +182,5 @@ def publish_index(settings, base=None, leaders=None, publication=None):
                    or r["source"] in {"wordpress/agent-skills", "nextlevelbuilder/ui-ux-pro-max-skill"}
                    or r["source"]+"/"+r["name"] in known)]
     INDEX = db
+    MATCH_INDEX = payload
     return len(rows)

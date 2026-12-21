@@ -1,5 +1,5 @@
 import {Instructions} from "./Instructions";
-import {useState} from "react";
+import {useEffect,useMemo,useState} from "react";
 import {Book, Props, StudioState, Scan, api, risk} from "./state";
 
 const related:Record<string,string[]>={
@@ -9,10 +9,13 @@ const related:Record<string,string[]>={
 };
 const generic=new Set("this that with from into your make should create help want include have will work sure examples using".split(" "));
 
-export function rank(book:Book,s:StudioState){
-  const a=s.answers;
-  const words=[...new Set([a.task,a.focus,a.output,a.checks,a.tools,a.agent].join(" ")
+function keywords(a:StudioState["answers"]){
+  return [...new Set([a.task,a.focus,a.output,a.checks,a.tools,a.agent].join(" ")
     .toLowerCase().match(/[a-z0-9]{3,}/g))].filter(w=>!generic.has(w));
+}
+
+export function rank(book:Book,s:Pick<StudioState,"answers"|"scans">,words=keywords(s.answers)){
+  const a=s.answers;
   const title=book.name.toLowerCase().split(/\W+/);
   const text=(book.name+" "+book.description).toLowerCase();
   const terms=words.filter(w=>text.includes(w));
@@ -44,25 +47,44 @@ export async function inspectBooks(s:StudioState,books:Book[]){
 export function Matches({s,edit}:{s:StudioState;edit:()=>void}){
   const [count,more]=useState(6);
   const [mode,filter]=useState("Recommended");
-  const matched=s.books.map(b=>rank(b,s)).filter(r=>r.matched&&r.score>0);
+  const [index,setIndex]=useState<Book[]>();
+  const [failed,fail]=useState(false);
+  const {books,answers,scans}=s;
+  useEffect(()=>{
+    let active=true;
+    api<Book[]>("match-index").then(rows=>{if(active)setIndex(rows)})
+      .catch(()=>{if(active)fail(true)});
+    return ()=>{active=false};
+  },[]);
+  const candidates=useMemo(()=>{
+    if(!index)return books;
+    const ids=new Set(index.map(row=>row.id));
+    return index.concat(books.filter(b=>b.id.startsWith("remote-")&&!ids.has(b.id)));
+  },[index,books]);
+  const matched=useMemo(()=>{
+    const words=keywords(answers);
+    return candidates.map(b=>rank(b,{answers,scans},words)).filter(r=>r.matched&&r.score>0);
+  },[answers,scans,candidates]);
   const rows=matched.filter(r=>mode==="Originals"?r.book.source==="Original":mode==="Exact category"?r.book.category===s.answers.goal:true)
     .sort((a,b)=>mode==="Highest fit"?b.fit-a.fit:b.score-a.score);
   const a=s.answers;
   return <section className="match-results">
     <small>YOUR SHORTLIST　·　{a.agent||"Any agent"}</small>
+    <p role="status">{failed?"Directory unavailable. Showing shelf matches only.":index?
+      "Checked "+index.length.toLocaleString("en-US")+" indexed skills.":"Checking the full directory…"}</p>
     <h2>{rows.length?rows.length+" matching skills":s.books.length?"Explore available skills":"Loading skills…"}</h2>
     <p>{[a.goal,a.focus,a.output,a.style].filter(Boolean).join(" · ")}</p>
     <p>{a.task}</p>
     <div className="toolbar">
       <button className="chip" onClick={edit}>Edit answers</button>
-      <button className="chip" onClick={()=>{s.setLogs([]);s.setQuery("");s.go("library")}}>All {s.books.length} skills →</button>
+      <button className="chip" onClick={()=>{s.setLogs([]);s.setDirectoryIntent({category:"",query:""});s.go("library")}}>Full directory →</button>
       <button className="plain" onClick={()=>{s.setLogs([]);s.setQuery(a.focus||a.goal);s.go("library")}}>Choose online search terms ↗</button>
     </div>
     <div className="toolbar">{["Recommended","Highest fit","Originals","Exact category"].map(m=>
       <button className="chip" key={m} aria-pressed={mode===m} onClick={()=>{filter(m);more(6)}}>{m}</button>)}</div>
     <details><summary>How is fit measured?</summary>
       <p>Fit measures overlap with your preferences. Category earns 32 points or 12 for a related category. Each keyword earns 14 for a title word or 6 for a text match. The percentage uses the maximum possible points. It can’t predict accuracy or safety.</p>
-      <p>Recommended also rewards originals and recent scans and subtracts risk. Search the full directory for more candidates.</p>
+      <p>Recommended also rewards originals and recent scans and subtracts risk. Directory listings are unverified. Inspect them before use.</p>
     </details>
     <button className="plain" onClick={()=>{s.setDirectoryIntent({category:"",query:(a.focus||a.goal).slice(0,72)});s.go("library")}}>Search full directory →</button>
     {!rows.length&&mode!=="Recommended"&&<p>No matches in this filter. Try Recommended.</p>}

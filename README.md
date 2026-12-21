@@ -8,7 +8,7 @@ Build and inspect reusable skills from goals and approved sources. The library h
 
 Open **Settings → Administration** or visit `/admin`. Only the site owner can preview or publish settings and refresh the local index.
 
-For routine updates, click **Update skills now** on the local overview. The report shows the latest fresh check, additions and removals, counts of additions by category and up to eight examples. Cached checks keep the previous report. The category chart counts the current library, including manually added entries.
+For routine updates, click **Update skills now** on the local overview. The report shows the latest fresh check, additions and removals, counts of additions by category and up to eight examples. Cached checks keep the previous report. The category chart counts the current library, including manually added entries. An unchanged total can hide additions offset by removals. To verify an addition, search its name in Library → Full directory or Find → Search index. Guided Find also checks the full index locally on submission. The featured shelf is a smaller selection.
 
 Choose **Draft prompt** on a new listing or enter a technology or task. This uses a local review template with the supplied topic. Edit and preview it before publishing. It does not download third-party prompt instructions.
 
