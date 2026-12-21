@@ -1,0 +1,32 @@
+import { brand } from "../config/brand";
+
+export function Logo() {
+  return <a className="logo" href="/" aria-label={brand.name + " home"}>
+    <svg viewBox="0 0 48 48" width="42" aria-hidden="true">
+      <path fill="currentColor" d="M2 13Q15 14 22 23V43Q14 36 2 35ZM46 13Q33 14 26 23V43Q34 36 46 35Z"/>
+      <path d="M24 0Q25 10 34 11Q25 12 24 22Q23 12 14 11Q23 10 24 0"/>
+    </svg>
+    {brand.name}
+  </a>;
+}
+
+export function Arrow({ down = false }: { down?: boolean }) {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" width="22" fill="none"
+    stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d={down ? "M12 2v20m-8-9 8 9 8-9" : "M5 19 19 5M5 5h14v14"} />
+  </svg>;
+}
+
+export function Header() {
+  return <header>
+    <Logo/>
+    <nav aria-label="Main">
+      <a href="#home">Home</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a className="github" href={brand.repository} target="_blank" rel="noopener noreferrer">
+      GitHub <Arrow/>
+    </a>
+  </header>;
+}

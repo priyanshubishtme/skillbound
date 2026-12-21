@@ -1,0 +1,187 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #0b0b0b;
+  --paper: #ece6c8;
+  --gold: #d9b45b;
+  --sand: #e2cd94;
+  --panel: #faf8ef;
+  --display: "Bricolage Grotesque Variable", sans-serif;
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --line: 2px solid var(--ink);
+  scroll-behavior: smooth;
+}
+body {
+  background: var(--ink);
+  color: var(--ink);
+  padding: clamp(10px, 1.5vw, 28px);
+  font-family: "Figtree Variable", sans-serif;
+}
+main {
+  max-width: 1640px;
+  margin: auto;
+  border-radius: 26px;
+  background: var(--paper);
+  overflow: clip;
+  container-type: inline-size;
+}
+a, button, summary { cursor: pointer }
+:focus-visible { outline: 4px solid #2263bc; outline-offset: 4px }
+h1,h2,h3,.logo { font-family: var(--display); font-weight: 800; letter-spacing: -.055em }
+header,nav,.github,.logo,.button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header { padding: 0 5.3%; position: relative; height: 7.6cqw; min-height: 82px }
+.logo { gap: 8px; font-size: clamp(22px,2.15cqw,36px) }
+.logo svg { width: 1.45em }
+nav {
+  position: absolute;
+  inset: -1px 28% auto;
+  height: 80%;
+  padding: 0 6%;
+  border-radius: 0 0 24px 24px;
+  background: var(--ink);
+  color: var(--panel);
+  font-weight: 650;
+  font-size: clamp(15px,1.22cqw,21px);
+}
+nav::before,nav::after {
+  content:"";
+  position:absolute;
+  top:0;
+  width:26px;
+  height:26px;
+  background:radial-gradient(circle at 0 100%,transparent 25px,var(--ink) 26px);
+}
+nav::before { right:100% }
+nav::after { left:100%; transform:scaleX(-1) }
+nav a { padding: 7px 0; border-bottom: 3px solid transparent }
+body:not(:has(:target:is(#how,#faq,#brief))) nav a:first-child,
+body:has(#how:target) nav a:nth-child(2),
+body:has(#faq:target) nav a:last-child,
+nav a:hover { border-color: var(--gold) }
+.github,.button {
+  gap: 14px;
+  padding: .55em 1.3em;
+  border: var(--line);
+  border-radius: 99px;
+  font-size: clamp(16px,1.25cqw,22px);
+  font-weight: 720;
+  transition: background .3s var(--ease),color .3s,transform .3s var(--ease);
+}
+.github svg { width: 1.1em }
+.github:hover,.button { background:var(--ink); color:var(--panel) }
+.button { width:fit-content; padding: .67em 1.35em }
+.button:hover { background: var(--panel); color:var(--ink); transform: translateY(-3px) }
+.button:active { transform:scale(.98) }
+.hero {
+  display:grid;
+  margin: 3cqw 6.5% 5cqw;
+  grid-template-columns: 54fr 42fr;
+  grid-template-rows: 26cqw 5.5cqw auto;
+  gap: 2.1cqw 4%;
+}
+.headline { position: relative; align-self: center }
+h1 { font-size: 8.12cqw; line-height:.94; letter-spacing:-.065em }
+h1 span { position:relative; white-space:nowrap }
+h1 svg { position:absolute; left:0; width:100%; bottom:-.065em; fill:var(--gold) }
+.round {
+  position:absolute;
+  width:9.7cqw;
+  right:1%;
+  bottom:-1.6cqw;
+  display:grid;
+  place-items:center;
+  border-radius:100%;
+}
+.round > svg { width:100%; animation:spin 32s linear infinite }
+.round span {
+  position:absolute;
+  background:var(--ink);
+  color:var(--panel);
+  width:70%;
+  aspect-ratio:1;
+  border-radius:100%;
+  display:grid;
+  place-items:center;
+  transition:transform .3s var(--ease);
+}
+.round:hover span { transform:scale(1.08) }
+.round span svg { width:47% }
+@keyframes spin { to { transform:rotate(360deg) } }
+.cut {
+  padding:2px;
+  background:var(--ink);
+  border-radius:1.8cqw;
+  min-height:0;
+}
+.cut,.cut > div { clip-path:var(--shape); overflow:hidden }
+.cut > div { height:100%; border-radius:calc(1.8cqw - 2px); position:relative }
+.cut img { width:100%; height:100%; object-fit:cover; position:absolute }
+.portrait {
+  grid-area:1/2/3/3;
+  --shape:polygon(14% 0,100% 0,100% 100%,0 100%,0 15%);
+}
+.portrait img { width:89%; object-position:50% 45% }
+.portrait a {
+  position:absolute;
+  inset:0 0 0 auto;
+  width:11.4%;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  align-items:center;
+  background:var(--gold);
+  border-left:var(--line);
+  padding:1cqw 0;
+  font-size:2.9cqw;
+  line-height:1.08;
+}
+.portrait a:hover { background:var(--sand) }
+.portrait svg { width:80%; stroke-width:1.5 }
+.desk {
+  grid-area:2/1/4/2;
+  --shape:polygon(0 0,88% 0,100% 26%,100% 100%,12% 100%,0 74%);
+}
+.intro {
+  position:relative;
+  background:var(--sand);
+  padding:1.7cqw 2.2cqw;
+  border:var(--line);
+  border-radius:1.8cqw;
+}
+.intro h2 { font-size:clamp(24px,2.2cqw,38px); line-height:1.1 }
+.intro p { margin:.6em 0 1em; font-size:clamp(16px,1.34cqw,23px); line-height:1.35 }
+.dots {
+  position:absolute;
+  top:-2px;
+  right:8%;
+  color:var(--panel);
+  background:var(--ink);
+  border-radius:0 0 12px 12px;
+  line-height:1.15;
+  letter-spacing:3px;
+  padding:0 10px 3px 13px;
+}
+@container (max-width: 820px) {
+  header { flex-wrap:wrap; height:auto; padding-top:16px; gap:16px }
+  nav { position:static; order:3; width:100%; padding:5px 8%; border-radius:16px }
+  nav::before,nav::after { display:none }
+  .github { padding:.4em .8em; gap:6px; font-size:14px }
+  .hero { display:flex; flex-direction:column; margin:8% 5.3%; gap:20px }
+  h1 { font-size:15.1cqw }
+  .round { width:19cqw; bottom:-4cqw }
+  .portrait { height:75cqw; margin-top:3cqw }
+  .portrait a { font-size:7cqw; padding:3cqw 0 }
+  .desk { height:40cqw; order:4 }
+  .cut,.intro { border-radius:20px }
+  .cut > div { border-radius:18px }
+  .intro { padding:24px }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior:auto }
+  *,*::before,*::after { animation:none!important; transition:none!important }
+}
+
