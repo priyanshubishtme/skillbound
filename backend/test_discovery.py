@@ -25,3 +25,15 @@ def test_directory_fallback(monkeypatch):
     messages = list(discover("unmatched"))
     assert "cached" in messages[0]
     assert "upload" in messages[-1]
+
+
+def test_directory_links_resolve_only_unique_sources(monkeypatch):
+    from discovery import resolve_directory
+    row = {"source": "demo/tools", "name": "test-skill"}
+    files = [{"type": "blob", "path": "skills/test-skill/SKILL.md"}]
+    monkeypatch.setattr("discovery.tree", lambda *_: ("abc", files))
+    assert resolve_directory(row) == "https://github.com/demo/tools/blob/abc/skills/test-skill/SKILL.md"
+    files[0]["path"] = "skills/other/SKILL.md"
+    monkeypatch.setattr("discovery.read", lambda *_: b"---\nname: other\n---")
+    with pytest.raises(HTTPException):
+        resolve_directory(row)

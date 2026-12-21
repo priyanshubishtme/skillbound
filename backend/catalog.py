@@ -44,8 +44,28 @@ def inventory():
         yield dict(id=key, name=key, category=category, description=description,
                    source="Original", license="CC0-1.0", route="Local library",
                    tools="No external tools required", hash=digest(original(key).encode()))
-    yield from json.loads((ROOT / "official.json").read_text(encoding="utf8"))
-    yield from json.loads((ROOT / "community.json").read_text(encoding="utf8"))
+    known = set()
+    for filename in ("official.json", "community.json"):
+        for row in json.loads((ROOT / filename).read_text(encoding="utf8")):
+            known.add((row["source"], row["name"]))
+            yield row
+    for link in json.loads((ROOT / "directory.json").read_text(encoding="utf8")):
+        repo, name = link.rsplit("/", 1)
+        if (repo, name) in known:
+            continue
+        fingerprint = digest(link.encode())
+        category = next((group for group, words in (
+            ("Web design", "react|frontend|web-design|css|nextjs"),
+            ("UI", "design|animation|ui-|typography"),
+            ("Coding", "testing|debug|review|python|typescript|git-|postgres"),
+            ("Writing", "writing|docx|markdown|copywriting"),
+            ("Marketing", "seo|marketing|campaign"),
+            ("Data", "spreadsheet|xlsx|analytics")
+        ) if re.search(words, name)), "Community")
+        yield dict(id="directory-"+fingerprint, hash=fingerprint, source=repo,
+                   category=category, name=name, route="skills.sh leaderboard",
+                   description=f"{name.replace('-', ' ').capitalize()} from {repo}. Verify the repository and scan before use.",
+                   license="Verify upstream", url="https://skills.sh/"+link)
 
 
 def database():

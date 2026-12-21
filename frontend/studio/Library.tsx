@@ -6,8 +6,9 @@ function rank(book:Book,s:StudioState){
   const text = (book.name+" "+book.description).toLowerCase();
   const terms = [...words].filter(w=>text.includes(w));
   const category = book.category===s.answers.goal;
-  const scan = s.scans.find(r=>r.name===book.name && r.source===book.source && (!book.url||book.url===r.url));
+  const scan = s.scans.find(r=>r.name===book.name && r.source===book.source && (!book.url||book.id.startsWith("directory-")||book.url===r.url));
   const score = (category?40:0)+terms.length*6+(book.source==="Original"?5:0)
+    -(book.id.startsWith("directory-")?3:0)
     +(book.updated && Date.now()-Date.parse(book.updated)<180*86400000?2:0)
     +(scan ? 8-scan.report.score:0);
   const why = [category && book.category+" match", ...terms, book.source==="Original" && "Reusable workflow"]
@@ -100,7 +101,7 @@ export function Library({s}:Props){
     </section>}
     {s.logs.length>0 && <article className="paper discovery">
       <h3>Search preview · {found.length} matches</h3>
-      <p>Check the source before selecting. Website scraping is off. Results come from the index, GitHub or an available directory API.</p>
+      <p>Check the source before selecting. The local index includes a headless snapshot of the public skills.sh leaderboard. Live results appear as each provider replies.</p>
       <div className="passages">{found.map(b=><section key={b.hash}>
         <b>{b.name}</b> · {b.source} <small>{b.route}</small>
         <p>{b.description}</p>

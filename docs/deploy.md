@@ -67,3 +67,7 @@ check out the last tested release and run docker compose up -d --build --wait.
 Use the owner login as before. To invite members set STUDIO_INVITE in the private Compose .env to a random 32-byte hex value (generate with `openssl rand -hex 32`). Recreate the app, then share the code privately. The code is reusable. Rotate or unset it after onboarding and recreate the app to close registration. Existing members can still sign in. Keep the members volume private and back it up. It holds usernames and salted bcrypt hashes. Restarting clears all sessions and scan tickets. There is no email recovery.
 
 Local mode permits guest access and local signup in Settings. Its database lives under ~/.shelfwise by default. It is intended for loopback only. Sign-in and sign-out refresh the editor, clearing unsaved work and the in-memory provider key.
+
+## Refresh discovery
+
+Run `python scripts/refresh_directory.py` from the repository root with the backend dependencies and frontend npm packages installed. Windows uses Edge. On Linux install Playwright Chromium first. Review the diff to backend/directory.json and rebuild. The job checks robots.txt, fetches the public leaderboard once, parses links offline in headless Chromium with scripts disabled and retains only GitHub-shaped links. Recheck [terms](https://www.skills.sh/terms) before refresh. No user request launches a browser. The private search API accepts VERCEL_OIDC_TOKEN. GitHub search and import work independently. Results from the leaderboard are leads. A repository can change or disappear before scanning.

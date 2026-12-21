@@ -102,7 +102,7 @@ def create_app(limit: WindowLimit | None = None) -> FastAPI:
         return {"hosted": bool(os.getenv("STUDIO_DEPLOYMENT")),
                 "username": getattr(request.state, "username", ""),
                 "remaining": getattr(request.state, "remaining", 0),
-                "github": bool(os.getenv("GITHUB_TOKEN")), "vercel": bool(os.getenv("VERCEL_TOKEN"))}
+                "github": bool(os.getenv("GITHUB_TOKEN")), "vercel": bool(os.getenv("VERCEL_OIDC_TOKEN") or os.getenv("VERCEL_TOKEN"))}
 
     @app.get("/health")
     async def health():

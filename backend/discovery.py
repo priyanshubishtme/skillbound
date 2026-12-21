@@ -76,12 +76,31 @@ def locate(link):
     return choices[:100]
 
 
+def resolve_directory(item):
+    repo, name = item["source"], item["name"]
+    revision, files = tree(repo, "HEAD")
+    candidates = [f["path"] for f in files if f["type"] == "blob"
+                  and f["path"].split("/")[-1] == "SKILL.md"]
+    paths = [p for p in candidates if p.endswith("/"+name+"/SKILL.md") or
+             (p == "SKILL.md" and repo.split("/")[-1] == name)]
+    if len(paths) != 1:
+        # Directory slugs can differ from folder names. Verify the declared name.
+        paths = []
+        for path in sorted(candidates, key=lambda p: (-sum(t in p for t in name.split("-")),len(p)))[:4]:
+            raw = read(f"https://raw.githubusercontent.com/{repo}/{revision}/"+quote(path), 128000)
+            header = raw.decode("utf-8-sig").split("---", 2)
+            if len(header) == 3 and re.search(r"(?m)^name:\s*['\"]?"+re.escape(name)+r"['\"]?\s*$", header[1]):
+                paths.append(path)
+    require(len(paths) == 1, "No unique skill folder found. Open the source and import its GitHub folder or ZIP.")
+    return f"https://github.com/{repo}/blob/{revision}/{paths[0]}"
+
+
 def fetch(key, link):
     if key in ITEMS:
         item = ITEMS[key]
         if not item.get("url"):
             return item, {"SKILL.md": original(key).encode()}
-        link = item["url"]
+        link = resolve_directory(item) if key.startswith("directory-") else item["url"]
     repo, revision, path = parse_link(link)
     sha, entries = tree(repo, revision)
     prefix = path + "/" if path else ""
@@ -209,8 +228,6 @@ def discover(query):
             yield event(f"{len(found)} skills located in public repositories", found)
         except (httpx.HTTPError, HTTPException, ValueError, KeyError):
             yield event("GitHub search unavailable or rate limited. Showing cached results.")
-    if any(r["source"] == "vercel-labs/agent-skills" for r in cached):
-        return
     yield event("Checking the Vercel Labs repository…")
     try:
         rows = list(clone_matches(query))
@@ -219,8 +236,8 @@ def discover(query):
             return
     except Exception:
         yield event("Clone unavailable.")
-    yield event("Website crawling skipped because permission has not been established.")
-    if token := os.getenv("VERCEL_TOKEN"):
+    yield event("Public leaderboard indexed offline with headless Chromium. Only GitHub-backed links are shown.")
+    if token := os.getenv("VERCEL_OIDC_TOKEN") or os.getenv("VERCEL_TOKEN"):
         try:
             data = json.loads(read("https://skills.sh/api/v1/skills/search", 300000,
                                    token, {"q": query, "limit": 5}))
@@ -230,7 +247,7 @@ def discover(query):
                     continue
                 sha, listing = tree(repo, "HEAD")
                 for file in listing:
-                    if file["path"].endswith("/" + item["slug"] + "/SKILL.md"):
+                    if file["path"].endswith("/" + (item.get("slug") or item.get("skillId") or item["name"]) + "/SKILL.md"):
                         yield event("Directory match", [entry(repo, sha, file["path"][:-9],
                                                              "skills.sh API", file["sha"])])
         except Exception:
