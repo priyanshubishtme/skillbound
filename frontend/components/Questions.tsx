@@ -24,13 +24,24 @@ export function Questions() {
         )}
       </div>
     </section>
-    <footer>
-      <div>
-        <a href="#home">Back to top ↑</a>
-        <a href="/brief">Open prompt editor</a>
-        <a href={brand.repository}>GitHub ↗</a>
+    <footer className="endpaper">
+      <div className="footer-grid">
+        <section>
+          <img src="/atlas.webp" alt="" loading="lazy"/>
+          <h2>What will you teach your agent?</h2>
+          <a href="/find">Find a skill ↗</a>
+        </section>
+        <section><b>Workshop</b>
+          <a href="/library">Skill library</a><a href="/scan">Safety check</a>
+          <a href="/build">Build a skill</a><a href="/test">Compare results</a>
+        </section>
+        <section><b>Resources</b>
+          <a href="/prompts">Prompt templates</a><a href="/brief">Write a prompt</a>
+          <a href="/settings">Settings</a><a href={brand.repository}>GitHub ↗</a>
+        </section>
       </div>
       <strong>{brand.name}</strong>
+      <div className="colophon"><span>✦　Agent skills & prompts</span><a href="#home">Back to top ↑</a></div>
     </footer>
   </>;
 }

@@ -71,3 +71,13 @@ blockquote { font:600 clamp(23px,2.1cqw,35px)/1.1 "Caveat Variable", cursive; ma
   .explanation { align-items:flex-start; min-height:305px }
   .explanation svg { width:16% }
 }
+@media (prefers-reduced-motion:no-preference) {
+  .explanation { animation:step-in .38s var(--ease) }
+  @keyframes step-in { from { transform:translateY(10px); opacity:.1 } }
+}
+@media (prefers-reduced-motion:no-preference) and (min-height:740px) {
+  .story-track { padding-bottom:0; height:215svh }
+  .story-track .board { position:sticky; top:0; min-height:85svh; display:flex; flex-direction:column; justify-content:center; padding-block:3svh }
+  .story-track .steps { margin-block:4svh }
+  .story-track .explanation { width:100%; margin:0 auto }
+}

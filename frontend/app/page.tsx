@@ -1,3 +1,4 @@
+import "../components/brief.css";
 import { Header } from "../components/Identity";
 import { Hero } from "../components/Hero";
 import { Walkthrough } from "../components/Walkthrough";

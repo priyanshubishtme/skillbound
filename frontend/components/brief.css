@@ -101,3 +101,43 @@ footer strong {
   .standalone { font-size:14px }
   footer div { flex-wrap:wrap }
 }
+.endpaper { padding:5cqw 6% 24px }
+.endpaper .footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr; align-items:start; gap:4cqw }
+.footer-grid section { display:grid; gap:14px; font-size:clamp(16px,1.35cqw,21px) }
+.footer-grid img { width:100%; height:10cqw; object-fit:cover; border-radius:18px }
+.footer-grid h2 { font-size:clamp(24px,2.6cqw,42px); line-height:1.05 }
+.footer-grid b,.footer-grid section:first-child a { color:var(--gold) }
+.endpaper a { font-weight:550; text-decoration:none }
+.endpaper a:hover { text-decoration:underline; color:var(--gold) }
+.endpaper strong { font-size:16.5cqw; white-space:nowrap }
+.colophon { padding:22px 0 8px; border-top:1px solid #ece6c844 }
+@container(max-width:700px) {
+  .endpaper .footer-grid { grid-template-columns:1fr 1fr; gap:28px 14px }
+  .footer-grid section:first-child { grid-column:1/-1 }
+  .footer-grid img { height:30cqw }
+  .colophon { font-size:14px }
+}
+.studio .workspace .progress ol { display:grid; gap:0; margin-top:22px }
+.studio .progress li { font-size:15px; text-align:left; line-height:1.15 }
+.studio .progress span { flex-shrink:0; text-align:center }
+.studio .preview { align-self:start; position:sticky; top:12px; border-radius:18px; margin:14px; padding:22px }
+.studio .workspace { grid-template-columns:21fr 46fr 33fr; align-items:start; overflow:clip }
+.studio .workspace .progress { align-self:stretch }
+.studio .workspace .editor { padding:24px 14px 24px 24px }
+.studio .editor .pair { margin-top:0; gap:12px }
+.studio .editor .pair label { display:flex; flex-direction:column; justify-content:space-between }
+.studio .workspace .examples button { min-width:0; overflow-wrap:anywhere }
+.studio .workspace .preview p { margin:0; overflow:auto; max-height:45svh }
+@container(max-width:1080px) {
+  .studio .workspace { grid-template-columns:56% 44% }
+  .studio .workspace .progress { display:flex; grid-column:1/-1; align-items:center; gap:14px; padding:14px 20px }
+  .studio .workspace .progress ol { display:none }
+  .studio .workspace .meter { width:90px; margin:0 }
+}
+@container(max-width:700px) {
+  .studio .workspace .editor { padding:14px }
+  .studio .workspace .preview { position:static; padding:18px; margin:8px }
+  .studio .workspace .examples { grid-template-columns:1fr }
+  .studio .workspace .examples button { display:flex; align-items:center; gap:12px; padding:10px }
+  .studio .workspace .examples svg { margin:0 }
+}

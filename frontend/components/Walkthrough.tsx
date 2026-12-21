@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./walkthrough.css";
 
 const steps = [
@@ -38,6 +38,25 @@ const steps = [
 
 export function Walkthrough() {
   const [selected, select] = useState(0);
+  const track = useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    const motion=matchMedia("(prefers-reduced-motion: no-preference)");
+    let last=-1;
+    function update(){
+      const el=track.current;
+      if(!el||!motion.matches)return;
+      const box=el.getBoundingClientRect();
+      const distance=box.height-el.firstElementChild!.clientHeight;
+      const pos=distance>60 ? -box.top/distance :
+        (innerHeight*.55-box.top)/box.height;
+      const index=Math.min(4,Math.max(0,Math.floor(pos*5)));
+      if(index!==last){last=index;select(index)}
+    }
+    update();
+    window.addEventListener("scroll",update,{passive:true});
+    window.addEventListener("resize",update);
+    return ()=>{window.removeEventListener("scroll",update);window.removeEventListener("resize",update)};
+  },[]);
   const step = steps[selected];
 
   return <section id="how" className="story" aria-labelledby="how-title">
@@ -49,9 +68,9 @@ export function Walkthrough() {
         </text>
       </svg>
     </div>
-    <div className="board">
+    <div className="story-track" ref={track}><div className="board">
       <h2 id="how-title">How it <span>works</span></h2>
-      <p>Follow one example from a rough idea to a tested skill.</p>
+      <p>Scroll or choose a step to follow one example.</p>
       <div className="steps" role="group" aria-label="Choose a step">
         {steps.map(({ name }, index) =>
           <div key={name} className="step">
@@ -68,7 +87,7 @@ export function Walkthrough() {
           </div>
         )}
       </div>
-      <div className="explanation" aria-live="polite" aria-atomic="true">
+      <div className="explanation" key={selected} aria-live="polite" aria-atomic="true">
         <svg key={selected} viewBox="0 0 100 100" aria-hidden="true">
           <path d={step.drawing} pathLength="1"/>
         </svg>
@@ -78,6 +97,6 @@ export function Walkthrough() {
           <blockquote>{step.example}</blockquote>
         </div>
       </div>
-    </div>
+    </div></div>
   </section>;
 }
