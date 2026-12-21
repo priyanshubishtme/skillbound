@@ -1,0 +1,52 @@
+import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+
+for (const width of [375, 1440]) {
+  test("Navigate the walkthrough at " + width, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", error => errors.push(error.message));
+    page.on("console", line => {
+      if (line.type() === "error") errors.push(line.text());
+    });
+    await page.setViewportSize({ width, height: 850 });
+    const response = await page.goto("/");
+    expect(response?.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width);
+    await page.locator("nav").getByText("How it works").click();
+    await expect(page.locator("#how-title")).toBeInViewport();
+    await page.getByRole("button", { name: "Check" }).click();
+    await expect(page.getByText(/private notes/)).toBeVisible();
+    await page.locator("summary").first().click();
+    await expect(page.getByText(/set of reusable instructions/)).toBeVisible();
+    await page.getByText("Back to top").click();
+    await expect(page.locator("h1")).toBeInViewport();
+    await page.getByText("Start building").click();
+    await expect(page.locator("#task")).toBeInViewport();
+    expect(errors).toEqual([]);
+  });
+}
+
+for (const path of ["/#brief", "/brief"]) {
+  test("Download a private brief from " + path, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(path);
+    const download = page.getByRole("button", { name: "Download brief" });
+    await expect(download).toBeDisabled();
+    await page.locator("#task").fill("   ");
+    await expect(download).toBeDisabled();
+    const requests: string[] = [];
+    page.on("request", req => requests.push(req.url() + req.postData()));
+    await page.locator("#task").fill("Write my zebra checklist");
+    await page.getByText("Cursor", { exact: true }).click();
+    const file = page.waitForEvent("download");
+    await download.focus();
+    await page.keyboard.press("Enter");
+    const result = await file;
+    expect(result.suggestedFilename()).toBe("skill-brief.txt");
+    const text = await readFile(await result.path(), "utf8");
+    expect(text).toContain("Agent: Cursor");
+    expect(text).toContain("Write my zebra checklist");
+    expect(requests.join("")).not.toContain("zebra");
+  });
+}
