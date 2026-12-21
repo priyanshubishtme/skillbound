@@ -1,0 +1,132 @@
+import { useRef, useState } from "react";
+import { Book, Props, StudioState, Scan, api, risk } from "./state";
+
+function rank(book:Book,s:StudioState){
+  const words = new Set([s.answers.task,s.answers.focus].join(" ").toLowerCase().split(/\W+/).filter(x=>x.length>3));
+  const text = (book.name+" "+book.description).toLowerCase();
+  const terms = [...words].filter(w=>text.includes(w));
+  const category = book.category===s.answers.goal;
+  const scan = s.scans.find(r=>r.name===book.name && r.source===book.source);
+  const score = (category?40:0)+terms.length*6+(book.source==="Original"?5:0)
+    +(book.updated && Date.now()-Date.parse(book.updated)<180*86400000?2:0)
+    +(scan ? 8-scan.report.score:0);
+  const why = [category && book.category+" match", ...terms, book.source==="Original" && "Reusable workflow"]
+    .filter(Boolean).join(" · ") || "Available in "+book.route;
+  return {book,score,why,badge:scan ? risk(scan.report.score)+" risk":"Unscanned"};
+}
+
+async function live(s:StudioState){
+  s.setLogs([]);
+  const response = await fetch("/api/live?q="+encodeURIComponent(s.query.trim()),{signal:AbortSignal.timeout(90000)});
+  if(!response.ok || !response.body) throw Error("Search unavailable. Use 2–72 simple characters or retry later.");
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer="";
+  while(true){
+    const {value,done}=await reader.read();
+    if(done) break;
+    const lines=(buffer+value).split("\n");
+    buffer=lines.pop()!;
+    for(const line of lines){
+      const data:{message:string;rows:Book[]}=JSON.parse(line);
+      s.setLogs(old=>[...old,data.message]);
+      s.setBooks(old=>Array.from(new Map([...old,...data.rows].map(b=>[b.hash,b])).values()));
+    }
+  }
+}
+
+const colors=["#ebbd54","#dd9577","#a8bda1","#b5c0db","#efce94","#b8aa9b","#d59e9e"];
+function color(name:string){
+  return colors[Array.from(name).reduce((n,c)=>n+c.charCodeAt(0),0)%colors.length];
+}
+
+export function Library({s}:Props){
+  const [index,move]=useState(0);
+  const [list,toggle]=useState(false);
+  const [category,filter]=useState("");
+  const start=useRef(0);
+  const dialog=useRef<HTMLDialogElement>(null);
+  const rows=s.books.filter(b=>(!category||b.category===category) &&
+    [b.name,b.category,b.description,b.source].join(" ").toLowerCase().replaceAll("-"," ")
+      .includes(s.query.trim().toLowerCase().replaceAll("-"," ")))
+    .map(b=>rank(b,s)).sort((a,b)=>b.score-a.score);
+  const current=Math.min(index,Math.max(rows.length-1,0));
+  const item=rows[current];
+  const book=item?.book;
+  const checked=(b:Book)=>s.selected.some(x=>x.hash===b.hash);
+  function select(b:Book){
+    if(checked(b)) s.setSelected(s.selected.filter(x=>x.hash!==b.hash));
+    else if(s.selected.length<5) s.setSelected([...s.selected,b]);
+    else s.setError("Select up to five skills at a time.");
+  }
+  function shift(delta:number){move(Math.min(rows.length-1,Math.max(0,current+delta)))}
+  const offset=list?Math.floor(current/10)*10:Math.max(0,current-5);
+  return <>
+    <h2>Skill library.</h2>
+    <div className="toolbar">
+      <input type="search" placeholder="Search skills" aria-label="Search skills" maxLength={72}
+        value={s.query} onChange={e=>{s.setQuery(e.target.value);move(0);s.setLogs([])}}/>
+      <select aria-label="Filter category" value={category} onChange={e=>{filter(e.target.value);move(0)}}>
+        <option value="">All categories</option>
+        {[...new Set(s.books.map(b=>b.category))].map(c=><option key={c}>{c}</option>)}
+      </select>
+      <button className="chip" onClick={()=>toggle(!list)}>{list?"Shelf view":"List view"}</button>
+      <button className="chip" disabled={!!s.busy||s.query.trim().length<2}
+        onClick={()=>s.run("Searching public sources…",()=>live(s))}>Search online ↗</button>
+    </div>
+    <p>Online search sends your search terms to public directories. Your answers stay local.</p>
+    {s.logs.map((log,i)=><p key={i}>{log}</p>)}
+    {book ? <>
+      {!list ? <div className="shelf" tabIndex={0} aria-label="Bookshelf. Use left and right arrows"
+        onPointerDown={e=>{start.current=e.clientX}}
+        onPointerUp={e=>{const d=start.current-e.clientX;if(Math.abs(d)>45)shift(Math.sign(d))}}
+        onWheel={e=>{if(Math.abs(e.deltaX)>25)shift(Math.sign(e.deltaX))}}
+        onKeyDown={e=>{if(["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();shift(e.key==="ArrowLeft"?-1:1)}}}>
+        {rows.slice(offset,current+6).map(({book:b,badge},i)=>{
+          const d=offset+i-current;
+          return <button key={b.id} tabIndex={d===0?0:-1} className={"volume "+(d===0?"open":"")}
+            style={{left:(50+d*6+Math.sign(d)*9)+"%",background:color(b.category)}}
+            onClick={e=>{if(e.detail && Math.abs(start.current-e.clientX)>45)return;
+              if(d) move(offset+i); else dialog.current?.showModal()}}>
+            <span className="spine">{b.name}</span>
+            <span className="cover"><small>{b.category}</small><strong>{b.name.replaceAll("-"," ")}</strong>
+              <small>✦ {badge}</small></span>
+          </button>
+        })}
+      </div> : rows.slice(offset,offset+10).map(({book:b,badge},i)=>
+        <button key={b.id} className="line" aria-pressed={b===book} onClick={()=>move(offset+i)}>
+          <b>{b.name}</b><span>{b.source}</span>{badge}</button>)}
+      <div className="actions">
+        <button className="chip" disabled={current===0} onClick={()=>shift(list?-10:-1)}>← Previous</button>
+        {current+1} / {rows.length}
+        <button className="chip" disabled={current===rows.length-1} onClick={()=>shift(list?10:1)}>Next →</button>
+      </div>
+      <article className="paper">
+        <small>{item.why} · {item.badge}</small>
+        <h3>{book.name}</h3><p>{book.description}</p>
+        <div className="toolbar">
+          <button className="button" onClick={()=>select(book)}>{checked(book)?"Remove skill":"Select skill"}</button>
+          <button className="plain" onClick={()=>dialog.current?.showModal()}>Read more</button>
+        </div>
+      </article>
+      <dialog ref={dialog} className="paper">
+        <button className="chip" onClick={()=>dialog.current?.close()}>Close ×</button>
+        <h3>{book.name}</h3><p>{book.description}</p>
+        <p>{book.source} · {book.route} · {book.license}</p>
+        <p>{book.updated && book.stars!==undefined ? book.stars.toLocaleString()+" repo stars · Last push "+book.updated:"No repository metrics"}</p>
+        <p>{book.tools || "Check upstream requirements before use."}</p>
+        <p>{book.source==="Original"?"Markdown for Claude Code, Codex or Cursor":"External sources are linked only. Check agent support upstream."}</p>
+        {book.url && <a className="plain" href={book.url} target="_blank" rel="noreferrer">View source ↗</a>}
+      </dialog>
+    </> : <p>No matches. Clear the filters or try a public search.</p>}
+    <div className="toolbar">
+      {s.selected.map(b=><button className="chip" key={b.id} onClick={()=>select(b)}>{b.name} ×</button>)}
+      <button className="button" disabled={!!s.busy || !s.selected.length} onClick={()=>s.run("Scanning selection…",async()=>{
+        s.go("scan");
+        for(const b of s.selected){
+          const row=await api<Scan>("scan",{key:b.id,url:b.url||""});
+          s.addScan(row);
+        }
+      })}>Scan selected ({s.selected.length}) →</button>
+    </div>
+  </>;
+}
