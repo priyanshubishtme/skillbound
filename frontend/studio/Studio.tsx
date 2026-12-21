@@ -37,14 +37,22 @@ export function Studio({initial="find"}:{initial?:Page}){
       if(pages.includes(path)) show(path);
       else if(location.hash==="#studio") show("find");
     }
+    function restore(event:PageTransitionEvent){if(event.persisted) location.reload()}
+    window.addEventListener("pageshow",restore);
     window.addEventListener("popstate",sync);
     window.addEventListener("hashchange",sync);
     api<Book[]>("library").then(state.setBooks).catch(()=>fail(true));
     return ()=>{
+      window.removeEventListener("pageshow",restore);
       window.removeEventListener("popstate",sync);
       window.removeEventListener("hashchange",sync);
     };
   },[state.setBooks]);
+  useEffect(()=>{
+    if(!state.key)return;
+    const timer=window.setTimeout(()=>state.setKey(""),15*60*1000);
+    return ()=>window.clearTimeout(timer);
+  },[state.key,state.setKey]);
   const s={...state,go};
   return <section data-page={page} className="studio" id="studio" aria-label="Skill workspace">
     <div className="studio-head"><Logo/><a href="/">Home ↗</a>

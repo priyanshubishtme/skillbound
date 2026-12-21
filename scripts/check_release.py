@@ -1,5 +1,5 @@
 """Post-deploy smoke test. Run only against your configured private HTTPS host."""
-from base64 import b64encode
+from urllib.parse import urlencode
 from getpass import getpass
 from http.client import HTTPSConnection
 import json
@@ -26,9 +26,11 @@ def send(path, expected, body=None, **headers):
         conn.close()
 
 
-send("/find", 401)
-secret = b64encode(("owner:" + getpass("Gateway password: ")).encode()).decode()
-auth = {"Authorization": "Basic " + secret}
+send("/find", 303)
+origin = "https://"+site.netloc
+headers, _ = send("/login", 303, urlencode({"password":getpass("Owner password: ")}),
+                  **{"Content-Type":"application/x-www-form-urlencoded", "Origin":origin})
+auth = {"Cookie": headers["Set-Cookie"].split(";",1)[0]}
 headers, _ = send("/find", 200, **auth)
 if "sha256-" not in headers.get("Content-Security-Policy", ""):
     sys.exit("Missing script hashes.")
@@ -46,4 +48,6 @@ _, data = send("/api/upload", 200, body, **auth, **{
 })
 if json.loads(data)["report"]["score"] != 0:
     sys.exit("Unexpected sample result. Review the report before proceeding.")
+send("/logout", 303, b"end=1", **auth, Origin=origin)
+send("/api/library",401,**auth)
 print("Gateway authentication, script policy, library and sample scan passed.")

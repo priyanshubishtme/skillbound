@@ -9,7 +9,8 @@ from fastapi import HTTPException, Request
 from fastapi.responses import FileResponse
 from starlette.staticfiles import StaticFiles
 
-from app import app
+from app import app, WindowLimit
+from owner import install
 
 ROOT = Path(os.environ["STUDIO_PUBLIC"]).resolve()
 if not os.environ.get("STUDIO_DEPLOYMENT"):
@@ -62,3 +63,5 @@ def route(name: str):
 
 
 app.mount("/_next", StaticFiles(directory=ROOT / "_next"))
+
+install(app, WindowLimit(count=6))

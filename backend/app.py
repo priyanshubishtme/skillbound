@@ -43,6 +43,7 @@ def create_app(limit: WindowLimit | None = None) -> FastAPI:
     app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
     app.include_router(api)
+    models = WindowLimit(count=5)
     expensive = WindowLimit(count=14)
 
     @app.exception_handler(RequestValidationError)
@@ -69,6 +70,8 @@ def create_app(limit: WindowLimit | None = None) -> FastAPI:
         writes = request.method == "POST" and request.url.path.startswith("/api/")
         if writes or request.url.path == "/api/live":
             retry = retry or expensive.retry_after(address, monotonic())
+        if writes and (request.url.path == "/api/model" or request.headers.get("x-model-key")):
+            retry = retry or models.retry_after(address, monotonic())
         length = request.headers.get("content-length", "")
         if retry:
             response = JSONResponse(
@@ -92,6 +95,10 @@ def create_app(limit: WindowLimit | None = None) -> FastAPI:
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Content-Security-Policy"] = "default-src 'none'"
         return response
+
+    @app.get("/api/session")
+    async def session():
+        return {"owner": bool(os.getenv("STUDIO_DEPLOYMENT"))}
 
     @app.get("/health")
     async def health():

@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { api, Props } from "./state";
 
 export function Settings({s}:Props){
+  const [owner,mode]=useState(false);
+  useEffect(()=>{api<{owner:boolean}>("session").then(data=>mode(data.owner)).catch(()=>{})},[]);
   const [draft,type]=useState("");
   const [show,reveal]=useState(false);
   return <div className="split">
@@ -9,12 +11,15 @@ export function Settings({s}:Props){
       <p>{s.key?"OpenAI enabled for this tab":"Key-free mode"}</p>
       <p>Local search, scans and downloads work without a personal key.</p>
       <button className="plain" onClick={()=>s.go("prompts")}>Try a template →</button>
+      <p>{owner?"Signed in as owner · One-hour session":"Local preview · No login required"}</p>
+      {owner ? <form method="post" action="/logout"><button className="button">Sign out</button></form> :
+        <button className="button" onClick={()=>{s.setKey("");location.replace("/")}}>End local session</button>}
     </aside>
     <div className="paper">
       <h3>OpenAI</h3>
       <p>Optional. While connected, builds send your task and local workflow to OpenAI.
         AI rewrites, explanations and comparisons send their displayed content on request.
-        Provider charges may apply. The key stays in memory until cleared or refreshed.</p>
+        Provider charges may apply. Up to five AI requests per minute. The key stays in this tab’s memory for up to 15 minutes. Clear it sooner with Clear key or by refreshing.</p>
       <label>Session key<input type={show?"text":"password"} autoComplete="off" placeholder="Paste your API key"
         value={draft} onChange={e=>type(e.target.value.trim())}/></label>
       <div className="toolbar">

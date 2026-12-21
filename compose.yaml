@@ -6,6 +6,7 @@ services:
       STUDIO_ORIGIN: https://${SITE_DOMAIN:?Set SITE_DOMAIN}
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       VERCEL_TOKEN: ${VERCEL_TOKEN:-}
+      OWNER_HASH: ${OWNER_HASH:?Set OWNER_HASH}
       HOME: /tmp
     read_only: true
     tmpfs:
@@ -28,7 +29,6 @@ services:
         condition: service_healthy
     environment:
       SITE_DOMAIN: ${SITE_DOMAIN:?Set SITE_DOMAIN}
-      OWNER_HASH: ${OWNER_HASH:?Set OWNER_HASH}
     ports: ["80:80", "443:443"]
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro

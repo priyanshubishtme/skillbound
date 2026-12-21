@@ -1,7 +1,4 @@
 {$SITE_DOMAIN} {
-    basic_auth {
-        owner {$OWNER_HASH}
-    }
     header {
         Strict-Transport-Security "max-age=31536000"
         -Server
@@ -13,7 +10,6 @@
     reverse_proxy app:8123 {
         header_up Host localhost
         header_up -Authorization
-        header_up -Cookie
         flush_interval -1
     }
 }
