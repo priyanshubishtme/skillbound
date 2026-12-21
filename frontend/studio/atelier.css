@@ -84,3 +84,10 @@
   .studio .cover strong { font-size:clamp(18px,5.5cqw,23px) }
   .studio .line { font-size:15px }
 }
+.extract { border-top:1px solid #c7bfaa; margin:24px 0; padding-top:4px }
+.passages { overflow:auto; max-height:400px; padding:4px }
+.studio .passages label { display:flex; gap:8px; padding:14px; border-radius:12px; background:var(--panel); font-weight:500; cursor:pointer; border:1px solid #c7bfaa }
+.studio .passages input { flex:none; margin-top:3px }
+.studio .passages label:has(:checked) { background:#faedc3; border-color:var(--gold) }
+.studio .passages small { margin-bottom:6px; font-weight:750 }
+#output { padding-top:20px }

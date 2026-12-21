@@ -1,46 +1,96 @@
 import { useState } from "react";
-import { Props, api, Result } from "./state";
+import { Props, api, Result, Scan, Answers } from "./state";
 import { Verdict } from "./Safety";
+
+function ranked(row:Scan,a:Answers){
+  const words=new Set((a.task+" "+a.focus+" "+a.output).toLowerCase().match(/\w{4,}/g));
+  function relevance(text:string){
+    const tokens=new Set(text.toLowerCase().match(/\w{4,}/g));
+    return [...tokens].filter(t=>words.has(t)).length*5+
+      Number(["check","review","test","ensure","verify"].some(t=>tokens.has(t)));
+  }
+  return row.parts.map(part=>({...part,weight:relevance(part.title+" "+part.text)}))
+    .sort((x,y)=>y.weight-x.weight);
+}
 
 export function Build({s}:Props){
   const [name,rename]=useState("my-agent-skill");
   const [decision,decide]=useState("");
   const [accept,confirm]=useState(false);
+  const [chosen,select]=useState<Record<string,string[]>>({});
+  const [skipped,skip]=useState<string[]>([]);
   const a=s.answers;
   const result=s.result;
+  const active=s.approved.filter(r=>!skipped.includes(r.ticket));
+  const picks=Object.fromEntries(active.map(row=>[row.report.hash,
+    chosen[row.ticket]??ranked(row,a).slice(0,3).map(p=>p.id)]));
+  const missing=active.length===0;
+  const disabled=!!s.busy||missing||active.length>5||!a.task.trim()||(active.length>1&&!decision.trim());
+  function assemble(){
+    s.run("Building and scanning the final folder…",async()=>{
+      if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name))throw Error("Use lowercase letters, digits and single hyphens.");
+      confirm(false);s.setResult(undefined);
+      s.setResult(await api<Result>("build",{...a,name,resolution:decision,chosen:picks,
+        tickets:active.map(x=>x.ticket),confirmed:s.accepted},s.key));
+      requestAnimationFrame(()=>document.getElementById("output")?.scrollIntoView());
+    });
+  }
   return <>
-    <h2>Build your skill.</h2>
-    <p>Only original workflows are merged. Other sources appear as references in SOURCES.md.
-      If you choose only references, the local task planner supplies the workflow.</p>
+    <h2>Compose one workflow</h2>
+    <p>Choose the useful parts. The highest matching passages start selected. Duplicate passages are removed.</p>
     <div className="split reverse">
       <div className="paper">
         <label>Folder name<input value={name} maxLength={60} onChange={e=>rename(e.target.value)}/></label>
         <label>Task<textarea value={a.task} onChange={e=>s.setAnswers({...a,task:e.target.value})}
           placeholder="Describe what the skill should accomplish."/></label>
         <label>What should it never do?<textarea value={a.rule} onChange={e=>s.setAnswers({...a,rule:e.target.value})}/></label>
-        {s.approved.length>1 && <label>Resolve overlaps. Which workflow takes priority?
-          <textarea value={decision} onChange={e=>decide(e.target.value)}/></label>}
-        <button className="button" disabled={!!s.busy||!s.approved.length||s.approved.length>5||!a.task.trim()||
-          (s.approved.length>1&&!decision.trim())} onClick={()=>s.run("Building and scanning the final folder…",async()=>{
-            if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name))throw Error("Use lowercase letters, digits and single hyphens.");
-            confirm(false);s.setResult(undefined);
-            s.setResult(await api<Result>("build",{...a,name,resolution:decision,
-              tickets:s.approved.map(x=>x.ticket),confirmed:s.accepted},s.key));
-          })}>{s.key?"Merge with OpenAI and scan":"Build and scan"}</button>
+        {active.map(row=>{
+          const ids=picks[row.report.hash];
+          const parts=ranked(row,a);
+          return <section className="extract" key={row.ticket}>
+            <h3>{row.name}</h3>
+            <small>{row.license} · {row.source}</small>
+            {row.source==="Original" ? <p>Original workflow included.</p> :
+              !parts.length ? <p>Reference only. No supported grant with eligible passages was found.</p> :
+              <>
+                <p>{ids.length} of {parts.length} passages selected · up to 8</p>
+                <div className="passages" data-lenis-prevent>
+                  {parts.map(part=><label key={part.id}>
+                    <input type="checkbox" checked={ids.includes(part.id)} disabled={!ids.includes(part.id)&&ids.length>=8}
+                      onChange={e=>select({...chosen,[row.ticket]:e.target.checked?[...ids,part.id]:ids.filter(id=>id!==part.id)})}/>
+                    <span><small>{part.title} · Line {part.id}</small>{part.text}</span>
+                  </label>)}
+                </div>
+                <button className="plain" onClick={()=>select({...chosen,[row.ticket]:ids.length?[]:parts.slice(0,3).map(p=>p.id)})}>
+                  {ids.length?"Clear selection":"Select top matches"}</button>
+              </>}
+          </section>;
+        })}
+        {active.length>1 && <label>When instructions overlap, which should take priority?
+          <textarea value={decision} onChange={e=>decide(e.target.value)} placeholder="Prioritize the first workflow and use the second for review."/></label>}
+        {missing && <p>Choose at least one approved source to build.</p>}
+        {active.length>5 && <p>Choose up to five sources.</p>}
+        <button className="button" disabled={disabled} onClick={assemble}>{s.key?"Refine with OpenAI and scan":"Build and scan"}</button>
       </div>
-      <aside>
+      <aside className="dark">
         <h3>Included sources</h3>
-        {s.approved.map(row=><p key={row.ticket}>{row.name} · {row.license}</p>)}
+        {s.approved.map(row=><label key={row.ticket}>
+          <input type="checkbox" checked={!skipped.includes(row.ticket)}
+            onChange={e=>skip(e.target.checked?skipped.filter(t=>t!==row.ticket):[...skipped,row.ticket])}/>
+          {row.name}</label>)}
         <button className="plain" onClick={()=>s.go("scan")}>Manage scans →</button>
-        <p>Choose up to five. Scans expire after one hour.</p>
+        <p>Scans expire in one hour. Reused text includes attribution and license files.</p>
+        <p>Unverified terms or empty selections result in a citation only. If no workflows remain, the local task planner provides the base.</p>
       </aside>
     </div>
-    {result && <>
+    {result && <div id="output">
       <h3>Last scanned build</h3>
-      <p>Edits above require a new build. The download contains exactly this preview.</p>
+      <p>Edits require a new build. The ZIP contains this preview and the files listed below.</p>
       <pre>{result.body}{"\n\n"}{result.sources}</pre>
+      {result.attachments.map(path=><p key={path}>{path}</p>)}
       <Verdict key={result.ticket} report={result.report}/>
-      {result.report.score<30 && <a className="plain" download="assistant-prompt.txt" href={"data:text/plain;charset=utf-8,"+encodeURIComponent("Use the following workflow for this task. Ask if any step conflicts with my constraints.\n\n"+result.body)}>Save a paste-in assistant prompt</a>}
+      {result.report.score<30 && <a className="plain" download="assistant-prompt.txt"
+        href={"data:text/plain;charset=utf-8,"+encodeURIComponent("Use this workflow and respect its boundaries.\n\n"+result.body)}>Save a paste-in assistant prompt</a>}
       {result.report.score>=30 && result.report.score<70 &&
         <label><input type="checkbox" checked={accept} onChange={e=>confirm(e.target.checked)}/> I accept this build’s medium risk.</label>}
       <div className="toolbar">
@@ -53,6 +103,6 @@ export function Build({s}:Props){
         {result.report.score<70 && <button className="chip" onClick={()=>s.go("test")}>Test this skill →</button>}
       </div>
       <p>Extract the folder in your project under .claude/skills/ for Claude Code, .agents/skills/ for Codex or .cursor/skills/ for Cursor.</p>
-    </>}
+    </div>}
   </>;
 }
