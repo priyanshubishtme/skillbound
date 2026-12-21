@@ -84,7 +84,8 @@ export function Library({s}:Props){
   const featured=s.books.filter(b=>(!category||b.category===category) &&
     (found.some(x=>x.hash===b.hash)||terms.every(term=>
       [b.name,b.category,b.description,b.source].join(" ").toLowerCase().includes(term))))
-    .map(b=>rank(b,s)).sort((a,b)=>b.score-a.score);
+    .map(b=>rank(b,s)).sort((a,b)=>terms.length ? b.score-a.score :
+      Number(!!b.book.pinned)-Number(!!a.book.pinned)||(a.book.pinned?0:b.score-a.score));
   const rows=full&&directory?directory.rows.map(b=>rank(b,s)):featured;
   const current=Math.min(index,Math.max(rows.length-1,0));
   const nearby=Array.from({length:Math.min(11,rows.length)},(_,i)=>{

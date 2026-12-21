@@ -1,3 +1,5 @@
+import curation
+import catalog
 import os
 import subprocess
 import sys
@@ -14,7 +16,7 @@ import re
 from typing import Literal
 
 import httpx
-from fastapi import APIRouter, File, Header, HTTPException, Query, UploadFile
+from fastapi import Request, APIRouter, File, Header, HTTPException, Query, UploadFile
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
@@ -42,13 +44,52 @@ def snapshot_status():
     return dict(local=local, leaders=len(LEADERS), indexed=browse("")["count"], saved=stamp)
 
 
+def owner_only(request):
+    require(getattr(request.state, "username", "") == "owner", "Administrator sign-in required.", 403)
+
+
+@api.get("/appearance")
+def appearance():
+    config = curation.current()
+    return {**curation.Settings(**config["settings"]).model_dump(exclude={"batches"}),
+            "version": config["version"]}
+
+
+@api.get("/admin")
+def dashboard(request: Request):
+    owner_only(request)
+    state = curation.current()
+    counts = {}
+    for row in list(catalog.BASE.values()):
+        counts[row["category"]] = counts.get(row["category"], 0) + 1
+    return dict(**state, counts=counts, snapshot=snapshot_status())
+
+
+@api.post("/admin/{action}")
+def publish(action: Literal["preview", "publish"], change: curation.Change, request: Request):
+    owner_only(request)
+    require(snapshot_lock.acquire(blocking=False), "Another update is running.", 409)
+    try:
+        state = curation.current()
+        require(change.version == state["version"], "Newer settings available. Reload before publishing.", 409)
+        rows, picks = curation.compose(change.settings, catalog.BASE)
+        if action == "publish":
+            state = dict(version=change.version+1, previous=state["settings"],
+                         settings=change.settings.model_dump(), updated=int(time.time()))
+            catalog.publish_index(change.settings, publication=state)
+        return dict(version=state["version"], settings=change.settings.model_dump(), total=len(rows), picks=[rows[k] for k in picks])
+    finally:
+        snapshot_lock.release()
+
+
 @api.get("/snapshot")
-def snapshot():
-    return snapshot_status()
+def snapshot(request: Request):
+    return dict(snapshot_status(), admin=getattr(request.state, "username", "") == "owner")
 
 
 @api.post("/snapshot")
-def refresh_snapshot():
+def refresh_snapshot(request: Request):
+    owner_only(request)
     global last_attempt
     status = snapshot_status()
     require(status["local"], "The hosted directory uses the bundled snapshot.", 403)

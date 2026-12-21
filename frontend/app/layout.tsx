@@ -1,3 +1,4 @@
+import {Appearance} from "../components/Appearance";
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/figtree";
 import "@fontsource-variable/caveat";
@@ -10,5 +11,5 @@ export const metadata = {
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en"><body><Appearance/>{children}</body></html>;
 }

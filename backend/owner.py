@@ -1,4 +1,5 @@
 """Account gate for HTTPS and optional loopback sessions."""
+from pathlib import Path
 import hashlib
 import os
 import secrets
@@ -38,7 +39,8 @@ EXTRA<button>TITLE →</button></form><p>SWITCH</p></main></html>"""
 
 
 def install(app, limiter, local=False):
-    owner = b"" if local else os.environ["OWNER_HASH"].encode()
+    path = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "SkillboundPrivate" / "admin.hash"
+    owner = (path.read_bytes() if path.is_file() else b"") if local else os.environ["OWNER_HASH"].encode()
     origins = ({"http://" + host + ":" + port for host in ("localhost", "127.0.0.1")
                 for port in ("3088", "3091")} if local else {os.environ["STUDIO_ORIGIN"]})
     if not local and (not owner.startswith((b"$2a$", b"$2b$", b"$2y$")) or len(owner) != 60):
@@ -98,7 +100,7 @@ def install(app, limiter, local=False):
             form = await request.form()
             name = str(form.get("username", "owner")).strip().lower()
             password = str(form.get("password", "")).encode()
-            if name == "owner" and not local and not signup:
+            if name == "owner" and owner and not signup:
                 valid = 1 <= len(password) <= 72 and await run_in_threadpool(bcrypt.checkpw, password, owner)
             else:
                 valid = await run_in_threadpool(member, name, password, signup, str(form.get("invite","")), not local)

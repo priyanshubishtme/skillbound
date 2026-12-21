@@ -35,7 +35,7 @@ export function Settings({s}:Props){
   const [draft,type]=useState("");
   const [show,reveal]=useState(false);
   return <><div className="tool-shortcuts">
-    <small>SETTINGS</small>
+    <small>SETTINGS</small><a className="chip" href="/admin">Administration ↗</a>
     {["Account","AI key","Discovery"].map((title,i)=><button key={title}
       onClick={()=>document.querySelectorAll(".connections .paper:not(dialog)")[i]?.scrollIntoView()}>{title} ↓</button>)}
   </div><section className="status-strip" aria-label="Workspace status">
@@ -261,7 +261,7 @@ export function Testing({s}:Props){
   </>;
 }
 
-const samples=[
+const initialSamples=[
   "Create a virtual science library for students. Turn a book to reveal an experiment and materials list. Include a searchable list.",
   "Tell the story of a coffee bean from farm to cup. Show harvest, roasting, brewing and tasting as four illustrated scenes.",
   "Design a portfolio for a furniture maker. Lead with the studio name, then show three projects with dimensions and materials.",
@@ -276,7 +276,7 @@ const samples=[
   "Review my React checkout form. Explain validation errors, suggest the smallest change and include regression tests.",
   "Turn interview notes into a summary. Preserve direct quotes and flag uncertain statements."
 ];
-const templates = [
+const initialTemplates = [
   ["3D shelf hero","Web · CSS 3D","Show category-colored spines at 2200px perspective. Rotate the selected book 90° in 650ms. Use one animation loop and a standard cursor fallback."],
   ["Scroll story","Web · Storytelling","Map scroll progress to intro 0–25%, card fan 25–55%, horizontal title 55–80% and release 80–100%. Pin only the story."],
   ["Editorial studio","Web · Typography","Use a split wordmark, a cut-out subject and 1px rules. Keep a 12-column grid with 24px gutters. Reveal type over 400ms."],
@@ -293,6 +293,10 @@ const templates = [
 ];
 
 export function Prompts({s}:Props){
+  const [custom,loadCustom]=useState<{title:string;goal:string;method:string}[]>([]);
+  useEffect(()=>{if(s.page==="prompts"&&!custom.length)api<{templates:typeof custom}>("appearance").then(data=>loadCustom(data.templates)).catch(()=>{})},[s.page]);
+  const samples=[...initialSamples,...custom.map(t=>t.goal)];
+  const templates=[...initialTemplates,...custom.map(t=>[t.title,"Workshop · Custom",t.method])];
   const [index,choose]=useState(0);
   const editor=useRef<HTMLDivElement>(null);
   const [idea,write]=useState("");

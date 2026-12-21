@@ -1,3 +1,5 @@
+"use client";
+import {useEffect,useState} from "react";
 import { Arrow } from "./Identity";
 
 function RoundLink() {
@@ -15,6 +17,8 @@ function RoundLink() {
 }
 
 export function Hero() {
+  const [copy,set]=useState<{headline:string;intro:string}>();
+  useEffect(()=>{fetch("/api/appearance").then(r=>r.ok?r.json():undefined).then(set).catch(()=>{})},[]);
   return <section className="hero" aria-label="Introduction">
     <div className="headline">
       <h1>Find the right<br/>skill for your<br/>
@@ -46,8 +50,8 @@ export function Hero() {
 
     <div className="intro">
       <span className="dots" aria-hidden="true">•••</span>
-      <h2>Start with a task.</h2>
-      <p>Find skills for Claude Code, Cursor or Codex. Check the risks and build a skill you can install.</p>
+      <h2>{copy?.headline||"Start with a task."}</h2>
+      <p>{copy?.intro||"Find skills for Claude Code, Cursor or Codex. Check the risks and build a skill you can install."}</p>
       <a className="button" href="/find">Find a skill <Arrow/></a>
     </div>
   </section>;

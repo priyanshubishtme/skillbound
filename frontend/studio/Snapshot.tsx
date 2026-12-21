@@ -1,7 +1,7 @@
 import {useEffect,useState} from "react";
 import {api,Book,Props} from "./state";
 
-type SnapshotInfo={indexed:number;leaders:number;local:boolean;cached?:boolean;saved:number};
+type SnapshotInfo={admin:boolean;indexed:number;leaders:number;local:boolean;cached?:boolean;saved:number};
 
 export function Snapshot({s,reload}:Props&{reload:()=>void}){
   const [status,set]=useState<SnapshotInfo>();
@@ -15,7 +15,7 @@ export function Snapshot({s,reload}:Props&{reload:()=>void}){
     {failed&&<p>Snapshot unavailable. Try the full directory.</p>}
     {status&&<>
       <p>{status.leaders} leaderboard links · Snapshot file dated {new Date(status.saved*1000).toLocaleString()}</p>
-      {status.local?<button className="chip" disabled={!!s.busy} onClick={()=>s.run("Reading skills.sh directory…",async()=>{
+      {status.local&&!status.admin?<a className="plain" href="/admin">Sign in as administrator to refresh →</a>:status.local?<button className="chip" disabled={!!s.busy} onClick={()=>s.run("Reading skills.sh directory…",async()=>{
         const next=await api<SnapshotInfo>("snapshot",{});
         set(next);
         if(!next.cached){

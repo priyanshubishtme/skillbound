@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { Page } from "./pages";
 export { pages, type Page } from "./pages";
 export type Book = {
-  id:string; name:string; category:string; description:string; source:string; hash:string;
+  pinned?:boolean; id:string; name:string; category:string; description:string; source:string; hash:string;
   license:string; url?:string; stars?:number; updated?:string; route:string; tools?:string;
 };
 export type Report = {coverage:string;caveat:string;inventory:string[];hosts:string[];

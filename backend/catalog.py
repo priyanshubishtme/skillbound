@@ -1,4 +1,5 @@
 """Original portable skills and a snapshot of official source metadata."""
+import curation
 import hashlib
 import json
 import re
@@ -103,11 +104,13 @@ FEATURES = {
 LEADERS = json.loads((ROOT / "directory.json").read_text(encoding="utf8"))
 DIRECTORY = json.loads((ROOT / "sitemap.json").read_text(encoding="utf8"))
 DIRECTORY += json.loads((ROOT / "research_links.json").read_text(encoding="utf8"))
-ITEMS = {row["id"]: row for row in inventory()}
+BASE = {row["id"]: row for row in inventory()}
+ITEMS, PICKS = curation.compose(curation.Settings(**curation.current()["settings"]), BASE)
+pinned_ids = set(PICKS)
 set_leaders = set(LEADERS)
-FEATURED = [row for row in ITEMS.values() if not row["id"].startswith("directory-")
+FEATURED = [ITEMS[k] for k in PICKS] + [row for row in ITEMS.values() if row["id"] not in pinned_ids and (not row["id"].startswith("directory-")
             or row["source"] in {"wordpress/agent-skills", "nextlevelbuilder/ui-ux-pro-max-skill"}
-            or row["source"]+"/"+row["name"] in set_leaders]
+            or row["source"]+"/"+row["name"] in set_leaders)]
 INDEX = database()
 
 
@@ -138,19 +141,36 @@ def browse(query, offset=0, category=""):
 
 
 def load_snapshot():
-    """Build an index off-thread, keeping old keys usable by existing shortlists until restart."""
-    global INDEX
+    """Build an index off-thread, reapplying published collections."""
     leaders = json.loads((ROOT / "directory.json").read_text(encoding="utf8"))
     directory = json.loads((ROOT / "sitemap.json").read_text(encoding="utf8"))
     directory += json.loads((ROOT / "research_links.json").read_text(encoding="utf8"))
     rows = {r["id"]: r for r in inventory(leaders, directory)}
-    db = database(rows)
-    ITEMS.update(rows)
-    LEADERS[:] = leaders
+    settings = curation.Settings(**curation.current()["settings"])
+    publish_index(settings, rows, leaders)
     DIRECTORY[:] = directory
+    BASE.clear()
+    BASE.update(rows)
+    return len(ITEMS)
+
+
+def publish_index(settings, base=None, leaders=None, publication=None):
+    global INDEX
+    rows, picks = curation.compose(settings, BASE if base is None else base)
+    db = database(rows)
+    if publication is not None:
+        curation.persist(publication)
+    ITEMS.update(rows)
+    for key in ITEMS.keys() - rows.keys():
+        del ITEMS[key]
+    if leaders is None:
+        leaders = LEADERS
+    LEADERS[:] = leaders
+
     known = set(leaders)
-    FEATURED[:] = [r for r in rows.values() if not r["id"].startswith("directory-")
+    pinned = set(picks)
+    FEATURED[:] = [rows[k] for k in picks] + [r for r in rows.values() if r["id"] not in pinned and (not r["id"].startswith("directory-")
                    or r["source"] in {"wordpress/agent-skills", "nextlevelbuilder/ui-ux-pro-max-skill"}
-                   or r["source"]+"/"+r["name"] in known]
+                   or r["source"]+"/"+r["name"] in known)]
     INDEX = db
     return len(rows)

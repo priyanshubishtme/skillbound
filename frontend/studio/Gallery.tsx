@@ -42,7 +42,7 @@ export function Gallery({labels,active,select,open,title,offset=0}:Props){
     });
     observer.observe(surface);
     return ()=>{done=true;observer.disconnect();scene.current?.dispose();scene.current=null;setReady(false)}
-  },[flat]);
+  },[flat,labels.length]);
   useEffect(()=>{scene.current?.update(active,drag,focus)},[active,drag,focus,ready]);
   const origin=useRef<number|null>(null);
   const dragged=useRef(false);

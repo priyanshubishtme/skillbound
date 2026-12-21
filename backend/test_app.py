@@ -75,7 +75,7 @@ def test_snapshot_refresh_is_local_and_cached(monkeypatch):
     monkeypatch.delenv("STUDIO_DEPLOYMENT")
     monkeypatch.delenv("STUDIO_ORIGIN")
     monkeypatch.setattr(routes, "snapshot_status", lambda: {"local": True, "saved": routes.time.time()})
-    assert client().post("/api/snapshot", json={}, headers=headers).json()["cached"]
+    assert client().post("/api/snapshot", json={}, headers=headers).status_code == 403
 
 
 def test_research_shows_pinned_github_entries():
