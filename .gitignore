@@ -19,3 +19,4 @@ coverage/
 .studio-next/
 out/
 .release/
+.neon

@@ -16,6 +16,7 @@ const config: NextConfig = {
   ...(publishing ? {output:"export" as const} : {}),
   distDir: process.env.STUDIO_DIST || ".next",
   ...(publishing ? {} : {experimental:{proxyTimeout:120000}}),
+  turbopack: {root: process.cwd()},
   poweredByHeader: false,
   devIndicators: false,
   images: { unoptimized: true },
