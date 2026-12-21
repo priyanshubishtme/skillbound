@@ -23,3 +23,11 @@ If creating a web service manually choose Docker, repository root, main, Free, P
 Install npm dependencies at the repository root and in frontend. Run `npm run build` in the root to export frontend/.release. Run the backend suite with `python -m pytest -q` from backend in a local environment without hosted credentials. Keep a single worker. A free instance is intended for low traffic. Test RSS, cold starts and scanner latency before sharing access.
 
 [Render Blueprint reference](https://render.com/docs/blueprint-spec) · [Free instance limits](https://render.com/docs/free) · [Neon connections](https://neon.com/docs/connect/connect-from-any-app)
+
+## Invite a member
+
+The Python app serves /login and /signup. Render hosts it and Neon stores the member records. The owner uses the password corresponding to OWNER_HASH. Keep that password and hash private.
+
+Generate a fresh invitation on your own computer with `python -c "import secrets; print(secrets.token_urlsafe(32))"`. In the Render service environment, add STUDIO_INVITE, paste that random value and save with a deploy. Share the code and the /signup link privately with the people you want to invite. They choose personal usernames and passwords. The code works for multiple registrations until you replace or remove it and redeploy. Existing members can still sign in. No invitation email is generated.
+
+Use Account → Sign out to end your session. The app also requires sign-in after one hour or a server restart. Save your shortlist and download work before signing out.

@@ -87,3 +87,23 @@ blockquote { font:600 clamp(23px,2.1cqw,35px)/1.1 "Caveat Variable", cursive; ma
   .story-track .steps { margin-block:4svh }
   .story-track .explanation { width:100%; margin:0 auto }
 }
+.story .explanation h3 {display:flex;align-items:center;flex-wrap:wrap;gap:10px 24px}
+.walk-open {font:700 15px "Figtree Variable",sans-serif;letter-spacing:normal;white-space:nowrap;
+  padding:8px 16px;border-radius:40px;background:var(--paper);color:var(--ink)}
+.walk-open:hover {background:var(--gold)}
+@container(min-width:821px){
+  .story .board h2 {font-size:clamp(46px,4.6cqw,74px);letter-spacing:-.045em;word-spacing:.05em}
+  .story .board>p {margin-top:1.35cqw;font-size:clamp(17px,1.32cqw,21px)}
+  .story .steps {margin-block:clamp(35px,5.4svh,78px)}
+  .story .step {gap:.8cqw}
+  .story .step:not(:last-child) {margin-right:.8cqw}
+  .story .step button {width:11cqw;font-size:3.05cqw}
+  .story .connector {width:5cqw}
+  .story .explanation {max-width:min(980px,75cqw);padding:3cqw 1cqw 1.5cqw;gap:3.5cqw}
+  .story .explanation>svg {width:13%}
+  .story .explanation>div {flex:1}
+  .story .explanation p {margin-top:14px;font-size:clamp(17px,1.32cqw,21px);line-height:1.6}
+  .story blockquote {line-height:1.26;margin-top:18px;font-size:clamp(24px,1.95cqw,32px)}
+  .story .story-track .board {min-height:96svh}
+}
+@container(max-width:510px){.walk-open {font-size:13px;padding:6px 10px}.story .explanation h3{gap:8px 12px}}

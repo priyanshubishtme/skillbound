@@ -6,9 +6,11 @@ const questions = [
   ["What can I do here today?",
     "Answer a few questions, choose a skill, review its scan and download a tailored folder. The prompt editor on its own page also lets you create one-off instructions."],
   ["Do I need an API key?",
-    "No. The scanner and template builder run locally. You can download it without signing in or connecting any accounts."],
+    "No. Skill scanning and template building work without a model key. Connecting an AI provider is optional."],
+  ["How do accounts work?",
+    "On the hosted site, owners and invited members use the same sign-in page. New members need an invitation code while registration is open. Open Account to save your shortlist or sign out. The local version also supports guests."],
   ["Where does my task go?",
-    "The editor runs in your tab. Builds and uploads go to the local Python service. Search terms go to external sources only on public search. Model features send content to OpenAI when connected. Refreshing clears the workspace. Never enter secrets in a task."],
+    "The editor runs in your tab. Builds and uploads go to the Python server running this workshop. Search terms go to external sources only on public search. Model features send content to OpenAI when connected. Refreshing clears the workspace. Never enter secrets in a task."],
 ];
 
 export function Questions() {

@@ -22,10 +22,17 @@ export function Header() {
     <Logo/>
     <nav aria-label="Main">
       <a href="/find">Find a skill</a>
+      <a href="/library">Library</a>
       <a href="#how">How it works</a>
       <a href="#faq">FAQ</a>
     </nav>
-    <div className="quick-links"><div className="reference-links"><a href="/library">Library</a><a href="/guide">Guide ↗</a></div>
+    <div className="quick-links">
+    <a href="/guide">Guide</a>
+    <a className="account-link" href="/settings" aria-label="Account settings" title="Account settings">
+      <svg viewBox="0 0 24 24" width="21" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+        <circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2Z"/>
+      </svg><span>Account</span>
+    </a>
     <a className="github" href={brand.repository} target="_blank" rel="noopener noreferrer">
       GitHub <Arrow/>
     </a></div>

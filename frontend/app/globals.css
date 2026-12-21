@@ -59,7 +59,7 @@ nav::before { right:100% }
 nav::after { left:100%; transform:scaleX(-1) }
 nav a { padding: 7px 0; border-bottom: 3px solid transparent }
 body:not(:has(:target:is(#how,#faq,#brief))) nav a:first-child,
-body:has(#how:target) nav a:nth-child(2),
+body:has(#how:target) nav a[href="#how"],
 body:has(#faq:target) nav a:last-child,
 nav a:hover { border-color: var(--gold) }
 .github,.button {
@@ -208,7 +208,44 @@ h1 svg { position:absolute; left:0; width:100%; bottom:-.065em; fill:var(--gold)
   .quick-links .github svg { display:none }
   header .logo { font-size:5.2cqw }
 }
-.reference-links { display:grid; gap:1px; line-height:1.35 }
-.reference-links a:last-child { font-size:.86em; text-decoration:underline; text-underline-offset:3px }
-.walk-open { font:700 15px Figtree,sans-serif; white-space:nowrap; text-decoration:underline; margin-inline-start:8px }
-@container(max-width:420px){header .quick-links { gap:6px; font-size:12px } header .github {padding-inline:7px}}
+.account-link {display:inline-flex;align-items:center;gap:6px}
+.quick-links a:not(.github):hover { text-decoration:underline;text-underline-offset:5px }
+@container(max-width:1170px){.account-link span { display:none }}
+@container(max-width:820px){
+  header .quick-links { gap:12px }
+  header nav { padding-inline:5%;font-size:clamp(12px,3.5cqw,16px) }
+  header .account-link svg {width:18px}
+}
+@container(max-width:420px){
+  header .quick-links { gap:9px; font-size:12px }
+  header .github {padding-inline:7px}
+  header .logo {gap:4px;font-size:5cqw}
+}
+@container(min-width:821px){
+  #home header {
+    display:grid;grid-template-columns:23fr 42fr 27fr;
+    gap:4%;padding:0 5.5%;height:clamp(84px,7.1cqw,108px)
+  }
+  header .logo {justify-self:start; font-size:clamp(21px,2cqw,32px)}
+  #home header nav {
+    position:relative;inset:auto;align-self:start;height:100%;padding:0 8%;
+    font-size:clamp(14px,1.22cqw,18px);gap:10px;white-space:nowrap
+  }
+  header .quick-links {justify-self:end;gap:clamp(14px,1.6cqw,28px);font-size:clamp(14px,1.14cqw,18px);font-weight:650}
+  header .github {font-size:inherit;padding:.56em 1em;gap:.45em}
+  .hero {margin:4.2cqw 5.5% 6cqw;grid-template-columns:53fr 43fr;gap:2.9cqw 5%;grid-template-rows:25cqw 4.5cqw auto}
+  .headline h1 {font-size:7.12cqw;line-height:1.035;letter-spacing:-.056em}
+  .headline h1 svg {bottom:-.11em}
+  .round {width:8.1cqw;bottom:-.7cqw;right:3%}
+  .intro {padding:2.2cqw 2.45cqw}
+  .intro h2 {font-size:clamp(24px,2.12cqw,34px)}
+  .intro p {line-height:1.55;font-size:clamp(16px,1.22cqw,20px);margin:.8em 0 1.4em}
+  .launch {padding:6cqw 5.5%}
+  .launch div {gap:1.6cqw;margin-top:3cqw;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .launch a {padding:clamp(22px,1.95cqw,32px);line-height:1.55}
+}
+@container(min-width:1370px){
+  .launch div {grid-template-columns:repeat(5,minmax(0,1fr))}
+  .launch a {padding:1.55cqw}
+  .launch b {font-size:1.44cqw}
+}

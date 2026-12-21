@@ -53,7 +53,10 @@ def test_invited_member(monkeypatch, tmp_path):
     c = TestClient(site, base_url=origin, follow_redirects=False, headers={"origin": origin})
     data = {"username":"reader", "password":"a long test password", "invite":"sample"*6}
     assert c.post("/signup", data=data).status_code == 401
+    assert "Registration is closed" in c.get("/signup").text
+    assert "New registrations are closed" in c.get("/login").text
     monkeypatch.setenv("STUDIO_INVITE", data["invite"])
+    assert "Invitation code" in c.get("/signup").text
     assert c.post("/signup", data={**data,"username":"owner"}).status_code == 401
     assert c.post("/signup", data=data).status_code == 303
     assert c.get("/who").json() == "reader"

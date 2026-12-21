@@ -31,9 +31,9 @@ p{font-size:15px;line-height:1.5}
 :focus-visible{outline:3px solid #ab6218;outline-offset:3px}
 [role=alert]:not(:empty){background:#f4d3be;padding:10px;border-radius:10px}
 </style>
-<main><small>✦　PRIVATE WORKSHOP</small><h1>TITLE</h1><p>INTRO</p><p role="alert">MESSAGE</p>
+<main><small>✦　SKILLBOUND　 /　 PRIVATE WORKSHOP</small><h1>TITLE</h1><p>INTRO</p><p role="alert">MESSAGE</p>
 <form action="ACTION" method="post">
-<label>Username<input name="username" autocomplete="username" required placeholder="Username or owner"></label>
+<label>Username<input name="username" autocomplete="username" required placeholder="USERNAME_HINT"></label>
 <label>Password<input type="password" name="password" required autocomplete="PURPOSE"></label>
 EXTRA<button>TITLE →</button></form><p>SWITCH</p></main></html>"""
 
@@ -69,12 +69,20 @@ def install(app, limiter, local=False):
             if local:
                 return JSONResponse({"detail":message}, code, headers=headers)
             switch = '<a href="/login">Sign in</a>' if signup else '<a href="/signup">Sign up with an invitation</a>'
+            accepting = len(os.getenv("STUDIO_INVITE", "").encode()) >= 24
+            if not accepting:
+                if signup and request.method == "GET":
+                    closed = LOGIN.split("<form ")[0].replace("TITLE", "Sign up").replace(
+                        "INTRO", "Registration is closed. Ask the owner to enable invitations.").replace("MESSAGE", "")
+                    return HTMLResponse(closed + '<a href="/login">Back to sign in</a></main></html>', headers=headers)
+                switch = "New registrations are closed. Existing members can still sign in."
             extra = """<label>Invitation code<input type="password" name="invite" required autocomplete="off"></label>
-                <p>Use 3–32 letters, numbers, underscores or hyphens for your username.
+                <p>Use 3–32 letters, numbers, underscores or hyphens. The name owner is reserved.
                 Passwords need 15+ characters and at most 72 bytes.</p>""" if signup else ""
             html = (LOGIN.replace("TITLE", "Sign up" if signup else "Sign in")
-                    .replace("INTRO", "Join with an invitation from the owner." if signup
-                             else "Open your workshop and restore your saved skills.")
+                    .replace("INTRO", "Use the invitation code from the owner. Choose your own username and password." if signup
+                             else "Members and the site owner sign in here. Use your own username and password.")
+                    .replace("USERNAME_HINT", "Choose a username" if signup else "Username or owner")
                     .replace("ACTION", "/signup" if signup else "/login")
                     .replace("PURPOSE", "new-password" if signup else "current-password")
                     .replace("EXTRA", extra).replace("SWITCH", switch).replace("MESSAGE", message))
