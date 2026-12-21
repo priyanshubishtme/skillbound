@@ -35,7 +35,7 @@ export function Questions() {
           <a href="/library">Skill library</a><a href="/scan">Safety check</a>
           <a href="/build">Build a skill</a><a href="/test">Compare results</a>
         </section>
-        <section><b>Resources</b>
+        <section><b>Resources</b><a href="/guide">Workshop guide</a>
           <a href="/prompts">Prompt templates</a><a href="/brief">Write a prompt</a>
           <a href="/settings">Settings</a><a href={brand.repository}>GitHub ↗</a>
         </section>

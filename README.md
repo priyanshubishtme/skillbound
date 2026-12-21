@@ -1,12 +1,13 @@
 # Skillbound
 
-[Deploy privately with Docker and HTTPS](docs/deploy.md) · [Manual tests](docs/manual-tests.md)
+[Workshop guide](frontend/config/workshop.md) · [Deploy privately with Docker and HTTPS](docs/deploy.md) · [Manual tests](docs/manual-tests.md)
 
 Build a reusable Markdown skill for an AI agent. Start both services below in
 separate PowerShell terminals. No token is needed for the core workflow.
 
 | Route | Purpose |
 | --- | --- |
+| /guide | Matching formula, scanning, building, prompts and WordPress exercise |
 | /find | Questionnaire, ranked matches and selection |
 | /library | Ranked shelf, list and live discovery |
 | /scan | Inspect a public GitHub folder, ZIP, local folder or SKILL.md |

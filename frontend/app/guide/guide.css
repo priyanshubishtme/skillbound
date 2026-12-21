@@ -1,0 +1,30 @@
+.handbook { padding:3% 5%; background:var(--panel); color:#221f18 }
+.guide-top,.guide-cover div { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+.guide-top { justify-content:space-between; margin-bottom:26px; font-weight:750 }
+.guide-cover { border-radius:24px; background:linear-gradient(95deg,#112420 5%,#112420c9 42%,transparent),url(/atlas.webp) center/cover; padding:5cqw; color:#fff6df }
+.handbook small { letter-spacing:.12em; font-size:13px; font-weight:800 }
+.guide-cover h1 { font-size:clamp(52px,8cqw,128px); margin:20px 0 }
+.guide-cover p { max-width:34ch; font-size:clamp(17px,1.6cqw,24px); margin-bottom:24px }
+.guide-cover a { border-radius:30px; background:var(--gold); padding:12px 18px; color:#181510; font-weight:750 }
+.guide-cover a+a { background:var(--paper) }
+.reading { display:grid; grid-template-columns:minmax(210px,27%) minmax(0,1fr); gap:6%; padding:5cqw 0 }
+.reading aside { position:sticky; top:28px; align-self:start; display:grid; gap:12px; line-height:1.3 }
+.reading aside b { font:800 24px var(--display) }
+.reading aside a { padding:10px 0; border-bottom:1px solid #d8d0bc; font-weight:600 }
+.reading aside a:hover,.reading p a { text-decoration:underline; text-underline-offset:4px }
+.reading section { border-bottom:1px solid #d2c8ab; padding:0 0 40px; margin-bottom:42px; scroll-margin-top:26px; line-height:1.65; font-size:clamp(17px,1.45cqw,22px); overflow-wrap:anywhere }
+.reading section:target small { background:var(--gold); padding:5px }
+.reading h2 { font-size:clamp(34px,4cqw,62px); line-height:1.05; margin:14px 0 22px }
+.reading p,.reading li { margin-bottom:16px }
+.reading ol,.reading ul { padding-left:24px; list-style:decimal }
+.reading ul { list-style:disc }
+.reading li::marker { font-weight:bold; color:#88610f }
+.reading blockquote { padding:24px; border-radius:20px; background:#f0e3be; margin-bottom:24px }
+.reading table { width:100%; margin-bottom:22px; text-align:left; background:#f3e9cb; border-radius:16px }
+.reading td,.reading th { padding:12px; vertical-align:top }
+.reading tbody tr:nth-child(odd) { background:#ffffff88 }
+@container(max-width:760px){
+  .reading { display:block }
+  .reading aside { position:static; margin:12px 0 32px; gap:4px }
+  .guide-cover { background-position:35%; background-color:#10251855; background-blend-mode:normal,multiply }
+}

@@ -213,3 +213,5 @@
 .studio .templates button:nth-child(3n+2):not([aria-pressed=true]) { background:#efc5ad }
 .studio .templates button:nth-child(3n):not([aria-pressed=true]) { background:#cad9cf }
 @container(max-width:540px) { .methods {grid-template-columns:repeat(2,minmax(0,1fr))} .methods button {padding:12px} }
+.studio .guide-link { display:inline-block; background:#ffeed0; color:#21190f; border-radius:30px; padding:6px 12px; font-size:14px; font-weight:750; margin:0 12px 6px 0 }
+.studio .guide-link:hover { background:var(--gold) }

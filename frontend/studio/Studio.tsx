@@ -75,7 +75,7 @@ export function Studio({initial="find"}:{initial?:Page}){
         {i<5 && <small>0{i+1}</small>} {labels[i]}</a>)}
     </div>
     <div className="scene" key={page} ><div className="depth-art" style={{backgroundImage:"linear-gradient(90deg,#16130eef,transparent 75%),url(/"+covers[page]+".webp)"}}/>
-      <div><small>✦ &nbsp; {pages.indexOf(page)<5?"SKILL WORKSHOP":"STUDIO"}</small>
+      <div><a className="guide-link" href="/guide" target="_blank" rel="noopener">Guide ↗</a><small>✦ &nbsp; {pages.indexOf(page)<5?"SKILL WORKSHOP":"STUDIO"}</small>
       <h1>{labels[pages.indexOf(page)]}</h1></div>
     </div>
     {offline && <p role="alert">Library unavailable. Start the local Python service and refresh.</p>}
