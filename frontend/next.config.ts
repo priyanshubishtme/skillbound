@@ -11,12 +11,14 @@ const policy = [
   "frame-ancestors 'none'",
 ].join("; ");
 
+const publishing = process.env.STATIC_SITE === "1";
 const config: NextConfig = {
+  ...(publishing ? {output:"export" as const} : {}),
   distDir: process.env.STUDIO_DIST || ".next",
   poweredByHeader: false,
   devIndicators: false,
   images: { unoptimized: true },
-  async rewrites() {
+  ...(publishing ? {} : { async rewrites() {
     return [{ source: "/api/:path*", destination: "http://127.0.0.1:"+(process.env.STUDIO_API_PORT||"8123")+"/api/:path*" }];
   },
   async headers() {
@@ -30,7 +32,7 @@ const config: NextConfig = {
       headers.push({ key: "Content-Security-Policy", value: policy });
     }
     return [{ source: "/:path*", headers }];
-  },
+  }}),
 };
 
 export default config;

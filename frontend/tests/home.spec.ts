@@ -38,7 +38,7 @@ for (const path of ["/brief"]) {
     const requests: string[] = [];
     page.on("request", req => requests.push(req.url() + req.postData()));
     await page.locator("#task").fill("Write my zebra checklist");
-    await page.getByText("Cursor", { exact: true }).click();
+    await page.locator(".editor").getByText("Cursor", { exact: true }).click();
     const file = page.waitForEvent("download");
     await download.focus();
     await page.keyboard.press("Enter");
@@ -67,7 +67,7 @@ test("Build and copy a prompt with all three details", async ({ page }) => {
   await page.locator("#rule").fill("Leave my files unchanged.");
   await expect(page.locator(".meter strong")).toHaveText("3 / 3");
   await page.getByRole("button", { name: "Copy prompt" }).click();
-  await expect(page.getByRole("status")).toContainText("Copied");
+  await expect(page.locator(".preview [role=status]")).toContainText("Copied");
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toContain("Review my changes");
   expect(copied).toContain("Codex");

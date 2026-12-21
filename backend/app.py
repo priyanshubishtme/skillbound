@@ -49,6 +49,14 @@ def create_app(limit: WindowLimit | None = None) -> FastAPI:
     async def validation(request, error):
         return JSONResponse({"detail": "Missing or invalid field. Check length and format."}, status_code=422)
 
+    origin = os.getenv("STUDIO_ORIGIN")
+    if os.getenv("STUDIO_DEPLOYMENT"):
+        if not origin or not origin.startswith("https://"):
+            raise RuntimeError("Set STUDIO_ORIGIN to the public HTTPS origin.")
+        origins = (origin,)
+    else:
+        origins = ("", "http://127.0.0.1:3088", "http://localhost:3088",
+                   "http://127.0.0.1:3091", "http://localhost:3091")
     requests = limit or WindowLimit()
 
     @app.middleware("http")
@@ -69,8 +77,7 @@ def create_app(limit: WindowLimit | None = None) -> FastAPI:
                          or "transfer-encoding" in request.headers):
             response = JSONResponse({"detail": "Body too large or missing length."}, status_code=413)
         elif writes and (request.headers.get("x-workspace") != "local"
-                         or request.headers.get("origin", "") not in (
-                             "", "http://127.0.0.1:3088", "http://localhost:3088", os.getenv("STUDIO_ORIGIN", "http://127.0.0.1:3091"))):
+                         or request.headers.get("origin", "") not in origins):
             response = JSONResponse({"detail": "Invalid request origin."}, status_code=403)
         elif request.method != "GET" and not writes:
             response = JSONResponse(

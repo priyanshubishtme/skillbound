@@ -29,10 +29,11 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts",
     "**/*.ts",
-    "**/*.tsx"
+    "**/*.tsx",
+    ".studio-next/types/**/*.ts",
+    ".studio-next/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"
   ]
 }
-

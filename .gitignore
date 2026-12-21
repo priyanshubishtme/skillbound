@@ -18,3 +18,4 @@ coverage/
 
 .studio-next/
 out/
+.release/

@@ -11,7 +11,7 @@ test("Complete a questionnaire and verify the scanned ZIP", async ({page})=>{
   await click("Writing");
   await click("Meeting notes");
   await click("Next →");
-  await workspace.locator("textarea:visible").fill("Summarize meeting notes with owners and dates.");
+  await workspace.locator("textarea:visible").first().fill("Summarize meeting notes with owners and dates.");
   await click("Next →");
   for(const choice of ["Codex","Beginner","Concise","None","Share private data"]){
     await click(choice);
