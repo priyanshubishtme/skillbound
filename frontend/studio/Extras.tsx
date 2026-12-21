@@ -1,3 +1,4 @@
+import {Drop} from "./Drop";
 import {Gallery} from "./Gallery";
 import {useTechnique} from "./Techniques";
 import { useState, useEffect, useRef } from "react";
@@ -32,7 +33,12 @@ export function Settings({s}:Props){
   }
   const [draft,type]=useState("");
   const [show,reveal]=useState(false);
-  return <div className="split connections">
+  return <><section className="status-strip" aria-label="Workspace status">
+    <div><small>WORKSPACE</small><b>{session?session.username||"Guest · this tab":"Connecting…"}</b></div>
+    <div><small>SHORTLIST</small><b>{s.selected.length} / 5 selected</b><progress max={5} value={s.selected.length}/></div>
+    <div><small>DISCOVERY</small><b>{session?.github?"GitHub token configured":"Public search"}</b></div>
+    <div><small>AI ASSISTANCE</small><b>{s.key?"Key in memory":"Manual mode"}</b></div>
+  </section><div className="split connections">
     <aside className="paper">
       <small>01　ACCOUNT</small><h3>{session?.username||"Your session"}</h3>
       {error&&!session && <p role="alert">{error}</p>}
@@ -103,7 +109,7 @@ export function Settings({s}:Props){
         <button className="chip" onClick={()=>s.go("library")}>Search skills →</button>
       </section>
     </div>
-  </div>;
+  </div></>;
 }
 
 type Comparison={a:string;b:string;verdict:string;assisted:string};
@@ -126,6 +132,14 @@ export function Testing({s}:Props){
     ["Maya will publish by Monday.","Decision: publish. Owner and date: unknown. Please confirm both."]
   ];
   const current=results[index] || {a:sample?exampleAnswers[index][0]:"",b:sample?exampleAnswers[index][1]:"",verdict:"",assisted:""};
+  function answer(k:"a"|"b",value:string){
+    resetScores();
+    save(old=>({...old,[index]:{...(old[index]||current),[k]:value,verdict:"",assisted:""}}))
+  }
+  function read(k:"a"|"b",file:File){
+    if(!/\.(txt|md|markdown)$/i.test(file.name)||file.size>64000)return s.setError("Choose a .txt or .md answer up to 64 KB.");
+    file.text().then(text=>answer(k,text)).catch(()=>s.setError("Unable to read the answer."))
+  }
   const criteria=["Completes the task","Respects "+(result?.rule||"all stated limits"),
     "Matches "+(result?.style||"the requested format")];
   const outcomes=tests.map((_,i)=>{
@@ -177,8 +191,14 @@ export function Testing({s}:Props){
       <h3>{tests[index]}</h3>
       <p>{sample?"Worked example with illustrative answers. Score them below or replace them with your own results.":"Run this prompt twice in separate chats. First without the skill, then with it installed. Paste the results below."}</p>
       <div className="pair">
-        {(["a","b"] as const).map(k=><label key={k}>{current.assisted?k.toUpperCase():k==="a"?"Without skill":"With skill"}
-          <textarea rows={7} value={current[k]} onChange={e=>{resetScores();save({...results,[index]:{...current,[k]:e.target.value,verdict:"",assisted:""}})}}/></label>)}
+        {(["a","b"] as const).map(k=><Drop key={k} receive={file=>read(k,file)}>
+          <label>{current.assisted?k.toUpperCase():k==="a"?"Without skill":"With skill"}
+          <textarea rows={7} value={current[k]} onChange={e=>answer(k,e.target.value)}/></label>
+          <small>Drop a .txt or .md answer here</small>
+          <input aria-label={"Import answer "+k} type="file" accept=".md,.txt,.markdown" onChange={e=>{
+            const file=e.target.files?.[0];if(file)read(k,file);e.target.value=""
+          }}/>
+        </Drop>)}
       </div>
       {result.report.score>=30 && <label><input type="checkbox" checked={accept} onChange={e=>confirm(e.target.checked)}/> Accept medium risk for testing</label>}
       {s.key && <button className="button" disabled={!!s.busy||(result.report.score>=30&&!accept)}

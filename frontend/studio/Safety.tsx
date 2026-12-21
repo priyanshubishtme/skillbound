@@ -1,9 +1,12 @@
+import {Drop} from "./Drop";
 import { FlightMap } from "./FlightMap";
 import { useState } from "react";
 import { api, Props, Report, risk, Scan } from "./state";
 
 export function Verdict({report:r}:{report:Report}){
   const [severity,filter]=useState("");
+  const base=r.count?({info:0,low:10,medium:30,high:70,critical:95}[r.findings[0].level]??70):0;
+  const extra=Math.min(20,Math.max(0,r.count-1)*5);
   const levels=[...new Set(r.findings.map(f=>f.level))];
   const [review,write]=useState("");
   return <article className="paper">
@@ -15,6 +18,8 @@ export function Verdict({report:r}:{report:Report}){
       <strong>{r.score}</strong>
     </div>
     <h3>Risk score · {risk(r.score)}</h3>
+    <div className="breakdown"><b>{base} base</b> + <b>{extra} extra</b> → <b>{r.score} / 100</b></div>
+    <p>{r.count?"Strongest finding · "+r.findings[0].level:"No findings detected"} · capped at 100</p>
     <p>{new Date(r.scanned).toLocaleString()} · {r.files} files · {r.count} findings</p>
     <p>{r.score>=70?"High risk. Blocked from building and export.":"A low score cannot guarantee safety."}</p>
     <p>{r.coverage} {r.caveat}</p>
@@ -28,7 +33,7 @@ export function Verdict({report:r}:{report:Report}){
     {r.count>r.findings.length && <p>Showing the 60 highest-priority findings.</p>}
     {r.findings.filter(f=>!severity||severity===f.level).map((f,i)=><p key={i}><b>{f.level} · {f.file}:{f.line||"?"}</b> {f.reason}</p>)}
     <details><summary>How scoring works</summary>
-      <p>Higher means riskier. The strongest finding sets the base (0, 10, 30, 70 or 95).
+      <p>Higher means riskier. The strongest finding sets the base. Info 0, low 10, medium 30, high 70, critical 95.
         Each extra finding adds 5 up to 20 extra, capped at 100.
         Low 0–29, medium 30–69, high 70–100. Static checks only.</p>
     </details>
@@ -47,30 +52,36 @@ export function Safety({s}:Props){
   const [url,change]=useState("");
   const [note,setNote]=useState("");
   const first=s.scans[0];
-  async function scan(link:string){
-    list([]);setNote("");
-    s.addScan(await api<Scan>("scan",{url:link}));
-  }
-  return <>
-    <h2>Inspect a skill</h2>
-    <p>SkillSpector and local checks read files without running them. They flag hidden instructions, risky commands, credential access and network calls.</p>
-    <p>Paste a public GitHub repository, folder or file link. You can also upload Markdown under any name, a skill folder or one ZIP. UTF-8 text, 128 KB per file, 40 files and 512 KB total.</p>
-    <div className="toolbar">
-      <input aria-label="Public GitHub folder" placeholder="https://github.com/owner/repo/tree/main/skill" value={url} onChange={e=>{list([]);change(e.target.value)}}/>
-      <button className="button" disabled={!url.trim()||!!s.busy} onClick={()=>s.run("Inspecting repository…",async()=>{
-        const options=await api<typeof choices>("locate",{url});
-        if(options.length)list(options);else await scan(url);
-      })}>Scan link</button>
-      <input type="file" aria-label="Upload skill" accept=".zip,.md,.markdown" disabled={!!s.busy} onChange={e=>{
-        const file=e.target.files?.[0]; if(!file)return;
-        e.target.value="";
+  function upload(file:File){
+    if(!/\.(md|markdown|zip)$/i.test(file.name))return s.setError("Drop Markdown or a ZIP.");
         s.run("Inspecting "+file.name+"…",async()=>{
           if(file.size>512000) throw Error("Upload exceeds 512 KB.");
           const data=new FormData();data.append("file",file);
           s.addScan(await api<Scan>("upload",data));setNote("");
         });
-      }}/>
+  }
+  async function scan(link:string){
+    list([]);setNote("");
+    s.addScan(await api<Scan>("scan",{url:link}));
+  }
+  return <div style={{display:"flex",flexDirection:"column",gap:16}}>
+    <h2>Inspect a skill</h2>
+    <p>SkillSpector and local checks read files without running them. They flag hidden instructions, risky commands, credential access and network calls.</p>
+    <div className="source-grid"><div className="paper"><h3>Public GitHub</h3><p>Paste a repository, folder or file link.</p>
+      <input aria-label="Public GitHub folder" placeholder="https://github.com/owner/repo/tree/main/skill" value={url} onChange={e=>{list([]);change(e.target.value)}}/>
+      <button className="button" disabled={!url.trim()||!!s.busy} onClick={()=>s.run("Inspecting repository…",async()=>{
+        const options=await api<typeof choices>("locate",{url});
+        if(options.length)list(options);else await scan(url);
+      })}>Scan link</button>
     </div>
+    <Drop receive={upload} disabled={!!s.busy}><h3>Drop Markdown or ZIP</h3>
+      <p>UTF-8 · 128 KB per file · 40 files · 512 KB total</p>
+      <input type="file" aria-label="Upload skill" accept=".zip,.md,.markdown" disabled={!!s.busy} onChange={e=>{
+        const file=e.target.files?.[0]; if(!file)return;
+        e.target.value="";
+        upload(file);
+      }}/>
+    </Drop></div>
     {choices.length>0 && <article className="paper"><h3>Choose a folder to scan</h3>
       <div className="passages">{choices.map(c=><button key={c.url} className="line" disabled={!!s.busy}
         onClick={()=>s.run("Scanning "+c.name+"…",()=>scan(c.url))}>{c.name} ↗</button>)}</div>
@@ -98,7 +109,7 @@ export function Safety({s}:Props){
       {!!first.omitted&&<p>Instructions only · {first.omitted} other files excluded. This score does not cover the full package.</p>}
       <button className="plain" onClick={()=>document.getElementById("report")?.scrollIntoView()}>Read inspection report ↓</button>
     </div>}
-    <section className="network">
+    <section className="network" style={{order:first?2:0}}>
       <FlightMap scans={s.scans}/>
       <aside className="dark">
         <small>STATIC ANALYSIS</small>
@@ -133,5 +144,5 @@ export function Safety({s}:Props){
         <button className="button" disabled={!s.approved.length||!!s.busy} onClick={()=>s.go("build")}>Build with {s.approved.length} →</button>
       </aside>
     </div> : <button className="plain" onClick={()=>s.go("library")}>Choose from the library →</button>}
-  </>;
+  </div>;
 }

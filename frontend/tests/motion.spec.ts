@@ -1,12 +1,15 @@
 import {expect,test} from "@playwright/test";
 
-test("Only Scan shows an illustrated flight. Test switches comparison criteria.",async({page})=>{
+test("Only Scan shows regional phishing data. Test switches comparison criteria.",async({page})=>{
   await page.setViewportSize({width:774,height:782});
   await page.emulateMedia({reducedMotion:"no-preference"});
   await page.goto("/scan");
   const map=page.locator(".flight:visible");
   await map.scrollIntoViewIfNeeded();
-  await expect(map.locator(".leg")).toHaveCount(3);
+  await map.getByLabel("Explore a country").selectOption({label:"Greece"});
+  await expect(map.locator("output")).toHaveText("18.21% in Greece");
+  await map.locator("svg g").first().click();
+  await expect(map.locator("output")).toHaveText("19.06% in Peru");
   await expect(map.locator(".stat")).toHaveCount(3);
   await page.goto("/test");
   await expect(page.locator(".flight:visible")).toHaveCount(0);

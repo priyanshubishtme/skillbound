@@ -15,12 +15,7 @@
   border-block:1px solid #cdc49f;
 }
 .ocean svg { display:block; width:100%; max-height:370px; margin:auto }
-.trail,.leg { fill:none; stroke:#162d2a; stroke-width:4; stroke-linecap:round }
-.trail { stroke-dasharray:5 10; opacity:.4 }
-.leg { stroke-dasharray:1 }
-.current { animation:draw-leg 1.12s linear both }
 .beacon { transform-origin:center; transform-box:fill-box; animation:beacon 1.25s ease-out 3 }
-@keyframes draw-leg { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
 @keyframes beacon { from { transform:scale(.5); opacity:.85 } to { transform:scale(1.65); opacity:0 } }
 .waypoints { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:14px; gap:9px }
 .studio .waypoints button { padding:14px; border-radius:14px; background:#fffdf6; text-align:left; opacity:1; color:#162d2a; border:1px solid transparent }
@@ -33,7 +28,7 @@
 .network .flight { margin:0 }
 .studio .network .dark { margin-top:0 }
 @media(prefers-reduced-motion:reduce) {
-  .paper-plane,.flight-head button { display:none }
+  .beacon { animation:none }
 }
 @container(max-width:800px) {
   .studio .network .dark { margin-top:14px }
@@ -62,3 +57,22 @@
 @media(prefers-reduced-motion:reduce) {
   .scene .depth-art,.scene h1 { transform:none }
 }
+.phishing,.breakdown { display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:12px 18px; background:#fffbef }
+.phishing label { flex:1; min-width:140px }
+.phishing strong { display:block; font:800 32px var(--display); letter-spacing:-.04em }
+.flight a { text-decoration:underline }
+.source-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)); gap:16px }
+.source-grid>* { min-width:0 }
+.source-grid .paper { margin:0 }
+.source-grid input { margin-block:8px; max-width:100% }
+.drop-file { border-radius:20px; border:2px dashed #917855; padding:20px; background:#fff7df; min-width:0 }
+.drop-file[data-over=true] { background:#bfe6da; border-color:#095747 }
+.breakdown { border-radius:14px; background:#ffe4a1; gap:8px }
+.status-strip { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr)); gap:10px; margin-block:20px }
+.status-strip>div { display:grid; align-content:start; gap:6px; padding:20px; border-radius:20px; background:#f3dfab; overflow-wrap:anywhere }
+.status-strip>div:nth-child(2) { background:#c8e5d8 }
+.status-strip>div:nth-child(3) { background:#ecd7cb }
+.status-strip>div:last-child { background:#1b3231; color:white }
+.status-strip progress { max-width:100%; accent-color:#156b53 }
+.drop-file input { max-width:100% }
+
