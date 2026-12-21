@@ -1,0 +1,125 @@
+.studio {
+  padding:3cqw 5.3% 5cqw;
+  background:var(--panel);
+  border-radius:26px;
+  overflow-wrap:anywhere;
+  font-size:clamp(16px,1.25cqw,21px);
+}
+.studio button,.studio a { transition:background .2s, color .2s }
+.studio button:disabled { opacity:.55; cursor:not-allowed }
+.studio h2 { font-size:clamp(40px,4.4cqw,74px); line-height:1; margin:20px 0 }
+.studio h3 { font-size:clamp(25px,2.3cqw,44px); line-height:1.1; margin:18px 0 }
+.studio p { margin:12px 0 }
+.studio small { font-weight:700; letter-spacing:.05em }
+.studio .tabs,.studio .toolbar,.studio .actions {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin:18px 0;
+}
+.studio .tabs {
+  background:var(--ink);
+  color:var(--panel);
+  padding:9px;
+  border-radius:24px;
+  justify-content:space-between;
+  margin:0 0 32px;
+}
+.studio .tabs a { padding:10px 1.35cqw; border-radius:16px; text-transform:capitalize; font-weight:650 }
+.studio .tabs small { color:var(--gold); margin-right:4px }
+.studio .tabs a:is(:hover,[aria-current]) { background:var(--gold); color:var(--ink) }
+.studio .tabs a:is(:hover,[aria-current]) small { color:inherit }
+.studio .split,.studio .pair {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);
+  gap:3cqw;
+  margin-top:24px;
+}
+.studio .reverse { grid-template-columns:minmax(0,1.8fr) minmax(0,1fr) }
+.studio .pair { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.studio .paper,.studio .dark,.studio pre {
+  background:var(--paper);
+  border-radius:20px;
+  border:1.5px solid;
+  padding:clamp(20px,2.5cqw,48px);
+}
+.studio .dark,.studio pre { background:var(--ink); color:var(--panel); align-self:start }
+.studio .dark .button { background:var(--gold); color:var(--ink); margin-top:20px }
+.studio .dark .button:hover { background:white }
+.studio pre { white-space:pre-wrap; word-break:break-word; font-size:15px; margin-bottom:16px }
+.studio .timeline { margin-top:32px }
+.studio .timeline button { display:flex; gap:16px; align-items:center; text-transform:capitalize; font-weight:650; padding:6px }
+.studio .timeline span { width:36px; line-height:36px; border-radius:50%; border:1px solid }
+.studio .timeline [aria-current] span,.studio .timeline button:hover span { background:var(--gold) }
+.studio .tiles,.studio .templates {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin:24px 0;
+}
+.studio .tiles button,.studio .templates button,.studio .chip {
+  background:var(--panel);
+  border:1.5px solid;
+  border-radius:16px;
+  font-weight:700;
+  padding:20px 8px;
+}
+.studio .tiles button { min-height:80px }
+.studio .chip { padding:10px 16px; margin:4px 4px 4px 0; border-radius:40px }
+.studio :is(.chip,.tiles button,.templates button,.line):is(:hover,[aria-pressed=true]) { background:var(--gold); color:var(--ink) }
+.studio .plain { display:inline-block; font-weight:700; text-decoration:underline; text-underline-offset:4px; margin:10px 0 }
+.studio .line {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  width:100%;
+  text-align:left;
+  gap:12px;
+  padding:14px 6px;
+  border-bottom:1px solid;
+}
+.studio .line b { text-transform:capitalize }
+.studio .actions { justify-content:space-between }
+.studio label,.studio legend { display:block; margin:12px 0; font-weight:650 }
+.studio :is(input:not([type=checkbox]),textarea,select) {
+  display:block;
+  background:white;
+  padding:12px;
+  border-radius:12px;
+  border:1.5px solid;
+  font-weight:450;
+  width:100%;
+  min-width:0;
+  margin-top:8px;
+  font-size:16px;
+}
+.studio .toolbar :is(input,select) { flex:1 1 210px; margin:0 }
+.studio input[type=file]::file-selector-button { cursor:pointer; text-decoration:underline; margin-right:12px }
+.studio input[type=checkbox] { margin-right:8px; width:18px; height:18px; accent-color:var(--gold) }
+.studio [role=alert],.studio [role=status] { padding:16px; border-radius:12px; background:var(--sand); font-weight:650 }
+.studio [role=alert] { background:#ffd3be }
+.studio details { margin-top:16px }
+.studio .gauge { max-width:180px; position:relative; text-align:center }
+.studio .gauge strong { position:absolute; bottom:0; left:0; width:100%; font-size:38px }
+.studio .gauge svg { fill:none; stroke:var(--panel); stroke-width:10; stroke-linecap:round }
+.studio .gauge path + path { stroke:var(--ink) }
+.studio .templates { grid-template-columns:repeat(4,1fr) }
+.studio .templates button { background:var(--sand); text-align:left; font:800 1.35em/1.1 var(--display); padding:20px; box-shadow:inset 6px 0 #0002 }
+.studio .templates small { display:block; font:600 14px "Figtree Variable"; margin-bottom:40px }
+@container (max-width:860px) {
+  .studio .split,.studio .pair { display:block }
+  .studio .paper,.studio .dark { margin-top:16px }
+  .studio .timeline { display:flex; flex-wrap:wrap; margin:10px 0 }
+  .studio .timeline button { font-size:0; gap:0; padding:3px }
+  .studio .timeline span { font-size:14px; width:28px; line-height:28px }
+  .studio .tabs { justify-content:center; gap:3px; margin-bottom:16px }
+  .studio .tabs a { padding:10px; font-size:15px }
+  .studio .tabs small { display:none }
+  .studio .tiles,.studio .templates { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+  .studio .templates button { padding:12px; font-size:18px }
+  .studio .tiles button { min-height:58px; padding:8px }
+  .studio .line { flex-wrap:wrap }
+  .studio .actions { gap:4px }
+  .studio .chip { font-size:14px; padding:9px }
+}
