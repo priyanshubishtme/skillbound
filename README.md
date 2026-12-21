@@ -166,6 +166,6 @@ The [workshop guide](frontend/config/workshop.md) is also available at /guide. T
 
 POST /api/instructions resolves a source through the bounded importer and checks the reuse grant. Originals download as Markdown. Supported external sources include only instructions, source attribution and notices. This path does not run SkillSpector, authorize any build or include scripts. Treat the text as untrusted. POST /api/scan and the final build check remain separate.
 
-The [country explorer](docs/phishing.md) includes 249 selectable country and territory codes, the full world map, country search and the exact 2025 and 2024 tables from Kaspersky. Those reports publish a top ten only. Other values are explicitly marked unpublished. Coordinates are from the MIT-licensed [world-country centroids dataset](https://github.com/gavinr/world-countries-centroids).
+The [country explorer](docs/phishing.md) compares [249 locations](frontend/public/world-report.csv) across five measures. Phishing Army covers 244 country-code endings, ITU reports 194 readiness tiers and Interisle covers 101 mapped endings. Kaspersky publishes ten encounter rates in each annual table. Missing values are separate from zero. Coordinates are from the MIT-licensed [world-country centroids dataset](https://github.com/gavinr/world-countries-centroids).
 
 Run browser tests serially against the local preview with one worker. When exercising live sources, allow the API rate window to reset between groups of tests. Keep the same limits in production.

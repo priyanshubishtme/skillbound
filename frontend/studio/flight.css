@@ -80,3 +80,18 @@
 .instructions pre { max-height:300px; white-space:pre-wrap; overflow:auto; overflow-wrap:anywhere; background:#fffaf0; color:#182622; padding:16px; border-radius:14px }
 .match-card progress { display:block; width:100%; accent-color:#17765b }
 .studio .flight-head small { color:#76531c }
+.flight .layers {justify-content:flex-start;gap:8px;padding-top:2px}
+.flight .layers button {font-size:15px}
+.flight .report-download,.flight .country-report a,.flight p a {font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.flight .scale {display:flex;gap:10px 18px;flex-wrap:wrap;justify-content:center;padding:14px;font-size:14px;background:#fffbef}
+.flight .scale i {display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.country-report,.country-list {margin:20px}
+.country-report dl {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px;margin-top:16px}
+.country-report dl div {border-radius:14px;padding:16px;background:#fffcf1}
+.country-report dt,.country-report dd+dd {font-size:14px}
+.country-report dd {font-size:17px;font-weight:700;margin-top:6px;overflow-wrap:anywhere}
+.country-list>div {max-height:330px;overflow:auto}
+.country-list .line {display:flex;gap:14px;justify-content:space-between;align-items:center;width:100%}
+.country-list b {text-align:right}
+.flight .phishing output {flex:1 1 200px}
+.flight .phishing label {flex:1 1 200px}

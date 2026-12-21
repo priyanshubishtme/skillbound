@@ -63,6 +63,8 @@ def home():
 
 @app.get("/{name}")
 def route(name: str):
+    if name == "world-report.csv":
+        return FileResponse(ROOT / name, media_type="text/csv", filename=name)
     if name in pages:
         return FileResponse(pages[name])
     if re.fullmatch(r"[\w-]+\.(?:webp|svg|ico|png)", name) and (ROOT / name).is_file():
