@@ -33,3 +33,14 @@ def authenticate(name, password, signup, invitation, hosted):
                                        (name, hashed)).rowcount)
         row = db.execute("SELECT password FROM members WHERE name=?", (name,)).fetchone()
         return bcrypt.checkpw(password, row[0] if row else DUMMY) and bool(row)
+
+
+def shortlist(name, ids=None):
+    directory = Path(os.getenv("ACCOUNT_DIR", Path.home() / ".shelfwise"))
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with closing(sqlite3.connect(directory / "members.sqlite3")) as db, db:
+        db.execute("CREATE TABLE IF NOT EXISTS saved (username TEXT, skill TEXT, PRIMARY KEY(username,skill))")
+        if ids is not None:
+            db.execute("DELETE FROM saved WHERE username=?", (name,))
+            db.executemany("INSERT INTO saved VALUES (?,?)", [(name, key) for key in dict.fromkeys(ids)])
+        return [row[0] for row in db.execute("SELECT skill FROM saved WHERE username=? ORDER BY rowid", (name,))]

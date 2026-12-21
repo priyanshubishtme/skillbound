@@ -199,3 +199,17 @@
   .scenario-grid b { margin-right:auto }
   .stat { padding:8px 2px }
 }
+.studio dialog.auth-popup { width:min(420px,92vw); margin:auto; max-height:90svh; background:#fffaeb }
+.auth-popup[open] { animation:rise .22s both }
+.auth-popup::backdrop { background:#142224aa; backdrop-filter:blur(5px) }
+.auth-popup > button { float:right }
+.methods { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); gap:10px; margin-block:16px }
+.methods button { text-align:left; padding:16px; border-radius:16px; background:#fffdf5; border:1px solid #cfc6ac }
+.methods b { display:block; margin-bottom:6px }
+.methods small { font-weight:500; letter-spacing:0 }
+.methods button[aria-pressed=true] { background:#233932; color:#fff1ce; box-shadow:0 4px #e0ab40 }
+.methods button:hover { transform:translateY(-2px) }
+.method-note { padding:22px; border-radius:16px; background:#e3ebdc; animation:rise .28s both }
+.studio .templates button:nth-child(3n+2):not([aria-pressed=true]) { background:#efc5ad }
+.studio .templates button:nth-child(3n):not([aria-pressed=true]) { background:#cad9cf }
+@container(max-width:540px) { .methods {grid-template-columns:repeat(2,minmax(0,1fr))} .methods button {padding:12px} }

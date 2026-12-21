@@ -1,10 +1,12 @@
-
-import { useState, useEffect } from "react";
+import {useTechnique} from "./Techniques";
+import { useState, useEffect, useRef } from "react";
 import { api, Props } from "./state";
 
 type Session={username:string;remaining:number;hosted:boolean;github:boolean;vercel:boolean};
 
 export function Settings({s}:Props){
+  const modal=useRef<HTMLDialogElement>(null);
+  const [notice,message]=useState("");
   const [session,update]=useState<Session>();
   const [signup,switchMode]=useState(false);
   const [error,warn]=useState("");
@@ -31,11 +33,35 @@ export function Settings({s}:Props){
   return <div className="split connections">
     <aside className="paper">
       <small>01　ACCOUNT</small><h3>{session?.username||"Your session"}</h3>
-      {error && <p role="alert">{error}</p>}
+      {error&&!session && <p role="alert">{error}</p>}
       {session && (session.username?<><p>Signed in · {Math.ceil(session.remaining/60)} min left</p>
+        <h3>Saved shortlist</h3>
+        <p>Save up to five indexed skills to your account. Restoring replaces the current selection. Drafts, files and API keys aren’t saved.</p>
+        <button className="chip" disabled={!s.selected.length} onClick={()=>s.run("Saving selection…",async()=>{
+          const ids=await api<string[]>("shortlist",{ids:s.selected.map(b=>b.id)});
+          message(ids.length+" saved to your account.")
+        })}>Save selection ({s.selected.length})</button>
+        <button className="chip" disabled={!s.books.length} onClick={()=>s.run("Restoring selection…",async()=>{
+          const ids=await api<string[]>("shortlist");
+          const rows=s.books.filter(b=>ids.includes(b.id));
+          if(!rows.length)return message("No saved skills available.");
+          s.setSelected(rows);message("Restored "+rows.map(b=>b.name).join(", "))
+        })}>Restore</button>
+        <button className="plain" onClick={()=>s.run("Removing saved skills…",async()=>{
+          await api("shortlist",{ids:[]});message("Saved shortlist cleared.")
+        })}>Clear saved</button>
+        <p aria-live="polite">{notice}</p>
         {session.hosted?<form method="post" action="/logout"><button className="button">Sign out</button></form>:
           <button className="button" disabled={pending} onClick={()=>account("logout")}>Sign out</button>}</>:
-        <form onSubmit={e=>{e.preventDefault();account(signup?"signup":"login",e.currentTarget)}}>
+        <><p>You’re browsing as a guest on this PC. Search, scan, build and download without signing in. Refreshing clears the workspace.</p>
+        <p>Sign in to keep a shortlist between sessions.</p>
+        <div className="toolbar">{["Sign in","Sign up"].map((label,i)=>
+          <button key={label} className={i?"chip":"button"} onClick={()=>{warn("");switchMode(!!i);modal.current?.showModal()}}>{label}</button>)}</div>
+        <dialog ref={modal} className="paper auth-popup" aria-labelledby="account-title" onClose={()=>modal.current?.querySelector("form")?.reset()}>
+        <button className="chip" onClick={()=>modal.current?.close()}>Close ×</button>
+        <h3 id="account-title">{signup?"Create an account":"Welcome back"}</h3>
+        {error && <p role="alert">{error}</p>}
+        <form key={String(signup)} onSubmit={e=>{e.preventDefault();account(signup?"signup":"login",e.currentTarget)}}>
           <div className="toolbar">{["Sign in","Sign up"].map((text,i)=>
             <button key={text} type="button" className="chip" aria-pressed={signup===!!i}
               onClick={()=>{switchMode(!!i);warn("")}}>{text}</button>)}</div>
@@ -44,8 +70,8 @@ export function Settings({s}:Props){
             autoComplete={signup?"new-password":"current-password"}/></label>
           {signup && <p>Use letters, numbers, hyphens or underscores for your name. Passwords need 15+ characters, up to 72 bytes.</p>}
           <button className="button" disabled={pending}>{signup?"Create account":"Continue"} →</button>
-          <p>Guest access is available on this PC.</p>
-        </form>)}
+          <p>Stored on this PC. Your password is saved as a salted hash.</p>
+        </form></dialog></>)}
       <p>Changing sessions clears unsaved work. Download your files first.</p>
       <button className="plain" onClick={()=>s.go("prompts")}>Try a template →</button>
     </aside>
@@ -191,7 +217,8 @@ export function Prompts({s}:Props){
   const [audience,target]=useState("");
   const [references,reference]=useState("");
   const [output,set]=useState("");
-  const draft=[
+  const technique=useTechnique(()=>set(""));
+  const draft=technique.render([
     "Goal: "+(idea||"[What should visitors accomplish?]"),
     "Audience: "+(audience||"[Who will use it?]"),
     "Context and references: "+(references||"[Supply approved content and asset URLs.]"),
@@ -200,10 +227,11 @@ export function Prompts({s}:Props){
     "Content: confirm headlines and calls to action. Ask for missing facts. Avoid fabricated claims.",
     "Responsive: stack on phones below 768px. Disable pinning and replace motion with a static layout when reduced motion is requested.",
     "Acceptance: test 375px and 1440px, keyboard navigation, visible focus, AA contrast, loading, empty and failure states."]:["Acceptance: flag missing information, check every claim and respect source permissions."])
-  ].join("\n\n");
+  ]);
   return <>
     <h2>Prompt library.</h2>
-    <p>Reusable starting points with worked examples. Open one in the editor to customize and copy it.</p>
+    <p>Choose a technique, layout and task. Preview the instructions before copying. Agent and tool workflows run in the agent you give the prompt to.</p>
+    {technique.controls}
     <div className="templates">{templates.map(([name,tags],i)=>
       <button key={name} aria-pressed={index===i} onClick={()=>{choose(i);set("")}}><small>{tags}</small>{name}</button>)}</div>
     <div className="sample">
@@ -220,11 +248,11 @@ export function Prompts({s}:Props){
           set((await api<{text:string}>("model",{ticket:"",mode:"rewrite",text:draft},s.key)).text);
         })}>Rewrite with OpenAI</button>}
       </div>
-      <div className="prompt-sheet"><small>✦　{templates[index][1]}</small><h3>Template preview</h3>
-        <pre>{output||draft.split("\n\n").map((line,i)=>{
+      <div className="prompt-sheet"><small>✦　{technique.name} · {technique.layout}</small><h3>Template preview</h3>
+        <pre>{output||(technique.layout!=="Brief"?draft:draft.split("\n\n").map((line,i)=>{
           const end=line.indexOf(":")+1;
           return <span key={i}><b>{line.slice(0,end)}</b>{line.slice(end)}{"\n\n"}</span>
-        })}</pre>
+        }))}</pre>
         <button className="button" onClick={()=>{s.setTemplate(output||draft);s.go("brief")}}>Open in prompt editor →</button><a className="plain" download="design-prompt.txt"
         href={"data:text/plain;charset=utf-8,"+encodeURIComponent(output||draft)}>Save prompt ↓</a></div>
     </div>

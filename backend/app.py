@@ -1,6 +1,14 @@
 import os
 from routes import api
 from owner import install
+from accounts import shortlist
+from catalog import ITEMS
+from fastapi import HTTPException
+from pydantic import BaseModel, Field
+
+
+class Selection(BaseModel):
+    ids: list[str] = Field(max_length=5)
 from fastapi.exceptions import RequestValidationError
 
 from collections import deque
@@ -103,6 +111,22 @@ def create_app(limit: WindowLimit | None = None) -> FastAPI:
                 "username": getattr(request.state, "username", ""),
                 "remaining": getattr(request.state, "remaining", 0),
                 "github": bool(os.getenv("GITHUB_TOKEN")), "vercel": bool(os.getenv("VERCEL_OIDC_TOKEN") or os.getenv("VERCEL_TOKEN"))}
+
+    def user(request):
+        name = getattr(request.state, "username", "")
+        if not name:
+            raise HTTPException(403, "Sign in to save or restore a shortlist.")
+        return name
+
+    @app.get("/api/shortlist")
+    def saved(request: Request):
+        return shortlist(user(request))
+
+    @app.post("/api/shortlist")
+    def save(request: Request, selection: Selection):
+        if any(key not in ITEMS for key in selection.ids):
+            raise HTTPException(400, "Only indexed skills can be saved.")
+        return shortlist(user(request), selection.ids)
 
     @app.get("/health")
     async def health():

@@ -86,3 +86,20 @@ def test_local_sessions_and_tickets(monkeypatch, tmp_path):
     assert c.post("/api/account/login", data=data).status_code == 200
     assert c.get("/api/session").json()["username"] == "artist"
     assert c.get("/check-ticket", params={"ticket":ticket}).status_code == 410
+
+
+def test_shortlist_survives_login_and_is_private(monkeypatch, tmp_path):
+    from app import create_app
+    monkeypatch.setenv("ACCOUNT_DIR", str(tmp_path))
+    client = TestClient(create_app(), base_url="http://localhost",
+                        headers={"Origin":"http://localhost:3091","x-workspace":"local"})
+    data = {"username":"reader","password":"a private test phrase"}
+    assert client.get("/api/shortlist").status_code == 403
+    assert client.post("/api/account/signup", data=data).status_code == 200
+    assert client.post("/api/shortlist", json={"ids":["meeting-notes"]}).status_code == 200
+    assert client.post("/api/shortlist", json={"ids":["fake"]}).status_code == 400
+    assert client.post("/api/account/logout").status_code == 200
+    assert client.post("/api/account/signup", data={**data,"username":"other"}).status_code == 200
+    assert client.get("/api/shortlist").json() == []
+    assert client.post("/api/account/login", data=data).status_code == 200
+    assert client.get("/api/shortlist").json() == ["meeting-notes"]

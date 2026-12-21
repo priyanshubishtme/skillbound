@@ -7,7 +7,7 @@ headers = {"x-workspace": "local"}
 
 @pytest.mark.parametrize("filename", ["Skill (2).md", "MY-NOTES.MARKDOWN"])
 def test_plain_markdown(filename):
-    client = TestClient(create_app())
+    client = TestClient(create_app(), base_url="http://localhost")
     response = client.post("/api/upload", headers=headers, files={
         "file": (filename, b"\xef\xbb\xbf# Notes\nOrganize a checklist.", "text/markdown")})
     assert response.status_code == 200, response.text
@@ -16,7 +16,7 @@ def test_plain_markdown(filename):
 
 
 def test_scratch_build():
-    client = TestClient(create_app())
+    client = TestClient(create_app(), base_url="http://localhost")
     result = client.post("/api/build", headers=headers, json={
         "name":"new-checklist", "task":"Prepare an outline", "workflow":"List one outcome per step."})
     assert result.status_code == 200, result.text
