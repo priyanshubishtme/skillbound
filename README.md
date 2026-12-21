@@ -107,3 +107,5 @@ For the live two-source browser test, set TEST_PUBLIC_SOURCES=1 and run npm.cmd 
 For an existing preview, set BASE_URL to the running site before testing.
 The isolated development preview uses port 3091 and STUDIO_API_PORT=8124.
 The original branch remains at codex/complete-site.
+
+The shared scan and test illustration highlights India using the simplified [DataMeet composite boundary](https://github.com/datameet/maps/tree/master/Country) (CC0), including the full Indian claim in Kashmir. The numbered stops illustrate workflow steps only.

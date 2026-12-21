@@ -110,20 +110,20 @@ def fetch(key, link):
             parent = "/".join(folders[:depth])
             start = parent+"/" if parent else ""
             for entry in entries:
-                if not entry["path"].startswith(start):
+                if entry["type"] == "tree" or not entry["path"].startswith(start):
                     continue
                 leaf = entry["path"][len(start):]
                 if not ((inherited and LICENSE.fullmatch(leaf)) or NOTICE.fullmatch(leaf)):
                     continue
                 require(entry["mode"] in ("100644", "100755") and entry["size"] <= 64000,
                         "Cannot validate repository terms.")
-                key = leaf if LICENSE.fullmatch(leaf) else f"notice-{depth}-{leaf}"
-                files[key] = read(f"https://raw.githubusercontent.com/{repo}/{sha}/"+
+                terms_key = leaf if LICENSE.fullmatch(leaf) else f"notice-{depth}-{leaf}"
+                files[terms_key] = read(f"https://raw.githubusercontent.com/{repo}/{sha}/"+
                                   quote(entry["path"]), entry["size"])
             inherited = not any(LICENSE.fullmatch(k) for k in files)
     validate(files)
-    return dict(name=(path or repo).split("/")[-1], source=repo,
-                url=f"https://github.com/{repo}/tree/{sha}/{path}",
+    return dict(name=ITEMS[key]["name"] if key in ITEMS else (path or repo).split("/")[-1], source=repo,
+                url=f"https://github.com/{repo}/tree/{sha}/{path}" if path else f"https://github.com/{repo}/blob/{sha}/SKILL.md",
                 license="Link only"), files
 
 
@@ -238,4 +238,3 @@ def discover(query):
     else:
         yield event("Optional Vercel API token absent.")
     yield event("You can also import a GitHub link or upload a ZIP.")
-

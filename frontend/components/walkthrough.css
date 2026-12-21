@@ -47,7 +47,8 @@
   animation:write .72s var(--ease) both;
 }
 @keyframes write { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
-.connector { width:6cqw }
+.connector { width:6cqw; stroke-width:5 }
+.step:has([aria-pressed=true]) .connector { stroke:#ad6500; stroke-width:7 }
 .step:nth-child(even) .connector { transform:scaleY(-1) }
 .explanation {
   gap:4cqw;
@@ -65,9 +66,14 @@ blockquote { font:600 clamp(23px,2.1cqw,35px)/1.1 "Caveat Variable", cursive; ma
 @container (max-width:820px) {
   .ribbon svg { width:230%; max-width:none }
   .board { padding:40px 5% }
-  .steps { flex-wrap:wrap; gap:8px; margin:24px 0 }
-  .step button { width:26cqw; font-size:8cqw }
-  .connector { display:none }
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); row-gap:10cqw; margin:24px 0 }
+  .step { position:relative }
+  .step button { width:21cqw; font-size:6.4cqw }
+  .step .connector { position:absolute; width:8cqw; left:calc(100% - 4cqw) }
+  .step:nth-child(3) .connector { left:calc(50% - 4cqw); top:calc(100% + 3cqw); transform:rotate(90deg) }
+  .step:nth-child(4) { grid-column:3; grid-row:2 }
+  .step:nth-child(4) .connector { left:-4cqw; transform:rotate(180deg) }
+  .step:last-child { grid-column:2; grid-row:2 }
   .explanation { align-items:flex-start; min-height:305px }
   .explanation svg { width:16% }
 }

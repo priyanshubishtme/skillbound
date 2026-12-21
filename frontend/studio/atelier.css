@@ -140,3 +140,10 @@
 .discovery small { background:var(--paper); border-radius:10px; padding:4px 7px }
 @container(max-width:700px){ .matrix { padding:10px } .matrix table { font-size:13px } }
 @container(max-width:1080px){.studio .brief .workspace {grid-template-columns:56% 44%}}
+.studio section.recipe { padding:clamp(16px,3cqw,32px); background:linear-gradient(120deg,#f7e9bb,#f4d7bc); border:1px solid #cbaf78; border-radius:22px }
+.recipe .duo { display:grid; grid-template-columns:1fr auto 1fr; gap:12px; align-items:center; margin:16px 0 }
+.duo b { background:#fffaf0; padding:16px; border-radius:16px; box-shadow:0 4px #d6b064; height:100% }
+.duo b:last-child { background:#e5efe5; box-shadow:0 4px #8cac9e }
+.duo small { display:block; margin-top:6px }
+.recipe .plain { margin:8px }
+@container(max-width:520px){ .recipe .duo { grid-template-columns:1fr; gap:5px } .duo strong { text-align:center } }

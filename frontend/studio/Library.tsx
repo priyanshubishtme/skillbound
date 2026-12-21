@@ -82,17 +82,21 @@ export function Library({s}:Props){
           matches=>setFound(old=>Array.from(new Map([...old,...matches].map(b=>[b.hash,b])).values()))))}}>Search online ↗</button>
     </div>
     <p>Online search shares search terms only. Your questionnaire stays in this tab until you build.</p>
-    <details className="recipe">
-      <summary>Try a two-skill workflow</summary>
-      <p>Write a project update with a clear next goal. Combine OpenAI’s goal-setting guide with Anthropic’s internal communications guide.</p>
+    <section className="recipe">
+      <small>STARTER PAIR · WEEKLY UPDATE</small>
+      <h3>Try a two-skill workflow</h3>
+      <div className="duo"><b>01 · Define a goal<small>OpenAI</small></b><strong>+</strong>
+        <b>02 · Internal communications<small>Anthropic</small></b></div>
+      <p>Pick the next milestone, then turn it into an update for your team.</p>
       <button className="chip" disabled={!!s.busy} onClick={()=>{
         const pair=s.books.filter(b=>["openai-define-goal","anthropics-internal-comms"].includes(b.id));
         if(pair.length!==2)return s.setError("The example needs both official library entries.");
         s.setSelected(pair);
         if(!s.answers.task)s.setAnswers({...s.answers,task:"Write a weekly project update and set a clear next goal."});
-      }}>Select this pair</button>
-      <p>This replaces your current selection. Scroll to Scan selected to check both sources.</p>
-    </details>
+      }}>{["openai-define-goal","anthropics-internal-comms"].every(id=>s.selected.some(x=>x.id===id))?"✓ Pair selected":"Select this pair"}</button>
+      <button className="plain" disabled={!s.selected.length} onClick={()=>document.querySelector(".selection")?.scrollIntoView({block:"center"})}>Review selection ({s.selected.length}) ↓</button>
+      <p>Selecting this pair replaces your selection. Scan both to check reuse rights.</p>
+    </section>
     {s.logs.length>0 && <article className="paper discovery">
       <h3>Search preview · {found.length} matches</h3>
       <p>Check the source before selecting. Website scraping is off. Results come from the index, GitHub or an available directory API.</p>

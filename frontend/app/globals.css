@@ -200,3 +200,11 @@ h1 svg { position:absolute; left:0; width:100%; bottom:-.065em; fill:var(--gold)
   .github { font-size:13px }
   nav { padding:6px 4%; font-size:14px }
 }
+.quick-links { display:flex; align-items:center; gap:1cqw; font-size:clamp(13px,1.3cqw,20px); font-weight:750 }
+.quick-links a:first-child:hover { text-decoration:underline }
+.quick-links .github { padding:.5em .75em; gap:4px }
+@container (max-width:450px) {
+  .quick-links { gap:10px }
+  .quick-links .github svg { display:none }
+  header .logo { font-size:5.2cqw }
+}

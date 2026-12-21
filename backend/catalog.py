@@ -45,6 +45,7 @@ def inventory():
                    source="Original", license="CC0-1.0", route="Local library",
                    tools="No external tools required", hash=digest(original(key).encode()))
     yield from json.loads((ROOT / "official.json").read_text(encoding="utf8"))
+    yield from json.loads((ROOT / "community.json").read_text(encoding="utf8"))
 
 
 def database():
