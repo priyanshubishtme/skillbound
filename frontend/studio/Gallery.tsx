@@ -1,4 +1,4 @@
-import {useRef,useState} from "react";
+import {useEffect,useRef,useState} from "react";
 import {Print} from "./Print";
 import "./gallery.css";
 
@@ -14,6 +14,9 @@ type Props={
 export function Gallery({labels,active,select,open,title,offset=0}:Props){
   const [focus,zoom]=useState(false);
   const room=useRef<HTMLDivElement>(null);
+  const canvas=useRef<HTMLCanvasElement>(null);
+  const scene=useRef<ReturnType<typeof import("./museum").createRoom>|null>(null);
+  const [ready,setReady]=useState(false);
   function enter(){
     zoom(true);
     if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
@@ -23,6 +26,24 @@ export function Gallery({labels,active,select,open,title,offset=0}:Props){
   }
   const [flat,toggle]=useState(false);
   const [drag,move]=useState(0);
+  useEffect(()=>{
+    if(flat)return;
+    let done=false;
+    const surface=canvas.current!;
+    const fail=()=>{if(!done){setReady(false);toggle(true)}};
+    const observer=new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting||done)return;
+      observer.disconnect();
+      import("./museum").then(({createRoom})=>{
+        if(done)return;
+        scene.current=createRoom(surface,Array.from(surface.querySelectorAll("svg")),fail);
+        setReady(true)
+      }).catch(fail)
+    });
+    observer.observe(surface);
+    return ()=>{done=true;observer.disconnect();scene.current?.dispose();scene.current=null;setReady(false)}
+  },[flat]);
+  useEffect(()=>{scene.current?.update(active,drag,focus)},[active,drag,focus,ready]);
   const origin=useRef<number|null>(null);
   const dragged=useRef(false);
   const lastWheel=useRef(0);
@@ -30,8 +51,9 @@ export function Gallery({labels,active,select,open,title,offset=0}:Props){
   const wrap=(i:number)=>(i%total+total)%total;
   function turn(delta:number){zoom(false);select(wrap(active+delta))}
   return <section className="rotunda" aria-label={title}>
+    <p style={{paddingTop:18}}>{offset?"Start with a question. Download an evidence plan or turn it into a reusable skill.":"Choose a task, customize the instructions and download a prompt to use in your AI chat."}</p>
     <div className="hall-top">
-      <small>EXHIBITION　/　{total} PRINTS</small>
+      <small>{offset?"RESEARCH PLANS":"PROMPT TEMPLATES"}　/　{total}</small>
       <button onClick={()=>toggle(!flat)}>{flat?"3D gallery":"Grid view"}　{flat?"◉":"▦"}</button>
     </div>
     {flat?<div className="flat-art">{labels.map((label,i)=>
@@ -60,18 +82,14 @@ export function Gallery({labels,active,select,open,title,offset=0}:Props){
       onWheel={e=>{if(Math.abs(e.deltaX)>Math.max(24,Math.abs(e.deltaY))&&Date.now()-lastWheel.current>360){
         lastWheel.current=Date.now();turn(Math.sign(e.deltaX))
       }}}>
-      {labels.map((label,i)=>{
-        const d=wrap(i-active+Math.floor(total/2))-Math.floor(total/2);
-        if(Math.abs(d)>3)return null;
-        const x=d*128;
-        return <button key={label} className="framed" tabIndex={d===0?0:-1}
-          aria-label={(d?"Focus ":"Open ")+label} aria-current={d===0?true:undefined}
-          style={{transform:"translate(-50%,-50%) translate3d(calc("+x+"% + "+drag*.38+"px),0,"+(d*d*3.6)+"cqw) rotateY("+(-d*23)+"deg)",
-            transition:drag?"none":undefined,zIndex:10-Math.abs(d)}}
-          onClick={e=>{if(e.detail&&dragged.current)return; if(d){zoom(false);select(i)}else enter()}}>
-          <Print index={i+offset} topic={offset?i:undefined}/><span data-caption={label}/>
-        </button>
-      })}
+      <canvas ref={canvas} aria-hidden="true" style={{width:"100%",height:"100%",display:"block"}} onClick={e=>{
+        if(dragged.current)return;
+        const hit=scene.current?.pick(e.clientX,e.clientY)??-1;
+        if(hit===active)enter();else if(hit>=0){zoom(false);select(hit)}
+      }}>
+        {labels.map((label,i)=><Print key={label} index={i+offset} topic={offset?i:undefined}/>)}
+      </canvas>
+      {!ready&&<div className="framed" style={{transform:"translate(-50%,-50%)"}}><Print index={active+offset} topic={offset?active:undefined}/></div>}
     </div>}
     <div className="caption-row">
       <div aria-live="polite"><small>{String(active+1).padStart(2,"0")} / {total}　·　{title}</small>
