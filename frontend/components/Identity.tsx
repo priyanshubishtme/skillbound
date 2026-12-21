@@ -28,6 +28,7 @@ export function Header() {
     </nav>
     <div className="quick-links">
     <a href="/guide">Guide</a>
+    <a className="preview-login" href="/login">Sign in</a>
     <a className="account-link" href="/settings" aria-label="Account settings" title="Account settings">
       <svg viewBox="0 0 24 24" width="21" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
         <circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2Z"/>

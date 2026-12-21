@@ -10,7 +10,7 @@ const questions = [
   ["How do accounts work?",
     "On the hosted site, owners and invited members use the same sign-in page. New members need an invitation code while registration is open. Open Account to save your shortlist or sign out. The local version also supports guests."],
   ["Where does my task go?",
-    "The editor runs in your tab. Builds and uploads go to the Python server running this workshop. Search terms go to external sources only on public search. Model features send content to OpenAI when connected. Refreshing clears the workspace. Never enter secrets in a task."],
+    "The editor runs in your tab. Builds and uploads go to the Skillbound server. Search terms go to external sources only on public search. Model features send content to OpenAI when connected. Refreshing clears the workspace. Never enter secrets in a task."],
 ];
 
 export function Questions() {
@@ -33,11 +33,11 @@ export function Questions() {
           <h2>What will you teach your agent?</h2>
           <a href="/find">Find a skill ↗</a>
         </section>
-        <section><b>Workshop</b>
+        <section><b>Tools</b>
           <a href="/library">Skill library</a><a href="/scan">Safety check</a>
           <a href="/build">Build a skill</a><a href="/test">Compare results</a>
         </section>
-        <section><b>Resources</b><a href="/guide">Workshop guide</a>
+        <section><b>Resources</b><a href="/guide">Skillbound guide</a>
           <a href="/prompts">Prompt templates</a><a href="/brief">Write a prompt</a>
           <a href="/research">Research gallery</a><a href="/design">Design brief</a>
           <a href="/settings">Settings</a><a href={brand.repository}>GitHub ↗</a>

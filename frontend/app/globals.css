@@ -257,3 +257,7 @@ h1 svg { position:absolute; left:0; width:100%; bottom:-.065em; fill:var(--gold)
  #home .launch,#home .faq {padding:7cqw 6.5%}
  #home .launch a {line-height:1.65}
 }
+.preview-login {display:none}
+[data-preview] .quick-links .account-link {display:none}
+[data-preview] .preview-login {display:inline-flex;white-space:nowrap}
+@container(max-width:380px){[data-preview] header .github {display:none}}

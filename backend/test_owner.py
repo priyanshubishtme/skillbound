@@ -17,6 +17,15 @@ def test_owner_session(monkeypatch):
         return {"ok": True}
 
     c = TestClient(site, base_url=origin, follow_redirects=False)
+    @site.get("/")
+    def home():
+        return "demo"
+
+    assert c.get("/").json() == "demo"
+    assert c.get("/api/appearance").json() == {"preview": True}
+    for path in ("/library", "/guide", "/admin", "/scan"):
+        assert c.get(path).headers["location"] == "/login"
+    assert c.post("/api/appearance").status_code == 401
     headers = {"origin": origin}
     assert c.get("/api/example").status_code == 401
     for path in ("/login", "/signup"):

@@ -17,7 +17,7 @@ function RoundLink() {
 }
 
 export function Hero() {
-  const [copy,set]=useState<{headline:string;intro:string}>();
+  const [copy,set]=useState<{headline:string;intro:string;preview?:boolean}>();
   useEffect(()=>{fetch("/api/appearance").then(r=>r.ok?r.json():undefined).then(set).catch(()=>{})},[]);
   return <section className="hero" aria-label="Introduction">
     <div className="headline">
@@ -52,7 +52,8 @@ export function Hero() {
       <span className="dots" aria-hidden="true">•••</span>
       <h2>{copy?.headline||"Start with a task."}</h2>
       <p>{copy?.intro||"Find skills for Claude Code, Cursor or Codex. Check the risks and build a skill you can install."}</p>
-      <a className="button" href="/find">Find a skill <Arrow/></a>
+      {copy?.preview ? <a className="button" href="#how">Try the demo <Arrow down/></a>
+        : <a className="button" href="/find">Find a skill <Arrow/></a>}
     </div>
   </section>;
 }

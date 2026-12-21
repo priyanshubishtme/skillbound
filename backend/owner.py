@@ -13,7 +13,8 @@ from starlette.concurrency import run_in_threadpool
 
 COOKIE = "__Host-studio"
 LOGIN = Path(__file__).with_name("auth.html").read_text(encoding="utf8")
-PUBLIC_ART = {"/atlas.webp", "/night.webp", "/agent-960.webp", "/auth-display.woff2", "/auth-body.woff2"}
+PUBLIC_SITE = {"/", "/icon.svg", "/agent-480.webp", "/skills-480.webp", "/skills-960.webp",
+               "/atlas.webp", "/night.webp", "/agent-960.webp", "/auth-display.woff2", "/auth-body.woff2"}
 
 
 def install(app, limiter, local=False):
@@ -40,8 +41,12 @@ def install(app, limiter, local=False):
         action = path.removeprefix("/api/account/") if local else path[1:]
         signup = action == "signup"
 
-        if not local and path in PUBLIC_ART and request.method == "GET":
-            return await call_next(request)
+        if not local and request.method == "GET":
+            if path in PUBLIC_SITE or path.startswith("/_next/static/"):
+                return await call_next(request)
+            if path == "/api/appearance" and token not in sessions:
+                # Never include saved prompt templates or admin settings in the demo.
+                return JSONResponse({"preview": True}, headers={"Cache-Control": "no-store"})
         accepting = False
         if not local and action in ("login", "signup"):
             accepting = (await run_in_threadpool(invitations.status))["open"]

@@ -26,6 +26,8 @@ def send(path, expected, body=None, **headers):
         conn.close()
 
 
+send("/", 200)
+send("/api/library", 401)
 send("/find", 303)
 origin = "https://"+site.netloc
 headers, _ = send("/login", 303, urlencode({"password":getpass("Owner password: ")}),

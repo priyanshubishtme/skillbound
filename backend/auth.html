@@ -12,7 +12,7 @@
 body{margin:0;padding:clamp(10px,1.6vw,28px);background:var(--ink);color:var(--ink);font:16px/1.5 Body,system-ui,sans-serif}
 main{min-height:calc(100svh - clamp(20px,3.2vw,56px));border-radius:28px;display:grid;place-items:center;background:var(--cream)}
 .layout{display:grid;grid-template-columns:1.11fr 1fr;align-items:center;gap:clamp(56px,7vw,122px);width:min(1190px,87%);padding:clamp(28px,5vh,56px) 0}
-.brand{display:inline-flex;align-items:center;gap:9px;font:800 31px/1 Display,sans-serif;letter-spacing:-1.6px}
+.brand{text-decoration:none;display:inline-flex;align-items:center;gap:9px;font:800 31px/1 Display,sans-serif;letter-spacing:-1.6px}
 h1,h2{font-family:Display,sans-serif;font-weight:800;line-height:1.02;letter-spacing:-.054em;margin:0}
 h2{font-size:clamp(54px,5.5vw,82px);margin-top:36px}
 mark{background:linear-gradient(transparent 65%,var(--gold) 65% 92%,transparent 92%);color:inherit}
@@ -79,9 +79,9 @@ form{margin-top:20px}
 </head>
 <body><main><div class="layout">
 <aside>
-<div class="brand"><svg width="40" viewBox="0 0 48 48" aria-hidden="true">
-<path fill="currentColor" d="M2 13Q15 14 22 23V43Q14 36 2 35ZM46 13Q33 14 26 23V43Q34 36 46 35ZM24 0Q25 10 34 11Q25 12 24 22Q23 12 14 11Q24 10 24 0"/></svg>Skillbound</div>
-<h2>Your AI skill<br><mark>workshop.</mark></h2>
+<a class="brand" href="/" aria-label="Skillbound homepage"><svg width="40" viewBox="0 0 48 48" aria-hidden="true">
+<path fill="currentColor" d="M2 13Q15 14 22 23V43Q14 36 2 35ZM46 13Q33 14 26 23V43Q34 36 46 35ZM24 0Q25 10 34 11Q25 12 24 22Q23 12 14 11Q24 10 24 0"/></svg>Skillbound</a>
+<h2>Find &amp; build<br><mark>AI skills.</mark></h2>
 <p>Find skills for your agent, check what they do, and combine the best parts into one reusable skill.</p>
 <figure>
 <div class="art"><img src="/atlas.webp" alt="A robot explores a library with a magnifying glass"><span>01 / LIBRARY</span></div>
