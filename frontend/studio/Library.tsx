@@ -37,6 +37,12 @@ export function Library({s}:Props){
   const [index,move]=useState(0);
   const [list,toggle]=useState(false);
   const [category,filter]=useState("");
+  useEffect(()=>{
+    if(s.page==="library"&&s.directoryIntent){
+      s.setQuery(s.directoryIntent.query);filter(s.directoryIntent.category);
+      move(0);turn(0);expand(true);s.setDirectoryIntent(undefined)
+    }
+  },[s.page,s.directoryIntent,s.setDirectoryIntent,s.setQuery]);
   const [found,setFound]=useState<Book[]>([]);
   useEffect(()=>{
     if(!s.logs.length){setFound([]);move(0)}
@@ -90,6 +96,7 @@ export function Library({s}:Props){
       <button aria-pressed={full} onClick={()=>{expand(true);move(0)}}><b>Full directory</b><small>{directory?directory.count.toLocaleString("en-US")+" indexed":"Browse the catalog"}</small></button>
     </div>
     <div className="toolbar">
+      <button className="chip" onClick={()=>s.go("research")}>Research gallery ↗</button>
       {["UI UX Pro Max","WordPress","Next.js","Python","Accessibility"].map(q=>
         <button key={q} className="chip" onClick={()=>lookup(q.replace("Next.js","next"))}>{q}</button>)}
     </div>

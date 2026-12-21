@@ -256,6 +256,7 @@ export function Prompts({s}:Props){
       select={i=>{choose(i);set("")}} open={()=>editor.current?.scrollIntoView({block:"start"})}/>
     <div ref={editor}><h2>Prompt library.</h2></div>
     <button className="chip" onClick={()=>s.go("design")}>Create a UI design brief ↗</button>
+    <button className="chip" onClick={()=>s.go("research")}>Explore research topics ↗</button>
     <p>Choose a technique, layout and task. Preview the instructions before copying. Agent and tool workflows run in the agent you give the prompt to.</p>
     {technique.controls}
     <div className="templates">{templates.map(([name,tags],i)=>

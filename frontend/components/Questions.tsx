@@ -37,6 +37,7 @@ export function Questions() {
         </section>
         <section><b>Resources</b><a href="/guide">Workshop guide</a>
           <a href="/prompts">Prompt templates</a><a href="/brief">Write a prompt</a>
+          <a href="/research">Research gallery</a><a href="/design">Design brief</a>
           <a href="/settings">Settings</a><a href={brand.repository}>GitHub ↗</a>
         </section>
       </div>

@@ -45,6 +45,7 @@ export function useStudio() {
   const [key,setKey] = useState("");
   const [busy,setBusy] = useState("");
   const [error,setError] = useState("");
+  const [directoryIntent,setDirectoryIntent]=useState<{query:string;category:string}>();
   const [query,setQuery] = useState("");
   const [logs,setLogs] = useState<string[]>([]);
   const [template,setTemplate] = useState("");
@@ -62,7 +63,7 @@ export function useStudio() {
   const approved = scans.filter(s=>s.report.score < 30 ||
     (s.report.score < 70 && accepted.includes(s.ticket)));
   const addScan = (row:Scan)=>setScans(old=>[row,...old.filter(s=>s.report.hash!==row.report.hash)]);
-  return {template,setTemplate,answers,setAnswers,books,setBooks,selected,setSelected,scans,setScans,
+  return {directoryIntent,setDirectoryIntent,template,setTemplate,answers,setAnswers,books,setBooks,selected,setSelected,scans,setScans,
     addScan,accepted,setAccepted,approved,result,setResult,key,setKey,busy,error,setError,
     run,query,setQuery,logs,setLogs,step,setStep};
 }

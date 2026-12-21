@@ -16,6 +16,7 @@ export default function Home() {
         <a href="/find"><b>Find a skill ↗</b>Match a workflow to your task.</a>
         <a href="/scan"><b>Check a skill ↗</b>Inspect a link, file or folder.</a>
         <a href="/build"><b>Build a skill ↗</b>Start from scratch or combine sources.</a>
+        <a href="/research"><b>Research gallery ↗</b>Explore illustrated topics and create a research plan.</a>
         <a href="/design"><b>Design brief ↗</b>Turn your UI principles and copy into JSON or Markdown.</a>
         <a href="/guide"><b>Workshop guide ↗</b>See how ranking, safety checks and reuse work.</a>
         <a href="/brief"><b>Write a prompt ↗</b>Preview and copy one request.</a>
