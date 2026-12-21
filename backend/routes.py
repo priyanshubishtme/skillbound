@@ -1,4 +1,5 @@
 import curation
+import invitations
 import postgres
 import catalog
 import os
@@ -71,7 +72,14 @@ def dashboard(request: Request):
         counts[row["category"]] = counts.get(row["category"], 0) + 1
     report = curation.folder() / "directory-report.json"
     recent = catalog.REPORT if postgres.enabled() else json.loads(report.read_text(encoding="utf8")) if report.exists() else None
-    return dict(**state, counts=counts, snapshot=snapshot_status(), recent=recent)
+    return dict(**state, invitation=invitations.status() if postgres.enabled() else None, counts=counts, snapshot=snapshot_status(), recent=recent)
+
+
+@api.post("/admin/invites/{operation}")
+def invite(operation: Literal["create", "close"], request: Request):
+    owner_only(request)
+    require(postgres.enabled(), "Manage invitations on the hosted site.", 403)
+    return invitations.change(operation == "create")
 
 
 @api.post("/admin/{action}")

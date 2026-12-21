@@ -10,7 +10,8 @@ type Template={title:string;goal:string;method:string};
 type Config={headline:string;intro:string;accent:string;batches:Batch[];templates:Template[]};
 type Changes={added:number;removed:number;categories:Record<string,number>;saved:number;
   examples:{name:string;category:string;source:string}[]};
-type Dashboard={recent?:Changes}&{settings:Config;previous:Config|null;updated:number|null;version:number;
+type Invite={open:boolean;expires:number|null;code?:string};
+type Dashboard={recent?:Changes;invitation?:Invite}&{settings:Config;previous:Config|null;updated:number|null;version:number;
   counts:Record<string,number>;snapshot:{indexed:number;local:boolean;saved:number}};
 type Preview={settings:Config;total:number;picks:{name:string;category:string;source:string}[]};
 const steps=["Collections","Prompt templates","Homepage","Review"];
@@ -31,6 +32,7 @@ export default function Admin(){
   const [step,go]=useState(-1);
   const [syncing,sync]=useState(false);
   const [visible,show]=useState(false);
+  const [link,setLink]=useState("");
   const [topic,setTopic]=useState("");
   const [pending,busy]=useState(true);
   const [message,say]=useState("");
@@ -88,6 +90,15 @@ export default function Admin(){
   const {snapshot,counts,version}=dashboard;
   const recent=dashboard.recent;
   const dirty=JSON.stringify(draft)!==JSON.stringify(dashboard.settings);
+  function invitation(action:"create"|"close"){
+    if(dashboard?.invitation?.open&&!confirm("This will invalidate the current invitation. Continue?"))return;
+    run(async()=>{
+      const invite=await request<Invite>("admin/invites/"+action,{});
+      setDashboard(prev=>prev&&({...prev,invitation:{open:invite.open,expires:invite.expires}}));
+      setLink(invite.code?location.origin+"/signup#invite="+invite.code:"");
+      say(invite.open?"Invitation created. Copy the link before leaving this page.":"Registration closed. Existing accounts still work.")
+    })
+  }
   function navigate(target:number){go(target);window.scrollTo(0,0)}
   function refresh(){
     sync(true);
@@ -147,6 +158,20 @@ export default function Admin(){
           [dashboard.settings.batches.length,"Live collections"],[dashboard.settings.templates.length,"Custom prompts"]].map(([v,k])=>
           <div key={k}><strong>{v}</strong><span>{k}</span></div>)}
       </div>
+      {dashboard.invitation&&<section className="board invite-tools">
+        <div className="bar"><h3>Member invitations</h3>
+          <b>{dashboard.invitation.open?(dashboard.invitation.expires?"Open until "+new Date(dashboard.invitation.expires*1000).toLocaleString():"Open via Render"):"Registration closed"}</b></div>
+        <p>Share one private link with your team for seven days. Anyone with it can join as a member. Creating another link replaces the previous code.</p>
+        <div className="actions">
+          <button className="solid" disabled={pending} onClick={()=>invitation("create")}>{dashboard.invitation.open?"Replace invite link":"Create invite link"}</button>
+          {dashboard.invitation.open&&<button className="outline" disabled={pending} onClick={()=>invitation("close")}>Close registration</button>}
+        </div>
+        {link&&<div><label>Private invitation link<input readOnly value={link} onFocus={e=>e.target.select()}/></label>
+          <button className="outline" onClick={async()=>{
+            try{await navigator.clipboard.writeText(link);say("Link copied. Share it privately.")}
+            catch{warn("Select the link above and copy it manually.")}
+          }}>Copy invite link</button></div>}
+      </section>}
       <div className="summary">
         <div className="board">
           <small>SKILLS.SH</small><h3>What changed?</h3>

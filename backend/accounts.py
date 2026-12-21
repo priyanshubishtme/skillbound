@@ -4,6 +4,7 @@ import re
 import secrets
 import sqlite3
 import postgres
+import invitations
 from contextlib import closing
 from contextvars import ContextVar
 from pathlib import Path
@@ -20,10 +21,8 @@ DUMMY = HASHER.hash(secrets.token_bytes(32)).encode()
 def authenticate(name, password, signup, invitation, hosted):
     if not re.fullmatch("[a-z0-9_-]{3,32}", name) or name == "owner":
         return False
-    if signup and hosted:
-        expected = os.getenv("STUDIO_INVITE", "").encode()
-        if len(expected) < 24 or not secrets.compare_digest(expected, invitation.encode()):
-            return False
+    if signup and hosted and not invitations.accepts(invitation):
+        return False
     if not 15 <= len(password.decode()) or len(password) > 72 or b"\0" in password:
         return False
     if postgres.enabled():

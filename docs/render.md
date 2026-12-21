@@ -12,7 +12,7 @@ Member password hashes, saved IDs, published admin settings and the refreshed di
 
 1. Run `python scripts/owner_hash.py` with the backend virtual environment. Choose a new password and privately copy the bcrypt output. Sign in with username **owner** and your original password.
 2. In Render create a new Blueprint from this repository, branch main. Review render.yaml. Use the free Docker service with one instance. If the name is taken, use a unique name.
-3. Enter DATABASE_URL from the Neon Connect dialog with connection pooling enabled, and OWNER_HASH from step 1. Paste the raw values without quotes. Do not use the unpooled URL. Leave STUDIO_INVITE unset for owner-only access. Optionally set a public-read-only GITHUB_TOKEN in Render.
+3. Enter DATABASE_URL from the Neon Connect dialog with connection pooling enabled, and OWNER_HASH from step 1. Paste the raw values without quotes. Do not use the unpooled URL. Leave STUDIO_INVITE unset and manage invitations in the hosted dashboard. Optionally set a public-read-only GITHUB_TOKEN in Render.
 4. Confirm the free plan and deploy. The Dockerfile builds a static frontend and tests the scanner. Port 8123 and /health are configured. Render supplies RENDER_EXTERNAL_URL. For a custom domain set STUDIO_ORIGIN to its HTTPS origin without a trailing slash and use that domain for sign-in.
 5. Check /health, sign in and visit /admin. Try Update skills now, save a shortlist and scan backend/samples/meeting-notes/SKILL.md. Verify persistence after a restart. From a trusted machine run `python scripts/check_release.py https://YOUR-SERVICE.onrender.com` to verify the hosted login, CSP, library and sample scan.
 
@@ -28,6 +28,8 @@ Install npm dependencies at the repository root and in frontend. Run `npm run bu
 
 The Python app serves /login and /signup. Render hosts it and Neon stores the member records. The owner uses the password corresponding to OWNER_HASH. Keep that password and hash private.
 
-Generate a fresh invitation on your own computer with `python -c "import secrets; print(secrets.token_urlsafe(32))"`. In the Render service environment, add STUDIO_INVITE, paste that random value and save with a deploy. Share the code and the /signup link privately with the people you want to invite. They choose personal usernames and passwords. The code works for multiple registrations until you replace or remove it and redeploy. Existing members can still sign in. No invitation email is generated.
+Sign in as owner on the deployed site. Open /admin → Member invitations → Create invite link. Copy the link before leaving the page and send it privately. It fills in the signup code automatically. Anyone who has that link can register for seven days. Replace invite link invalidates the old link. Close registration stops new signups immediately. Existing members retain access.
+
+Only the digest and expiry are stored in Neon. No email is sent. Before first use on an older installation, apply backend/schema.sql with python backend/postgres.py. A legacy STUDIO_INVITE works until you first issue or close a dashboard invitation. After that, the dashboard takes precedence.
 
 Use Account → Sign out to end your session. The app also requires sign-in after one hour or a server restart. Save your shortlist and download work before signing out.

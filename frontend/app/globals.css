@@ -249,3 +249,11 @@ h1 svg { position:absolute; left:0; width:100%; bottom:-.065em; fill:var(--gold)
   .launch a {padding:1.55cqw}
   .launch b {font-size:1.44cqw}
 }
+@container(min-width:1050px){
+ #home .hero {margin:5cqw 6.5% 7cqw;gap:3.5cqw 6%}
+ #home .headline h1 {font-size:6.85cqw;line-height:1.06}
+ #home .intro {padding:2.6cqw}
+ #home header {padding-inline:6.5%}
+ #home .launch,#home .faq {padding:7cqw 6.5%}
+ #home .launch a {line-height:1.65}
+}

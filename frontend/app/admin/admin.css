@@ -124,3 +124,13 @@
  .overview .vista:after{background:linear-gradient(90deg,#102e38ed,#102e385a)}
  .overview .vista h1{font-size:34px}
 }
+.console .invite-tools {background:linear-gradient(105deg,#fffdf5,#e2f1ec);margin:24px 0}
+.console .invite-tools h3 {margin:0}
+.console .invite-tools p {max-width:76ch}
+.console .invite-tools .bar b {font-size:14px;color:#285946}
+@media(min-width:1100px){
+ .console.panel {padding:clamp(42px,4vw,70px)}
+ .console .metrics,.console .summary,.console .admin-grid {gap:26px}
+ .console .metrics {margin-block:30px}
+ .console .overview .board {margin-bottom:28px}
+}

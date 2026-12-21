@@ -130,3 +130,34 @@ def test_existing_member_upgrades_after_login(tmp_path, monkeypatch):
         assert authenticate("reader", password, False, "", False)
     finally:
         db.close()
+
+
+def test_invitation_lifecycle(monkeypatch):
+    import invitations
+    import postgres
+    from contextlib import nullcontext
+    from unittest.mock import Mock
+
+    db = Mock()
+    monkeypatch.setattr(postgres, "enabled", lambda: True)
+    monkeypatch.setattr(postgres, "connect", lambda: nullcontext(db))
+    monkeypatch.setenv("STUDIO_INVITE", "legacy"*6)
+    db.execute.return_value.fetchone.return_value = None
+    assert invitations.accepts("legacy"*6)
+
+    def change(create):
+        result = invitations.change(create)
+        args = db.execute.call_args.args[1]
+        db.execute.return_value.fetchone.return_value = args
+        return result["code"]
+
+    first = change(True)
+    assert invitations.accepts(first) and not invitations.accepts("legacy"*6)
+    second = change(True)
+    assert not invitations.accepts(first) and invitations.accepts(second)
+    assert "code" not in invitations.status()
+    with monkeypatch.context() as clock:
+        clock.setattr(invitations.time, "time", lambda: 9999999999)
+        assert not invitations.accepts(second)
+    change(False)
+    assert not invitations.accepts(second) and not invitations.accepts("legacy"*6)

@@ -12,3 +12,8 @@ CREATE TABLE IF NOT EXISTS skillbound.state (
     key text PRIMARY KEY CHECK (key IN ('directory', 'publication')),
     value jsonb NOT NULL
 );
+CREATE TABLE IF NOT EXISTS skillbound.invitation (
+    singleton boolean PRIMARY KEY CHECK (singleton),
+    digest text NOT NULL,
+    expires bigint NOT NULL
+);
