@@ -1,0 +1,19 @@
+.design-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:20px; margin-block:24px }
+.design-grid hr { margin:20px 0; border-color:#b4a480 }
+.design-grid .paper,.studio .document { background:#fffdf5; border-color:#d5c7a4 }
+.studio .document pre { max-height:440px; overflow:auto; background:#e8efe4; color:#172f26; border:0; font:15px/1.6 ui-monospace,monospace }
+.design-grid .mock { border-radius:16px; display:grid; grid-template-columns:1.3fr 1fr; padding:6%; align-items:center; animation:rise .32s both; min-height:300px }
+.mock>* { min-width:0 }
+.mock strong { font-size:clamp(30px,3.6cqw,66px); line-height:.98; letter-spacing:-.04em }
+.mock p { white-space:pre-wrap; font-size:16px; max-height:180px; overflow:auto }
+.mock b { display:inline-block; border-radius:24px; font-size:14px }
+.mock svg { width:100%; height:auto; border-radius:50% 50% 4px 4px }
+.mock[data-stack=true] { grid-template-columns:1fr; text-align:center }
+.mock[data-stack=true] svg { width:32%; margin:auto; grid-row:1 }
+.studio .design-grid input[type=color] { height:46px; padding:4px; cursor:pointer }
+.swatches { display:flex; gap:8px; flex-wrap:wrap; margin-block:18px }
+.swatches button { display:flex; align-items:center; gap:6px; border:1px solid #c2b597; border-radius:30px; padding:9px 14px }
+.swatches span { width:1em; height:1em; border-radius:50% }
+.swatches [aria-pressed=true] { border-color:#242718; box-shadow:0 2px #242718 }
+@container(max-width:960px){ .design-grid {grid-template-columns:1fr} }
+@container(max-width:525px){.design-grid .mock { grid-template-columns:1fr } .mock svg {max-width:145px;margin:auto} }

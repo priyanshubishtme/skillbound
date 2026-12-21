@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import type { Props } from "../studio/state";
+import {saveDocument} from "../studio/DocumentExport";
 import { Arrow } from "./Identity";
 import "./brief.css";
 
@@ -72,6 +73,7 @@ export function Brief({s}:Props) {
   return <section id="brief" className="brief" aria-labelledby="brief-title">
     <h2 id="brief-title">Prompt editor</h2>
     <p>Start from a task or <button className="plain" onClick={()=>s.go("prompts")}>browse templates</button>. Edit the exact text your agent will receive before copying.</p>
+    <button className="plain" onClick={()=>s.go("design")}>Design principles + copy → JSON or Markdown</button>
     <div className="workspace">
       <Progress items={[ready, Boolean(agent), Boolean(rule.trim()),...fields.map(k=>Boolean(details[k]?.trim()))]}/>
       <div className="editor" onChange={() => {setMessage("");edit(null)}} onClick={e=>{if(e.target instanceof Element && e.target.closest("button"))edit(null)}}>
@@ -121,6 +123,12 @@ export function Brief({s}:Props) {
         {custom!==null && <small>Changing a field resets manual edits.</small>}
         <button className="button" disabled={!ready} onClick={copy}>Copy prompt <Arrow/></button>
         <button className="save" disabled={!ready} onClick={download}>Download .txt <Arrow down/></button>
+        <button className="save" disabled={!ready} onClick={()=>saveDocument("my-prompt.md",prompt,"text/markdown")}>Download .md ↓</button>
+        <button className="save" disabled={!ready} onClick={()=>{
+          let data;
+          try{data=JSON.parse(prompt)}catch{data={prompt}}
+          saveDocument("my-prompt.json",JSON.stringify(data,null,2),"application/json")
+        }}>Download .json ↓</button>
         <div role="status">{message}</div>
       </div>
     </div>

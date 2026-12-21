@@ -1,5 +1,8 @@
 "use client";
 
+import {Design} from "./Design";
+
+
 import { useEffect, useState } from "react";
 import { api, Book, Page, pages, useStudio } from "./state";
 import { Find } from "./Find";
@@ -14,10 +17,10 @@ import "./atelier.css";
 import { Logo } from "../components/Identity";
 import { Brief } from "../components/Brief";
 
-const labels = ["Find a skill","Library","Scan","Build","Test","Prompt templates","Write a prompt","Settings"];
-const covers:Record<Page,string>={find:"atlas", library:"skills-960", scan:"night", build:"agent-960", test:"flight", prompts:"skills-960", brief:"atlas", settings:"night"};
+const labels = ["Find a skill","Library","Scan","Build","Test","Prompt templates","Write a prompt","Design brief","Settings"];
+const covers:Record<Page,string>={design:"skills-960",find:"atlas", library:"skills-960", scan:"night", build:"agent-960", test:"flight", prompts:"skills-960", brief:"atlas", settings:"night"};
 
-const views={brief:Brief,find:Find, library:Library, scan:Safety, build:Build, test:Testing, prompts:Prompts, settings:Settings};
+const views={design:Design,brief:Brief,find:Find, library:Library, scan:Safety, build:Build, test:Testing, prompts:Prompts, settings:Settings};
 
 export function Studio({initial="find"}:{initial?:Page}){
   const [menu,toggle]=useState(false);
