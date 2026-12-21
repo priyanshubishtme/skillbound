@@ -1,5 +1,6 @@
 """Original portable skills and a snapshot of official source metadata."""
 import curation
+import postgres
 import gzip
 import hashlib
 import json
@@ -102,9 +103,13 @@ FEATURES = {
     "wp-playground": "Run a WordPress blueprint in a temporary test environment.",
     "wp-performance": "Measure WordPress site speed and investigate performance bottlenecks."
 }
-LEADERS = json.loads((ROOT / "directory.json").read_text(encoding="utf8"))
-DIRECTORY = json.loads((ROOT / "sitemap.json").read_text(encoding="utf8"))
+snapshot = postgres.read("directory") if postgres.enabled() else None
+SNAPSHOT_TIME = snapshot["saved"] if snapshot else None
+REPORT = snapshot.get("report") if snapshot else None
+LEADERS = snapshot["leaders"] if snapshot else json.loads((ROOT / "directory.json").read_text(encoding="utf8"))
+DIRECTORY = list(snapshot["links"]) if snapshot else json.loads((ROOT / "sitemap.json").read_text(encoding="utf8"))
 DIRECTORY += json.loads((ROOT / "research_links.json").read_text(encoding="utf8"))
+del snapshot
 BASE = {row["id"]: row for row in inventory()}
 ITEMS, PICKS = curation.compose(curation.Settings(**curation.current()["settings"]), BASE)
 pinned_ids = set(PICKS)
@@ -148,25 +153,32 @@ def browse(query, offset=0, category=""):
     return dict(total=total, count=len(ITEMS), rows=[ITEMS[key] for key, in rows])
 
 
-def load_snapshot():
+def load_snapshot(data=None):
     """Build an index off-thread, reapplying published collections."""
-    leaders = json.loads((ROOT / "directory.json").read_text(encoding="utf8"))
-    directory = json.loads((ROOT / "sitemap.json").read_text(encoding="utf8"))
+    global SNAPSHOT_TIME, REPORT
+    leaders = data["leaders"] if data else json.loads((ROOT / "directory.json").read_text(encoding="utf8"))
+    directory = list(data["links"]) if data else json.loads((ROOT / "sitemap.json").read_text(encoding="utf8"))
     directory += json.loads((ROOT / "research_links.json").read_text(encoding="utf8"))
     rows = {r["id"]: r for r in inventory(leaders, directory)}
     settings = curation.Settings(**curation.current()["settings"])
-    publish_index(settings, rows, leaders)
+    if data:
+        data["report"] = dict(curation.directory_changes(BASE, rows), saved=data["saved"])
+    publish_index(settings, rows, leaders, data=data)
+    if data:
+        SNAPSHOT_TIME, REPORT = data["saved"], data["report"]
     DIRECTORY[:] = directory
     BASE.clear()
     BASE.update(rows)
     return len(ITEMS)
 
 
-def publish_index(settings, base=None, leaders=None, publication=None):
+def publish_index(settings, base=None, leaders=None, publication=None, data=None):
     global INDEX, MATCH_INDEX
     rows, picks = curation.compose(settings, BASE if base is None else base)
     db = database(rows)
     payload = match_index(rows)
+    if data:
+        postgres.save("directory", data)
     if publication is not None:
         curation.persist(publication)
     ITEMS.update(rows)

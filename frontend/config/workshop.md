@@ -29,7 +29,7 @@ An original with an exact category, one name token and one description term scor
 
 Find starts with Search index or Find online. Search index queries the local catalog. Find online transfers the text in the keyword box to Library and calls the live providers. It does not submit questionnaire answers. Live results show provider status and can be downloaded as JSON. The Library selection export also includes query overlap and your personal rating.
 
-The local skills.sh snapshot panel is under Library search controls. Refresh skills.sh index reads the public leaderboard and sitemap. It runs the authorized offline headless parse with JavaScript disabled, checks robots.txt and stores repository metadata rather than skill text. A fresh file is reused for one hour. The hosted service cannot trigger refresh. Manual refresh is python scripts/refresh_directory.py from the project root.
+The local skills.sh snapshot panel is under Library search controls. Refresh skills.sh index reads the public leaderboard and sitemap. It runs the authorized offline headless parse with JavaScript disabled, checks robots.txt and stores repository metadata rather than skill text. A fresh file is reused for one hour. Hosted sites using Neon can refresh through the owner dashboard. The server parses public HTML without executing scripts and stores the directory and report in Postgres. Other hosted sites use the bundled index. Manual refresh is python scripts/refresh_directory.py from the project root.
 
 Use /library to browse spines, arrow through the shelf or switch to a list. Type to filter locally. Search online shares the entered query with public providers. Do not search for secrets. Review each result's source and search activity before selecting up to five.
 

@@ -1,4 +1,5 @@
 import curation
+import postgres
 import catalog
 import os
 import subprocess
@@ -45,8 +46,8 @@ last_attempt = 0.0
 
 
 def snapshot_status():
-    stamp = int((ROOT / "directory.json").stat().st_mtime)
-    local = not os.getenv("STUDIO_DEPLOYMENT") and (ROOT.parent / "scripts/refresh_directory.py").is_file()
+    stamp = catalog.SNAPSHOT_TIME or int((ROOT / "directory.json").stat().st_mtime)
+    local = (postgres.enabled() or not os.getenv("STUDIO_DEPLOYMENT")) and (ROOT.parent / "scripts/refresh_directory.py").is_file()
     return dict(local=local, leaders=len(LEADERS), indexed=browse("")["count"], saved=stamp)
 
 
@@ -69,7 +70,7 @@ def dashboard(request: Request):
     for row in list(ITEMS.values()):
         counts[row["category"]] = counts.get(row["category"], 0) + 1
     report = curation.folder() / "directory-report.json"
-    recent = json.loads(report.read_text(encoding="utf8")) if report.exists() else None
+    recent = catalog.REPORT if postgres.enabled() else json.loads(report.read_text(encoding="utf8")) if report.exists() else None
     return dict(**state, counts=counts, snapshot=snapshot_status(), recent=recent)
 
 
@@ -101,13 +102,20 @@ def refresh_snapshot(request: Request):
     global last_attempt
     status = snapshot_status()
     require(status["local"], "The hosted directory uses the bundled snapshot.", 403)
-    if time.time() - status["saved"] < 3600:
+    if (not postgres.enabled() or catalog.SNAPSHOT_TIME) and time.time() - status["saved"] < 3600:
         return dict(status, cached=True)
     require(snapshot_lock.acquire(blocking=False), "Refresh already running.", 409)
     try:
         require(not last_attempt or time.monotonic() - last_attempt > 300, "Wait before retrying.", 409)
         last_attempt = time.monotonic()
-        subprocess.run([sys.executable, str(ROOT.parent / "scripts/refresh_directory.py")],
+        script = str(ROOT.parent / "scripts/refresh_directory.py")
+        if postgres.enabled():
+            result = subprocess.run([sys.executable, script, "--json"], cwd=ROOT.parent, timeout=85,
+                                    check=True, capture_output=True,
+                                    env={k: os.environ[k] for k in ("PATH", "SYSTEMROOT", "TEMP", "TMP") if k in os.environ})
+            load_snapshot(json.loads(result.stdout))
+            return dict(snapshot_status(), cached=False, report=catalog.REPORT, history=True)
+        subprocess.run([sys.executable, script],
                        cwd=ROOT.parent, timeout=85, check=True, capture_output=True)
         before = dict(catalog.BASE)
         load_snapshot()

@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: skillbound
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "8123"
+      - key: DATABASE_URL
+        sync: false
+      - key: OWNER_HASH
+        sync: false

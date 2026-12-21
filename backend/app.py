@@ -50,7 +50,11 @@ class WindowLimit:
 
 def create_app(limit: WindowLimit | None = None) -> FastAPI:
     app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+    from urllib.parse import urlsplit
+    hosts = ["localhost", "127.0.0.1"]
+    if os.getenv("STUDIO_DEPLOYMENT") and os.getenv("STUDIO_ORIGIN"):
+        hosts.append(urlsplit(os.environ["STUDIO_ORIGIN"]).hostname)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
     app.include_router(api)
     models = WindowLimit(count=5)
     expensive = WindowLimit(count=14)

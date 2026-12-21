@@ -13,6 +13,7 @@ WORKDIR /srv
 COPY backend/requirements.txt backend/scanner.txt ./
 RUN python -m pip install --no-cache-dir -r requirements.txt -r scanner.txt && python -m pip check
 COPY backend/ ./backend/
+COPY scripts/refresh_directory.py ./scripts/refresh_directory.py
 COPY --from=site /site/.release ./public/
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 STUDIO_DEPLOYMENT=1 STUDIO_PUBLIC=/srv/public
 RUN install -d -m 0700 -o studio -g studio /srv/accounts

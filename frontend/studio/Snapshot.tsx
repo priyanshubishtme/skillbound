@@ -10,8 +10,8 @@ export function Snapshot({s,reload}:Props&{reload:()=>void}){
     if(s.page==="library"&&!status)api<SnapshotInfo>("snapshot").then(set).catch(()=>error(true))
   },[s.page,status]);
   return <details className="index-details">
-    <summary>skills.sh · Headless import {status?"· "+status.indexed.toLocaleString("en-US")+" skills indexed":""}</summary>
-    <p>The server reads the public leaderboard in an offline browser and collects public sitemap links. It saves metadata only. Live discovery searches providers with your keywords.</p>
+    <summary>skills.sh · Directory import {status?"· "+status.indexed.toLocaleString("en-US")+" skills indexed":""}</summary>
+    <p>The server reads the public leaderboard without running its scripts and collects public sitemap links. It saves metadata only. Live discovery searches providers with your keywords.</p>
     {failed&&<p>Snapshot unavailable. Try the full directory.</p>}
     {status&&<>
       <p>{status.leaders} leaderboard links · Snapshot file dated {new Date(status.saved*1000).toLocaleString()}</p>

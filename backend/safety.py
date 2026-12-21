@@ -17,7 +17,7 @@ from fastapi import HTTPException
 from catalog import digest
 
 LIMIT = 512_000
-SCANNERS = threading.BoundedSemaphore(2)
+SCANNERS = threading.BoundedSemaphore(1 if os.getenv("RENDER") else 2)
 RULES = [
     ("high", r"\b(?:chmod\s+(?:-R\s+)?777|Set-ExecutionPolicy\s+(?:Bypass|Unrestricted))\b",
      "A command weakens file or script protections. Check its scope."),

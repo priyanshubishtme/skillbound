@@ -1,5 +1,7 @@
 # Skillbound
 
+[Deploy on Render with Neon Postgres](docs/render.md)
+
 [Workshop guide](frontend/config/workshop.md) · [Deploy privately with Docker and HTTPS](docs/deploy.md) · [Manual tests](docs/manual-tests.md)
 
 Build and inspect reusable skills from goals and approved sources. The library has indexed search, live discovery, ratings and a local skills.sh snapshot refresh. Find offers both guided matches and direct keyword search.
@@ -18,7 +20,7 @@ Choose **Draft prompt** on a new listing or enter a technology or task. This use
 4. Add up to six custom **Prompt templates** and edit the **Homepage** welcome card and accent. Treat all content and links as public. Keep private material out of presets.
 5. Choose **Preview changes**, check the list and **Publish changes**. Reload the site to see the new shelf, search entries and prompts. **Restore previous draft** loads the last settings for review. Publish again to roll back. Export drafts before leaving the page.
 
-**Update skills now** updates the local directory immediately using the published rules, with a one-hour cache. Refresh is manual. Hosted builds use their bundled index. Publishing registers links and metadata without downloading or running skill code. Check availability, permissions and safety before use.
+**Update skills now** updates the local directory immediately using the published rules, with a one-hour cache. Refresh is manual. Hosted builds with Neon store updates in Postgres. Other hosted builds use the bundled index. Publishing registers links and metadata without downloading or running skill code. Check availability, permissions and safety before use.
 
 Run one API process with persistent account storage. It holds the current and previous publication. A conflicting revision requires reloading before publishing. Local settings and hosted settings are separate. Transfer settings through the JSON export.
 

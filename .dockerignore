@@ -12,6 +12,9 @@
 !backend/
 !backend/*.py
 !backend/*.txt
+!backend/*.sql
+!scripts/
+!scripts/refresh_directory.py
 !backend/*.json
 !backend/samples/**
 **/.env*

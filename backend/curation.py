@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import postgres
 import re
 from pathlib import Path
 from typing import Literal
@@ -53,11 +54,17 @@ class Change(Strict):
 
 def current():
     path = folder() / "publication.json"
-    return json.loads(path.read_text(encoding="utf8")) if path.exists() else {
+    if postgres.enabled():
+        state = postgres.read("publication")
+    else:
+        state = json.loads(path.read_text(encoding="utf8")) if path.exists() else None
+    return state or {
         "version": 0, "settings": Settings().model_dump(), "previous": None, "updated": None}
 
 
 def persist(data):
+    if postgres.enabled():
+        return postgres.save("publication", data)
     folder().mkdir(mode=0o700, parents=True, exist_ok=True)
     path = folder() / "publication.json"
     temp = path.with_suffix(".tmp")

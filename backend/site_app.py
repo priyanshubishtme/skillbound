@@ -9,6 +9,14 @@ from fastapi import HTTPException, Request
 from fastapi.responses import FileResponse
 from starlette.staticfiles import StaticFiles
 
+from dotenv import load_dotenv
+for filename in (".env.local", ".env"):
+    load_dotenv(Path(__file__).resolve().parents[1] / filename)
+if os.getenv("RENDER_EXTERNAL_URL"):
+    os.environ.setdefault("STUDIO_ORIGIN", os.environ["RENDER_EXTERNAL_URL"].rstrip("/"))
+    if not os.getenv("DATABASE_URL"):
+        raise RuntimeError("Set DATABASE_URL before starting on Render.")
+
 from app import app, WindowLimit
 from owner import install
 

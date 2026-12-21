@@ -1,5 +1,7 @@
 """Run after npm ci in frontend. Read only the public leaderboard, never /search or /api/."""
 import json
+import sys
+from html.parser import HTMLParser
 import re
 import subprocess
 import time
@@ -46,7 +48,8 @@ def sitemap_links(robots):
 
 
 def refresh():
-    if OUTPUT.exists() and time.time() - OUTPUT.stat().st_mtime < 3600:
+    hosted = "--json" in sys.argv
+    if not hosted and OUTPUT.exists() and time.time() - OUTPUT.stat().st_mtime < 3600:
         print("Using recent directory snapshot.")
         return
     robots = RobotFileParser()
@@ -67,9 +70,24 @@ def refresh():
       } finally {await browser.close()}
     })().catch(()=>process.exit(1));
     """
-    result = subprocess.run(["node", "-e", script], input=get("", 4000000).encode(),
-                            cwd=ROOT / "frontend", capture_output=True, check=True, timeout=40)
-    links = sorted({href[1:] for href in json.loads(result.stdout)
+    page = get("", 4000000)
+    if hosted:
+        hrefs = []
+
+        class Parser(HTMLParser):
+            def handle_starttag(self, tag, attrs):
+                href = dict(attrs).get("href")
+                if tag == "a" and href:
+                    hrefs.append(href)
+
+        parser = Parser()
+        parser.feed(page)
+        parser.close()
+    else:
+        result = subprocess.run(["node", "-e", script], input=page.encode(),
+                                cwd=ROOT / "frontend", capture_output=True, check=True, timeout=40)
+        hrefs = json.loads(result.stdout)
+    links = sorted({href[1:] for href in hrefs
                     if re.fullmatch(r"/[\w-]{1,70}/[\w.-]{1,90}/[\w-]{1,100}", href, re.ASCII)
                     and not href.startswith("/site/") and href.split("/")[2] not in (".", "..")})
     if not links:
@@ -77,6 +95,9 @@ def refresh():
     full = sitemap_links(robots)
     if not full:
         raise ValueError("Missing skills sitemap. Keeping previous snapshot.")
+    if hosted:
+        print(json.dumps(dict(links=full, leaders=links, saved=int(time.time()))))
+        return
     write_index(ROOT / "backend" / "sitemap.json", full)
     write_index(OUTPUT, links)
     print("Indexed", len(full), "sitemap and", len(links), "leaderboard links")
