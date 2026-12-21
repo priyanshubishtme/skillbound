@@ -3,7 +3,7 @@ import { api, Props } from "./state";
 
 export function Settings({s}:Props){
   return <div className="split">
-    <aside><h2>Connections.</h2><p>Everything except AI assistance works without a personal key.</p></aside>
+    <aside><h2>Connections.</h2><p>Local search, scans and downloads work without a personal key.</p></aside>
     <div className="paper">
       <h3>OpenAI</h3>
       <p>Optional. While connected, builds send your task and local workflow to OpenAI.
@@ -25,10 +25,10 @@ export function Testing({s}:Props){
   const [results,save]=useState<Record<number,Comparison>>({});
   const [accept,confirm]=useState(false);
   const result=s.result;
-  const task=s.answers.task || "Complete the skill’s primary task";
+  const task=result?.task || "Complete the skill’s primary task";
   const tests=[task+" Use a typical example and show the result.",
     task+" One required input is missing. Explain how you handle it.",
-    task+" Check this constraint explicitly: "+(s.answers.rule||"Never invent missing information.")];
+    task+" Check this constraint explicitly: "+(result?.rule||"Never invent missing information.")];
   const current=results[index] || {a:"",b:"",verdict:"",assisted:""};
   if(!result || result.report.score>=70) return <><h2>Test your skill.</h2>
     <button className="button" onClick={()=>s.go("build")}>Create a passing build first →</button></>;
@@ -51,8 +51,8 @@ export function Testing({s}:Props){
       <p>{current.verdict}</p>
       {current.assisted && <details><summary>Reveal which used the skill</summary>Answer {current.assisted}</details>}
       <h3>Review checklist</h3>
-      <div key={index}>{["Completes the task","Respects "+(s.answers.rule||"all stated limits"),
-        "Matches "+(s.answers.style||"the requested format")].map(check=>
+      <div key={index}>{["Completes the task","Respects "+(result?.rule||"all stated limits"),
+        "Matches "+(result?.style||"the requested format")].map(check=>
           <label key={check}><input type="checkbox"/> {check}</label>)}</div>
     </article>
   </>;

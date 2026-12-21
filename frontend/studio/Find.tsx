@@ -42,9 +42,11 @@ export function Find({s}:Props) {
         <button disabled={!step} onClick={()=>setStep(step-1)}>← Back</button>
         <button className="button" onClick={()=>{
           if(!review) return setStep(step+1);
+          s.setAnswers({...a,task:a.task==="Not sure"?"":a.task,rule:a.rule==="Not sure"?"":a.rule});
           s.setQuery(""); s.go("library");
         }}>{review?"Find matches →":"Next →"}</button>
       </div>
     </div>
   </div>;
 }
+

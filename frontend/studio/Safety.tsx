@@ -36,7 +36,7 @@ export function Safety({s}:Props){
   const first=s.scans[0];
   return <>
     <h2>Safety check.</h2>
-    <p>Scan a public GitHub skill folder, SKILL.md or a single-skill ZIP. UTF-8 text only, up to 40 files and 512 KB.</p>
+    <p>Scan a public GitHub skill folder, SKILL.md or a folder or a single-skill ZIP. UTF-8 text only, up to 40 files and 512 KB.</p>
     <div className="toolbar">
       <input aria-label="Public GitHub folder" placeholder="https://github.com/owner/repo/tree/main/skill" value={url} onChange={e=>change(e.target.value)}/>
       <button className="button" disabled={!url.trim()||!!s.busy} onClick={()=>s.run("Inspecting repository…",async()=>{
@@ -52,6 +52,23 @@ export function Safety({s}:Props){
         });
       }}/>
     </div>
+    <details>
+      <summary>Choose a local skill folder</summary>
+      <p>Choose just the skill folder. All files inside it will be sent to the local scanner.</p>
+      <input aria-label="Skill folder" type="file" multiple {...{webkitdirectory:""}} disabled={!!s.busy}
+        onChange={e=>{
+          const files=Array.from(e.target.files || []);
+          e.target.value="";
+          if(!files.length)return;
+          s.run("Checking the folder…",async()=>{
+            if(files.length>40 || files.reduce((total,f)=>total+f.size,0)>512000)
+              throw Error("Choose up to 40 text files and 512 KB in total.");
+            const data=new FormData();
+            for(const file of files) data.append("files",file,file.webkitRelativePath.split("/").slice(1).join("/"));
+            s.addScan(await api<Scan>("folder",data));setNote("");
+          });
+        }}/>
+    </details>
     {first ? <div className="split reverse">
       <div>
         <h3>{first.name}</h3>

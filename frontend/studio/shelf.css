@@ -34,9 +34,9 @@
   writing-mode:vertical-rl;
   justify-content:space-between;
   padding:1cqw;
-  font:750 1.6cqw var(--display);
+  font:750 1.23cqw var(--display);
 }
-.shelf .spine::after { content:"✦"; font-size:2cqw }
+.shelf .spine small { flex-shrink:0; white-space:nowrap; font-size:0.85cqw; padding:6px; border:1px solid; border-radius:24px; writing-mode:vertical-rl }
 .shelf .cover {
   width:20cqw;
   height:100%;

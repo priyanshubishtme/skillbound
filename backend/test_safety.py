@@ -10,7 +10,7 @@ from safety import inspect, unpack, validate
 def archive(path, data=b"notes"):
     output = io.BytesIO()
     with zipfile.ZipFile(output, "w") as writer:
-        writer.writestr("notes/SKILL.md", "Summarize the notes.")
+        writer.writestr("notes/SKILL.md", "---\nname: notes\ndescription: Summarize notes\n---\nSummarize the notes.")
         writer.writestr(path, data)
     return output.getvalue()
 

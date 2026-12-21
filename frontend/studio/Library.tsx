@@ -91,7 +91,7 @@ export function Library({s}:Props){
             style={{left:(50+d*6+Math.sign(d)*9)+"%",background:color(b.category)}}
             onClick={e=>{if(e.detail && Math.abs(start.current-e.clientX)>45)return;
               if(d) move(at); else dialog.current?.showModal()}}>
-            <span className="spine">{b.name}</span>
+            <span className="spine" title={b.name}>{b.name.length>23 ? b.name.slice(0,21)+"…":b.name}<small>{badge}</small></span>
             <span className="cover"><small>{b.category}</small><strong>{b.name.replaceAll("-"," ")}</strong>
               <small>✦ {badge}</small></span>
           </button>

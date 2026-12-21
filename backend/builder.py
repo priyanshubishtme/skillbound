@@ -12,7 +12,7 @@ from typing import Annotated
 from pydantic import BaseModel, Field, StringConstraints
 
 from catalog import ORIGINALS
-from safety import inspect, require
+from safety import inspect, require, valid_path
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, max_length=900)]
 CACHE = OrderedDict()
@@ -37,6 +37,7 @@ def recall(ticket):
 
 def record_scan(item, files):
     name = re.sub("[^a-z0-9-]", "-", item["name"].lower()).strip("-")[:60] or "import"
+    valid_path(name)
     report = inspect(files, name)
     record = dict(name=item["name"], source=item["source"], url=item.get("url"),
                   license=item["license"], report=report, key=item.get("id"))
@@ -69,6 +70,7 @@ def authorize(tickets, confirmed):
 
 
 def compose(request, rows):
+    valid_path(request.name)
     require(request.task, "Enter the task before building.")
     lines = [
         "---", "name: " + request.name,
@@ -80,7 +82,7 @@ def compose(request, rows):
     for title, value in (("Target agent", request.agent), ("Audience experience", request.level),
                          ("Focus", request.focus), ("Style", request.style),
                          ("Permitted connections", request.tools or "None"),
-                         ("Boundaries", request.rule), ("Conflict decision", request.resolution)):
+                         ("Never do", request.rule), ("Conflict decision", request.resolution)):
         if value:
             lines.append(f"- {title}: {value}")
     lines += ["", "## Workflow", "1. Confirm required inputs and clarify any missing facts."]
@@ -98,6 +100,8 @@ def build(request, model=None):
     rows = authorize(request.tickets, request.confirmed)
     require(all("key" in row for row in rows), "Select source scans only.")
     body = compose(request, rows)
+    if len(rows) > 1:
+        require(request.resolution, "Specify which workflow takes priority.", 409)
     if model:
         workflow = model("Improve the workflow for this skill. Return plain numbered steps only. "
                          "Do not add tools, executable code or change boundaries.", body)
@@ -107,6 +111,8 @@ def build(request, model=None):
     for row in rows:
         label = re.sub(r"[^a-zA-Z0-9 ._-]", "-", row["name"])[:100]
         url = row["url"] or "local"
+        if row["key"] in ORIGINALS:
+            url = "https://github.com/priyanshubishtme/find-skills/blob/HEAD/backend/catalog.py"
         use = "Workflow included" if row["key"] in ORIGINALS else "Reference only. No text reused"
         sources.append(f"- {label} — {url} — {row['license']} — {use}")
     if not any(row["key"] in ORIGINALS for row in rows):
@@ -114,7 +120,7 @@ def build(request, model=None):
     files = {"SKILL.md": body.encode(), "SOURCES.md": "\n".join(sources).encode()}
     report = inspect(files, request.name)
     ticket = remember(dict(report=report, files=files, name=request.name))
-    return dict(body=body, sources="\n".join(sources), report=report, ticket=ticket)
+    return dict(task=request.task, rule=request.rule, style=request.style, body=body, sources="\n".join(sources), report=report, ticket=ticket)
 
 
 def export(ticket, confirmed):
@@ -125,4 +131,3 @@ def export(ticket, confirmed):
         for path, content in record["files"].items():
             archive.writestr(record["name"] + "/" + path, content)
     return base64.b64encode(output.getvalue()).decode()
-

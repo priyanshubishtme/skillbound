@@ -49,6 +49,7 @@ def valid_path(path):
 
 
 def validate(files):
+    require(all("/SKILL.md" not in k for k in files), "Scan one skill at a time.")
     require(0 < len(files) <= 40 and sum(map(len, files.values())) <= LIMIT,
             "Use at most 40 files and 512 KB.", 413)
     require(len(set(k.casefold() for k in files)) == len(files), "Duplicate filenames.")
@@ -57,7 +58,11 @@ def validate(files):
         valid_path(path)
         require(len(data) <= 128000 and b"\0" not in data, "Only text files up to 128 KB.")
         try:
-            data.decode("utf8")
+            text = data.decode("utf8")
+            if path == "SKILL.md":
+                require(text.startswith("---") and re.search(r"(?m)^name:\s*\S", text)
+                        and re.search(r"(?m)^description:\s*\S", text),
+                        "SKILL.md needs name and description in its frontmatter.")
         except UnicodeError:
             raise HTTPException(400, "Binary or non-UTF8 file. Scan blocked.")
     return files
@@ -119,7 +124,7 @@ def inspect(files, name):
     finally:
         SCANNERS.release()
     complete = report.get("analysis_completeness", {})
-    require(report.get("execution_successful") and complete.get("is_complete")
+    require(complete.get("fully_inspected_files", 0) >= len(files) and report.get("execution_successful") and complete.get("is_complete")
             and not report.get("suppressed_count"), "Incomplete scan. Export blocked.", 422)
     findings = list(local_rules(files))
     for issue in report["issues"]:

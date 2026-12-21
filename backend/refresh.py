@@ -65,5 +65,5 @@ def snapshot():
 if __name__ == "__main__":
     target = ROOT / "official.json"
     temp = target.with_suffix(".tmp")
-    temp.write_text(json.dumps(list(snapshot()), indent=2), encoding="utf8")
+    temp.write_text("[\n" + ",\n".join(json.dumps(row, separators=(",", ":")) for row in snapshot()) + "\n]\n", encoding="utf8")
     temp.replace(target)

@@ -11,7 +11,7 @@ from builder import Build, Text, authorize, build, export, record_scan
 from catalog import search
 from discovery import discover, fetch
 from models import client
-from safety import LIMIT, require, unpack
+from safety import LIMIT, require, unpack, validate, valid_path
 
 api = APIRouter(prefix="/api")
 
@@ -49,6 +49,19 @@ def upload(file: UploadFile = File()):
             "Choose SKILL.md or a ZIP.")
     files = unpack(data) if name.lower().endswith(".zip") else {"SKILL.md": data}
     return record_scan(dict(name="uploaded-skill", source="Upload", license="Reference only"), files)
+
+
+@api.post("/folder")
+def folder(files: list[UploadFile] = File()):
+    require(0 < len(files) <= 40, "Choose up to 40 text files.")
+    contents = {}
+    for file in files:
+        path = file.filename or ""
+        valid_path(path)
+        require(path not in contents, "Duplicate file.")
+        contents[path] = file.file.read(128001)
+    return record_scan(dict(name="uploaded-skill", source="Folder", license="Reference only"),
+                       validate(contents))
 
 
 @api.post("/build")

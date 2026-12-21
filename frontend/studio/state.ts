@@ -11,7 +11,7 @@ export type Report = {
   findings:{file:string;line?:number;level:string;reason:string}[];
 };
 export type Scan = {ticket:string;name:string;source:string;license:string;report:Report;url?:string};
-export type Result = {ticket:string;body:string;sources:string;report:Report};
+export type Result = {task:string;rule:string;style:string;ticket:string;body:string;sources:string;report:Report};
 export const initial = {goal:"",task:"",agent:"",level:"",style:"",tools:"",rule:"",focus:""};
 export type Answers = typeof initial;
 export function risk(score:number) {

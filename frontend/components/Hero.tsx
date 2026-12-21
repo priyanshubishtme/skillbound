@@ -1,8 +1,8 @@
 import { Arrow } from "./Identity";
 
 function RoundLink() {
-  return <a className="round" href="#how" aria-label="How it works">
-    <svg viewBox="0 0 120 120" aria-hidden="true">
+  return <a className="round" href="#how" aria-label="How it works ✦ How it works ✦">
+    <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
       <defs>
         <path id="ring" d="M60 60m-49 0a49 49 0 1 1 98 0a49 49 0 1 1-98 0"/>
       </defs>
@@ -30,7 +30,7 @@ export function Hero() {
 
     <div className="portrait cut">
       <div>
-        <img src="/agent.webp" alt="A robot fits a glowing code cartridge into an instruction manual" fetchPriority="high"/>
+        <img src="/agent-960.webp" srcSet="/agent-480.webp 480w, /agent-960.webp 960w" sizes="(max-width: 860px) 88vw, 34vw" alt="A robot fits a glowing code cartridge into an instruction manual" fetchPriority="high"/>
         <a href="#how" aria-label="Scroll to how it works">
           <span aria-hidden="true">✦<br/>✦</span>
           <Arrow down/>
@@ -40,7 +40,7 @@ export function Hero() {
 
     <div className="desk cut">
       <div>
-        <img src="/skills.webp" alt="Illustrated skill manuals for design, research, code and safety"/>
+        <img src="/skills-960.webp" srcSet="/skills-480.webp 480w, /skills-960.webp 960w" sizes="(max-width: 860px) 88vw, 47vw" alt="Illustrated skill manuals for design, research, code and safety"/>
       </div>
     </div>
 

@@ -17,10 +17,10 @@ export function Build({s}:Props){
         <label>Folder name<input value={name} maxLength={60} onChange={e=>rename(e.target.value)}/></label>
         <label>Task<textarea value={a.task} onChange={e=>s.setAnswers({...a,task:e.target.value})}
           placeholder="Describe what the skill should accomplish."/></label>
-        <label>Boundaries<textarea value={a.rule} onChange={e=>s.setAnswers({...a,rule:e.target.value})}/></label>
+        <label>What should it never do?<textarea value={a.rule} onChange={e=>s.setAnswers({...a,rule:e.target.value})}/></label>
         {s.approved.length>1 && <label>Resolve overlaps. Which workflow takes priority?
           <textarea value={decision} onChange={e=>decide(e.target.value)}/></label>}
-        <button className="button" disabled={!!s.busy||!s.approved.length||!a.task.trim()||
+        <button className="button" disabled={!!s.busy||!s.approved.length||s.approved.length>5||!a.task.trim()||
           (s.approved.length>1&&!decision.trim())} onClick={()=>s.run("Building and scanning the final folder…",async()=>{
             if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name))throw Error("Use lowercase letters, digits and single hyphens.");
             confirm(false);s.setResult(undefined);
@@ -39,7 +39,8 @@ export function Build({s}:Props){
       <h3>Last scanned build</h3>
       <p>Edits above require a new build. The download contains exactly this preview.</p>
       <pre>{result.body}{"\n\n"}{result.sources}</pre>
-      <Verdict report={result.report}/>
+      <Verdict key={result.ticket} report={result.report}/>
+      {result.report.score<30 && <a className="plain" download="assistant-prompt.txt" href={"data:text/plain;charset=utf-8,"+encodeURIComponent("Use the following workflow for this task. Ask if any step conflicts with my constraints.\n\n"+result.body)}>Save a paste-in assistant prompt</a>}
       {result.report.score>=30 && result.report.score<70 &&
         <label><input type="checkbox" checked={accept} onChange={e=>confirm(e.target.checked)}/> I accept this build’s medium risk.</label>}
       <div className="toolbar">

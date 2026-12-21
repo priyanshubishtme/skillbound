@@ -48,6 +48,7 @@ def parse_link(link):
 
 @lru_cache(maxsize=12)
 def tree(repo, revision):
+    require(re.fullmatch(REPO, repo), "Invalid public repository.")
     result = github(f"repos/{repo}/git/trees/{revision}", {"recursive": 1}, True)
     require(not result["truncated"], "Repository listing incomplete. Upload the skill ZIP.")
     return result["sha"], result["tree"]
@@ -120,7 +121,7 @@ def discover(query):
             result = github("search/code", {"q": query + " filename:SKILL.md is:public", "per_page": 12})
             rows = [entry(i["repository"]["full_name"], "HEAD", i["path"][:-9],
                           "GitHub search", i["sha"]) for i in result["items"]
-                    if not i["repository"]["private"] and i["path"].split("/")[-1] == "SKILL.md"]
+                    if not i["repository"]["private"] and not i["repository"].get("visibility") == "internal" and i["path"].split("/")[-1] == "SKILL.md"]
             yield event(f"{len(rows)} public GitHub matches", rows)
         except Exception:
             yield event("GitHub search unavailable. Check token or quota.")
