@@ -19,6 +19,10 @@ def test_owner_session(monkeypatch):
     c = TestClient(site, base_url=origin, follow_redirects=False)
     headers = {"origin": origin}
     assert c.get("/api/example").status_code == 401
+    for path in ("/login", "/signup"):
+        assert c.get(path).headers["referrer-policy"] == "same-origin"
+        for untrusted in ("null", "https://other.example"):
+            assert c.post(path, headers={"origin": untrusted}, data={"password":"test-only"}).status_code == 403
     assert c.post("/login", data={"password":"test-only"}).status_code == 403
     assert c.post("/login", headers=headers, data={"password":"no"}).status_code == 401
     result = c.post("/login", headers=headers, data={"password":"test-only"})

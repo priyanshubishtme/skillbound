@@ -64,7 +64,7 @@ def install(app, limiter, local=False):
 
         def page(message="", code=200):
             headers = {"Cache-Control":"no-store", "X-Content-Type-Options":"nosniff",
-                       "Referrer-Policy":"no-referrer", "X-Frame-Options":"DENY", "Content-Security-Policy":
+                       "Referrer-Policy":"same-origin", "X-Frame-Options":"DENY", "Content-Security-Policy":
                        "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'"}
             if local:
                 return JSONResponse({"detail":message}, code, headers=headers)
@@ -84,7 +84,7 @@ def install(app, limiter, local=False):
             if not local and request.method == "GET" and action != "logout":
                 return page()
             if request.method != "POST" or request.headers.get("origin") not in origins:
-                return page("Invalid request.", 403)
+                return page("Could not verify this site. Reload the sign-in page and try again.", 403)
             if action == "logout":
                 sessions.pop(token, None)
                 response = page() if local else RedirectResponse("/login", 303)

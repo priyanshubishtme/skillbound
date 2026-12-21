@@ -48,7 +48,7 @@ async def page_security(request: Request, call_next):
     response = await call_next(request)
     name = request.url.path.strip("/") or "index"
     response.headers["Content-Security-Policy"] = policies.get(name, "default-src 'none'")
-    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Referrer-Policy"] = "same-origin"  # Keep Origin on same-site form POSTs.
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
     response.headers["X-Frame-Options"] = "DENY"
     if name.startswith("_next/static/"):
