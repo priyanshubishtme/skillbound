@@ -60,9 +60,11 @@ def dashboard(request: Request):
     owner_only(request)
     state = curation.current()
     counts = {}
-    for row in list(catalog.BASE.values()):
+    for row in list(ITEMS.values()):
         counts[row["category"]] = counts.get(row["category"], 0) + 1
-    return dict(**state, counts=counts, snapshot=snapshot_status())
+    report = curation.folder() / "directory-report.json"
+    recent = json.loads(report.read_text(encoding="utf8")) if report.exists() else None
+    return dict(**state, counts=counts, snapshot=snapshot_status(), recent=recent)
 
 
 @api.post("/admin/{action}")
@@ -101,8 +103,18 @@ def refresh_snapshot(request: Request):
         last_attempt = time.monotonic()
         subprocess.run([sys.executable, str(ROOT.parent / "scripts/refresh_directory.py")],
                        cwd=ROOT.parent, timeout=85, check=True, capture_output=True)
+        before = dict(catalog.BASE)
         load_snapshot()
-        return dict(snapshot_status(), cached=False)
+        report = curation.directory_changes(before, catalog.BASE)
+        try:
+            curation.folder().mkdir(mode=0o700, parents=True, exist_ok=True)
+            path = curation.folder() / "directory-report.json"
+            temp = path.with_suffix(".tmp")
+            temp.write_text(json.dumps(dict(report, saved=snapshot_status()["saved"])), encoding="utf8")
+            temp.replace(path)
+        except OSError:
+            return dict(snapshot_status(), cached=False, report=report, history=False)
+        return dict(snapshot_status(), cached=False, report=report, history=True)
     except (OSError, subprocess.SubprocessError, ValueError):
         raise HTTPException(503, "Refresh unavailable. The previous search index is still active.")
     finally:

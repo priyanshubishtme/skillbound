@@ -53,3 +53,15 @@ def test_publication(monkeypatch, tmp_path):
 def test_link_validation(link):
     with pytest.raises(HTTPException):
         curation.parse_url(link)
+
+
+def test_update_report():
+    base = dict(category="Coding", source="sample/catalog")
+    before = {"old": dict(base, name="old"), "same": dict(base, name="same")}
+    after = {str(i): dict(base, name=str(i)) for i in range(10)}
+    after["same"] = before["same"]
+    result = curation.directory_changes(before, after)
+    assert result["added"] == 10 and result["removed"] == 1
+    assert result["categories"] == {"Coding": 10}
+    assert len(result["examples"]) == 8
+    assert curation.directory_changes(after, after)["examples"] == []

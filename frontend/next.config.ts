@@ -15,6 +15,7 @@ const publishing = process.env.STATIC_SITE === "1";
 const config: NextConfig = {
   ...(publishing ? {output:"export" as const} : {}),
   distDir: process.env.STUDIO_DIST || ".next",
+  ...(publishing ? {} : {experimental:{proxyTimeout:120000}}),
   poweredByHeader: false,
   devIndicators: false,
   images: { unoptimized: true },

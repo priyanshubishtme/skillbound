@@ -125,3 +125,17 @@ def compose(settings, base):
     for key in selected:
         rows[key] = dict(rows[key], pinned=True)
     return rows, list(selected)
+
+
+def directory_changes(before, after):
+    added = after.keys() - before.keys()
+    removed = before.keys() - after.keys()
+    categories = {}
+    examples = []
+    for key in sorted(added):
+        row = after[key]
+        category = row["category"]
+        categories[category] = categories.get(category, 0) + 1
+        if len(examples) < 8:
+            examples.append({k: row[k] for k in ("name", "category", "source")})
+    return dict(added=len(added), removed=len(removed), categories=categories, examples=examples)

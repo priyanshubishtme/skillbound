@@ -2,13 +2,15 @@
 import {useEffect,useState} from "react";
 import {Logo} from "../../components/Identity";
 import {saveDocument} from "../../studio/DocumentExport";
-import {Landscape} from "./Landscape";
+
 import "./admin.css";
 
 type Batch={category:string;keywords:string;limit:number;links:string};
 type Template={title:string;goal:string;method:string};
 type Config={headline:string;intro:string;accent:string;batches:Batch[];templates:Template[]};
-type Dashboard={settings:Config;previous:Config|null;updated:number|null;version:number;
+type Changes={added:number;removed:number;categories:Record<string,number>;saved:number;
+  examples:{name:string;category:string;source:string}[]};
+type Dashboard={recent?:Changes}&{settings:Config;previous:Config|null;updated:number|null;version:number;
   counts:Record<string,number>;snapshot:{indexed:number;local:boolean;saved:number}};
 type Preview={settings:Config;total:number;picks:{name:string;category:string;source:string}[]};
 const steps=["Collections","Prompt templates","Homepage","Review"];
@@ -26,7 +28,10 @@ export default function Admin(){
   const [draft,setDraft]=useState<Config>();
   const [preview,setPreview]=useState<Preview>();
   const [hosted,host]=useState(false);
-  const [step,go]=useState(0);
+  const [step,go]=useState(-1);
+  const [syncing,sync]=useState(false);
+  const [visible,show]=useState(false);
+  const [topic,setTopic]=useState("");
   const [pending,busy]=useState(true);
   const [message,say]=useState("");
   const [error,warn]=useState("");
@@ -50,7 +55,7 @@ export default function Admin(){
     return ()=>window.removeEventListener("pageshow",restore)
   },[]);
   const notice=<>{error&&<p className="failure" role="alert">{error}</p>}
-    {(message||pending)&&<p role="status">{pending?"Updating…":message}</p>}</>;
+    {(message||pending)&&<p role="status">{syncing?"Checking skills.sh and rebuilding search. This can take up to two minutes.":pending?"Updating…":message}</p>}</>;
   const logout=hosted?<form method="post" action="/logout"><button>Sign out ↗</button></form>:
     <button onClick={()=>run(async()=>{
       const result=await fetch("/api/account/logout",{method:"POST"});
@@ -58,10 +63,9 @@ export default function Admin(){
       location.replace("/admin")
     })}>Sign out ↗</button>;
   if(!dashboard||!draft)return <main className="console gate">
-    <section className="vista"><Landscape/><div><small>SKILLBOUND　 /　 PRIVATE STUDIO</small>
-      <h1>Workshop<br/>control.</h1></div></section>
+    <section className="trail" aria-label="A hiker and a library robot exploring an alpine lake at sunset"/>
     <section className="gate-form">
-      <Logo/><h2>Administrator sign in</h2>
+      <Logo/><div><small>PRIVATE WORKSPACE</small><h2>Welcome back.</h2><p>Sign in to manage skills and prompts.</p></div>
       {hosted?<><p>Sign out of your member account and use the site owner login.</p>{logout}</>:
       <form onSubmit={e=>{
         e.preventDefault();
@@ -74,13 +78,37 @@ export default function Admin(){
           await load()
         })
       }}>
-        <label>Private password<input name="password" autoComplete="current-password" type="password" required maxLength={72}/></label>
+        <label>Private password<input name="password" autoComplete="current-password" type={visible?"text":"password"} required maxLength={72}/></label>
+        <button type="button" aria-pressed={visible} onClick={()=>show(!visible)}>{visible?"Hide":"Show"} password</button>
         <button className="solid" disabled={pending}>Open dashboard →</button>
       </form>}
       {notice}<a href="/">← Return to Skillbound</a>
     </section>
   </main>;
   const {snapshot,counts,version}=dashboard;
+  const recent=dashboard.recent;
+  const dirty=JSON.stringify(draft)!==JSON.stringify(dashboard.settings);
+  function navigate(target:number){go(target);window.scrollTo(0,0)}
+  function refresh(){
+    sync(true);
+    run(async()=>{
+      try{
+        const result=await request<{cached:boolean;report?:Changes;saved:number;history?:boolean}>("snapshot",{});
+        const next=await request<Dashboard>("admin");
+        if(next.version!==version)throw Error("Settings changed. Export any drafts and reload.");
+        setDashboard(result.report?{...next,recent:{...result.report,saved:result.saved}}:next);
+        setPreview(undefined);
+        say(result.cached?"Already checked within the last hour. No new request sent. Next check available at "+new Date((result.saved+3600)*1000).toLocaleTimeString():
+          "Search updated. "+result.report?.added+" added, "+result.report?.removed+" removed."+(result.history===false?" Report could not be saved.":""))
+      }finally{sync(false)}
+    })
+  }
+  function suggest(name:string){
+    const subject=name.trim().replaceAll("-"," ").slice(0,42);
+    edit({templates:[...draft!.templates,{title:subject,goal:"Review my project for "+subject+" and recommend the most important improvement.",
+      method:"Ask for the relevant files, intended audience and constraints. Check the provided examples against "+subject+" requirements. For each issue, cite the evidence, show a concrete fix and give a verification step. Flag missing context."}]});
+    navigate(1);say("Draft added below. Edit the goal and instructions before publishing.")
+  }
   function edit(patch:Partial<Config>){
     setDraft({...draft!,...patch});setPreview(undefined);say("");warn("")
   }
@@ -94,7 +122,7 @@ export default function Admin(){
   function publish(){
     run(async()=>{
       await request("admin/publish",{version,settings:draft});
-      await load();go(0);say("Published. Open the website to view the changes.")
+      await load();go(-1);say("Published. Reload the website to see your changes.")
     })
   }
   async function importFile(file:File){
@@ -105,24 +133,65 @@ export default function Admin(){
   }
   return <main className="console panel">
     <div className="topbar"><Logo/><a href="/" target="_blank" rel="noreferrer">View site ↗</a>{logout}</div>
-    <section className="vista"><Landscape/><div><small>ADMINISTRATION　 /　 REVISION {version}</small>
-      <h1>Catalog studio</h1><p>{dashboard.updated?"Published "+new Date(dashboard.updated*1000).toLocaleString():"Create your first collection."}</p>
-    </div></section>
-    <div className="metrics">
-      {[[snapshot.indexed.toLocaleString("en-US"),"Indexed skills"],[Object.keys(counts).length,"Source categories"],
-        [draft.batches.length,"Draft collections"],[draft.templates.length,"Custom prompts"]].map(([v,k])=>
-        <div key={k}><strong>{v}</strong><span>{k}</span></div>)}
-    </div>
-    <div className="admin-grid">
+    {step===-1?<div className="overview">
+      <section className="vista"><div>
+        <small>CATALOG OVERVIEW　 /　 REVISION {version}</small>
+        <h1>Library updates</h1>
+        <p>Directory saved {new Date(snapshot.saved*1000).toLocaleString()}</p>
+        {snapshot.local?<button className="solid" disabled={pending} onClick={refresh}>
+          {syncing?"Checking skills.sh…":"↻ Update skills now"}</button>:<a className="solid" href="#customize">Add skills by link ↓</a>}
+      </div></section>
+      {notice}
+      <div className="metrics">
+        {[[snapshot.indexed.toLocaleString("en-US"),"Indexed skills"],[Object.keys(counts).length,"Categories"],
+          [dashboard.settings.batches.length,"Live collections"],[dashboard.settings.templates.length,"Custom prompts"]].map(([v,k])=>
+          <div key={k}><strong>{v}</strong><span>{k}</span></div>)}
+      </div>
+      <div className="summary">
+        <div className="board">
+          <small>SKILLS.SH</small><h3>What changed?</h3>
+          {recent?<><p>{new Date(recent.saved*1000).toLocaleString()}</p>
+            <strong>+{recent.added} added　−{recent.removed} removed</strong>
+            <p>{Object.entries(recent.categories).map(([name,n])=>name+" +"+n).join(" · ")}</p>
+            {recent.examples.map((r,i)=><div className="entry" key={i}><b>{r.name}</b>
+              <span>{r.source}</span><button disabled={pending||draft.templates.length>=6} onClick={()=>suggest(r.name)}>Draft prompt →</button></div>)}
+          </>:<p>No update report yet. The first fresh directory check will show changes here.</p>}
+          <p>{snapshot.local?"Update skills now checks the public directory, adds new links to search, removes outdated listings and reapplies your published filters. It reuses results for one hour.":"This hosted site uses a bundled directory. Rebuild to refresh skills.sh or add links below."}</p>
+          <a href="/library" target="_blank" rel="noreferrer">View library ↗</a>
+        </div>
+        <div className="board">
+          <small>LIVE INVENTORY</small><h3>Skills by category</h3>
+          {Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([name,n])=><div className="meter" key={name}>
+            <div className="bar"><b>{name}</b><span>{n.toLocaleString("en-US")}</span></div>
+            <progress max={Math.max(...Object.values(counts))} value={n}/>
+          </div>)}
+        </div>
+      </div>
+      <section className="board" id="customize"><small>MANUAL UPDATES</small><h3>Make a change</h3>
+        <div className="actions">
+          {["Add skills or technologies","Edit prompt templates","Edit homepage"].map((action,i)=>
+            <button className="outline" key={action} disabled={pending} onClick={()=>navigate(i)}>{action} →</button>)}
+          {dirty&&<button disabled={pending} className="solid" onClick={check}>Review unsaved changes →</button>}
+        </div>
+        <p>Skill updates leave prompts and homepage text alone. Draft a prompt from a new listing or enter a technology below.</p>
+        <form className="actions" onSubmit={e=>{e.preventDefault();suggest(topic)}}>
+          <input aria-label="Technology or task" placeholder="e.g. React accessibility" value={topic} maxLength={42} onChange={e=>setTopic(e.target.value)}/>
+          <button className="solid" disabled={pending||!topic.trim()||draft.templates.length>=6}>Draft prompt →</button>
+        </form>
+        {draft.templates.length>=6&&<p>Six custom prompts in use. Edit an existing template to make room.</p>}
+        <details><summary>Backup and restore</summary>
+          <p>Export downloads your current settings as JSON. Import opens a saved JSON file as a replacement draft. It goes live only when you publish. Skill files and passwords are excluded.</p>
+          <button disabled={pending} onClick={()=>saveDocument("skillbound-settings.json",JSON.stringify(draft,null,2),"application/json")}>Export settings ↓</button>
+          <label className="file-link">Import settings ↑<input type="file" accept=".json" disabled={pending} onChange={e=>{
+            const file=e.target.files?.[0];e.target.value="";if(file)run(()=>importFile(file))}}/></label>
+          {dashboard.previous&&<button disabled={pending} onClick={()=>{edit(dashboard.previous!);navigate(0);say("Previous settings loaded as a draft.")}}>Restore previous draft</button>}
+        </details>
+      </section>
+    </div>:<div className="admin-grid">
       <aside>
-        <small>WORKSPACE</small>
+        <button disabled={pending} onClick={()=>navigate(-1)}>← Overview</button>
         {steps.map((name,i)=><button key={name} aria-pressed={i===step} disabled={pending}
-          onClick={()=>i===3?check():go(i)}><span>0{i+1}</span>{name}</button>)}
-        <hr/><small>PRESETS</small>
-        <button onClick={()=>saveDocument("skillbound-settings.json",JSON.stringify(draft,null,2),"application/json")}>Export settings ↓</button>
-        <label className="file-link">Import settings ↑<input type="file" accept=".json" disabled={pending} onChange={e=>{
-          const file=e.target.files?.[0];e.target.value="";if(file)run(()=>importFile(file))}}/></label>
-        {dashboard.previous&&<button disabled={pending} onClick={()=>{edit(dashboard.previous!);go(0);say("Previous settings loaded as a draft.")}}>Restore previous draft</button>}
+          onClick={()=>i===3?check():navigate(i)}><span>0{i+1}</span>{name}</button>)}
       </aside>
       <div className="board">
         <div className="bar"><h2>{steps[step]}</h2>
@@ -144,13 +213,7 @@ export default function Admin(){
             <p>Links are added alongside automatic picks. Use 0 for links only. A new category needs direct links.</p>
           </section>)}
           <section className="slot"><h3>Directory refresh</h3>
-            <p>Snapshot dated {new Date(snapshot.saved*1000).toLocaleString()}. Refresh updates the public index using the published rules.</p>
-            {snapshot.local?<button className="outline" onClick={()=>run(async()=>{
-              const r=await request<{cached:boolean}>("snapshot",{});
-              const next=await request<Dashboard>("admin");
-              if(next.version===version)setDashboard(next);
-              setPreview(undefined);say(r.cached?"Using the snapshot saved within the last hour.":"Directory refreshed.")
-            })}>Refresh skills.sh ↻</button>:<p>Rebuild the hosted release to update the index.</p>}
+            <p>Use Update skills now on the overview to refresh published rules.</p>
           </section>
         </>}
         {step===1&&<>
@@ -178,6 +241,6 @@ export default function Admin(){
         </>}
         </fieldset>
       </div>
-    </div>
+    </div>}
   </main>
 }

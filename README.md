@@ -8,13 +8,17 @@ Build and inspect reusable skills from goals and approved sources. The library h
 
 Open **Settings → Administration** or visit `/admin`. Only the site owner can preview or publish settings and refresh the local index.
 
-1. Use **Export settings** to keep a copy of the current draft. Try **Import settings** with [this starter preset](docs/admin-preset.json). Import replaces the draft. The site changes only after publication.
+For routine updates, click **Update skills now** on the local overview. The report shows the latest fresh check, additions and removals, counts of additions by category and up to eight examples. Cached checks keep the previous report. The category chart counts the current library, including manually added entries.
+
+Choose **Draft prompt** on a new listing or enter a technology or task. This uses a local review template with the supplied topic. Edit and preview it before publishing. It does not download third-party prompt instructions.
+
+1. Under **Backup and restore**, use **Export settings** to keep a copy of the current draft. Try **Import settings** with [this starter preset](docs/admin-preset.json). Import replaces the draft. The site changes only after publication.
 2. Under **Collections**, select a category. Add comma-separated keywords to match any substring in the skill name or description. Automatic picks take the first 0–30 eligible entries in index order. Leave keywords blank to use the entire category as candidates.
 3. Paste public GitHub repository, folder, SKILL.md or skills.sh skill links, one per line. These explicit picks come before automatic picks in each collection. A custom category works with pasted links. Use up to 12 collections, 100 links each and 300 total picks.
 4. Add up to six custom **Prompt templates** and edit the **Homepage** welcome card and accent. Treat all content and links as public. Keep private material out of presets.
 5. Choose **Preview changes**, check the list and **Publish changes**. Reload the site to see the new shelf, search entries and prompts. **Restore previous draft** loads the last settings for review. Publish again to roll back. Export drafts before leaving the page.
 
-**Refresh skills.sh** updates the local directory immediately using the published rules, with a one-hour cache. Refresh is manual. Hosted builds use their bundled index. Publishing registers links and metadata without downloading or running skill code. Check availability, permissions and safety before use.
+**Update skills now** updates the local directory immediately using the published rules, with a one-hour cache. Refresh is manual. Hosted builds use their bundled index. Publishing registers links and metadata without downloading or running skill code. Check availability, permissions and safety before use.
 
 Run one API process with persistent account storage. It holds the current and previous publication. A conflicting revision requires reloading before publishing. Local settings and hosted settings are separate. Transfer settings through the JSON export.
 

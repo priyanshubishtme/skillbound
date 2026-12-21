@@ -17,13 +17,13 @@
 .console .outline{color:var(--navy);background:white;border:1px solid #9aacae}
 .vista{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;min-height:210px;padding:4%;display:flex;align-items:center;color:#fff8e7;background:#193947}
 .vista:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0d2638e8,transparent 72%)}
-.vista .valley{width:100%;height:100%;position:absolute;inset:0;z-index:-2}
+
 .vista h1{margin:16px 0}
 .vista small{color:#ffda9f}
 .vista p{margin:0}
 @media(prefers-reduced-motion:no-preference){
- .valley .grove{animation:wind 8s ease-in-out infinite alternate}
- @keyframes wind{to{translate:-18px 0}}
+
+
  .console .board{animation:unfold .3s ease-out}
  @keyframes unfold{from{opacity:.4;translate:0 10px}}
 }
@@ -64,19 +64,19 @@
 .console [role=status],.console .failure{background:#ddefe3;padding:14px;border-radius:12px}
 .console .failure{background:#ffe1cd;color:#78290e}
 .console.gate{display:grid;grid-template-columns:1.25fr 1fr;align-items:stretch;gap:16px}
-.gate .vista{align-items:start;padding:9%;min-height:470px}
-.gate .vista:after{background:linear-gradient(#153040dd,transparent 58%)}
-.gate .valley{height:72%;top:auto;object-position:right}
-.gate .vista{background:linear-gradient(#629aba 28%,#193947)}
-.gate .valley{width:180%;left:-68%}
+
+
+
+
+
 .gate-form{display:flex;flex-direction:column;justify-content:center;padding:10%;gap:18px}
 .gate-form h2{margin-top:36px}
 .gate-form .solid{width:100%}
 @media(max-width:820px){
  .admin-grid,.console.gate{display:block}
- .console.gate .vista{min-height:205px;padding:22px;align-items:center}
- .gate .valley{height:100%;width:110%;left:-10%}
- .gate .vista:after{background:linear-gradient(90deg,#102937dc,transparent)}
+
+
+
  .gate-form{padding:24px;margin-top:12px}
  .gate-form h2{margin-top:12px}
  .console .metrics{grid-template-columns:1fr 1fr;gap:8px}
@@ -87,8 +87,40 @@
  .admin-grid aside span{display:none}
  .console .row{display:block}
  .console .vista{padding:20px;min-height:180px}
- .console .vista h1{max-width:7ch}
+ .console .vista h1{max-width:13ch}
  .console .slot{padding:14px}
  .console .topbar{gap:10px;font-size:14px}
  .console .logo{font-size:19px}
+}
+.console .trail{position:relative;overflow:hidden;border-radius:24px;background:#153746}
+.trail:before,.overview .vista:before{content:"";position:absolute;inset:0;background:url('/admin-trail.webp') center 44%/cover}
+.overview .vista:before{z-index:-2;left:32%;background-position:center 29%}
+.overview .vista:after{background:linear-gradient(90deg,#102e38 32%,transparent 75%)}
+.overview .vista .solid{margin-top:22px;background:#ffcf89;color:#102e38}
+.gate-form h2{margin-top:9px}
+.gate-form form>button[type=button]{display:block;margin:-10px 0 14px}
+.overview .board{margin-bottom:18px}
+.overview .summary{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
+.overview h3{font-size:30px;margin:8px 0 16px}
+.overview small{color:#696055}
+.overview .vista small{color:#ffcf89}
+.meter{font-size:14px;margin-top:10px}
+.meter progress{width:100%;height:9px;accent-color:#22776e}
+.overview .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.overview .actions input{max-width:400px;margin:0}
+.overview details{margin-top:24px;padding-top:20px;border-top:1px solid #ddd}
+.overview summary{cursor:pointer;font-weight:700}
+.overview .entry{align-items:center;font-size:14px}
+.overview .entry button{color:#176254}
+@media(prefers-reduced-motion:no-preference){
+ .trail:before{animation:trailZoom 22s ease-in-out infinite alternate}
+ @keyframes trailZoom{to{transform:scale(1.08)}}
+}
+@media(max-width:820px){
+ .console .trail{height:clamp(200px,62vw,360px)}
+ .trail:before{background-position:center 47%}
+ .overview .summary{display:block}
+ .overview .vista:before{left:0}
+ .overview .vista:after{background:linear-gradient(90deg,#102e38ed,#102e385a)}
+ .overview .vista h1{font-size:34px}
 }
