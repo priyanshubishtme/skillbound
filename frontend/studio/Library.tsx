@@ -2,11 +2,11 @@ import { useRef, useState } from "react";
 import { Book, Props, StudioState, Scan, api, risk } from "./state";
 
 function rank(book:Book,s:StudioState){
-  const words = new Set([s.answers.task,s.answers.focus].join(" ").toLowerCase().split(/\W+/).filter(x=>x.length>3));
+  const words = new Set([s.answers.task,s.answers.focus,s.answers.output,s.answers.checks].join(" ").toLowerCase().split(/\W+/).filter(x=>x.length>3));
   const text = (book.name+" "+book.description).toLowerCase();
   const terms = [...words].filter(w=>text.includes(w));
   const category = book.category===s.answers.goal;
-  const scan = s.scans.find(r=>r.name===book.name && r.source===book.source);
+  const scan = s.scans.find(r=>r.name===book.name && r.source===book.source && (!book.url||book.url===r.url));
   const score = (category?40:0)+terms.length*6+(book.source==="Original"?5:0)
     +(book.updated && Date.now()-Date.parse(book.updated)<180*86400000?2:0)
     +(scan ? 8-scan.report.score:0);
@@ -78,7 +78,18 @@ export function Library({s}:Props){
       <button className="chip" disabled={!!s.busy||s.query.trim().length<2}
         onClick={()=>s.run("Searching public sources…",()=>live(s))}>Search online ↗</button>
     </div>
-    <p>Online search sends your search terms to public directories. Your answers stay local.</p>
+    <p>Online search shares search terms only. Your questionnaire stays in this tab until you build.</p>
+    <details className="recipe">
+      <summary>Try a two-skill workflow</summary>
+      <p>Write a project update with a clear next goal. Combine OpenAI’s goal-setting guide with Anthropic’s internal communications guide.</p>
+      <button className="chip" disabled={!!s.busy} onClick={()=>{
+        const pair=s.books.filter(b=>["openai-define-goal","anthropics-internal-comms"].includes(b.id));
+        if(pair.length!==2)return s.setError("The example needs both official library entries.");
+        s.setSelected(pair);
+        if(!s.answers.task)s.setAnswers({...s.answers,task:"Write a weekly project update and set a clear next goal."});
+      }}>Select this pair</button>
+      <p>This replaces your current selection. Scroll to Scan selected to check both sources.</p>
+    </details>
     {s.logs.map((log,i)=><p key={i}>{log}</p>)}
     {book ? <>
       {!list ? <div className="shelf" tabIndex={0} aria-label="Bookshelf. Use left and right arrows"
@@ -106,6 +117,7 @@ export function Library({s}:Props){
       </div>
       <article className="paper">
         <small>{item.why} · {item.badge}</small>
+        <p>{book.source} · {s.scans.find(r=>r.name===book.name && r.source===book.source)?.license || book.license}</p>
         <h3>{book.name}</h3><p>{book.description}</p>
         <div className="toolbar">
           <button className="button" onClick={()=>select(book)}>{checked(book)?"Remove skill":"Select skill"}</button>
@@ -122,7 +134,7 @@ export function Library({s}:Props){
         {book.url && <a className="plain" href={book.url} target="_blank" rel="noreferrer">View source ↗</a>}
       </dialog>
     </> : <p>No matches. Clear the filters or try a public search.</p>}
-    <div className="toolbar">
+    <div className="toolbar selection">
       {s.selected.map(b=><button className="chip" key={b.id} onClick={()=>select(b)}>{b.name} ×</button>)}
       <button className="button" disabled={!!s.busy || !s.selected.length} onClick={()=>s.run("Scanning selection…",async()=>{
         s.go("scan");

@@ -58,11 +58,14 @@ def create_app(limit: WindowLimit | None = None) -> FastAPI:
         origins = ("", "http://127.0.0.1:3088", "http://localhost:3088",
                    "http://127.0.0.1:3091", "http://localhost:3091")
     requests = limit or WindowLimit()
+    assets = WindowLimit(count=1800)
 
     @app.middleware("http")
     async def protect(request: Request, call_next):
         address = request.client.host if request.client else "unknown"
-        retry = requests.retry_after(address, monotonic())
+        static = (os.getenv("STUDIO_DEPLOYMENT") and request.method == "GET"
+                  and not request.url.path.startswith(("/api/", "/health")))
+        retry = (assets if static else requests).retry_after(address, monotonic())
         writes = request.method == "POST" and request.url.path.startswith("/api/")
         if writes or request.url.path == "/api/live":
             retry = retry or expensive.retry_after(address, monotonic())

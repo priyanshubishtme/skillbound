@@ -120,4 +120,12 @@
 }
 .studio [role=status]:empty { display:none }
 .studio .preview [role=status] { color:var(--ink) }
-
+.studio .recipe { padding:14px 20px; background:#efe8cd; border-radius:12px; margin-bottom:18px }
+.studio .recipe summary { font-size:17px }
+.studio .selection:has(.chip) { position:sticky; bottom:8px; z-index:3; background:var(--paper); padding:8px 12px; border-radius:20px; border:1px solid }
+.studio .selection:has(.chip) .button { margin-left:auto }
+@container(max-width:650px) {
+  .studio .selection:has(.chip) { max-height:34svh; overflow:auto; gap:4px }
+  .studio .selection:has(.chip) .button { margin:auto; width:100% }
+  .studio .selection .chip { font-size:13px; padding:5px 9px; min-height:35px }
+}

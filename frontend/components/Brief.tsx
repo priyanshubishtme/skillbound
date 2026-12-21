@@ -17,13 +17,13 @@ function Progress({ items }: { items: boolean[] }) {
     <div className="meter">
       <svg viewBox="0 0 120 64" aria-hidden="true">
         <path d="M6 58a54 54 0 0 1 108 0" />
-        <path d="M6 58a54 54 0 0 1 108 0" pathLength="3" strokeDasharray={count + " 3"}/>
+        <path d="M6 58a54 54 0 0 1 108 0" pathLength={items.length} strokeDasharray={count + " " + items.length}/>
       </svg>
-      <strong>{count} / 3</strong>
+      <strong>{count} / {items.length}</strong>
     </div>
     <p>Details added</p>
     <ol>
-      {["Task", "Agent", "Ground rule"].map((name, i) =>
+      {["Task", "Agent", "Ground rule","Audience","Context","Deliverable","Style","References","Checks","Length"].map((name, i) =>
         <li key={name} className={items[i] ? "done" : ""}>
           <span>{items[i] ? "✓" : i + 1}</span>{name}
         </li>)}
@@ -73,7 +73,7 @@ export function Brief({s}:Props) {
     <h2 id="brief-title">Prompt editor</h2>
     <p>Start from a task or <button className="plain" onClick={()=>s.go("prompts")}>browse templates</button>. Edit the exact text your agent will receive before copying.</p>
     <div className="workspace">
-      <Progress items={[ready, Boolean(agent), Boolean(rule.trim())]}/>
+      <Progress items={[ready, Boolean(agent), Boolean(rule.trim()),...fields.map(k=>Boolean(details[k]?.trim()))]}/>
       <div className="editor" onChange={() => {setMessage("");edit(null)}} onClick={e=>{if(e.target instanceof Element && e.target.closest("button"))edit(null)}}>
         {s.template && <div><b>Template loaded</b> <button className="chip" onClick={()=>s.setTemplate("")}>Remove ×</button></div>}
         <label htmlFor="task">What should your agent do?</label>

@@ -65,7 +65,7 @@ test("Build and copy a prompt with all three details", async ({ page }) => {
   await page.getByRole("button", { name: "Review code" }).click();
   await page.getByRole("button", { name: "Codex" }).click();
   await page.locator("#rule").fill("Leave my files unchanged.");
-  await expect(page.locator(".meter strong")).toHaveText("3 / 3");
+  await expect(page.locator(".meter strong")).toHaveText("3 / 10");
   await page.getByRole("button", { name: "Copy prompt" }).click();
   await expect(page.locator(".preview [role=status]")).toContainText("Copied");
   const copied = await page.evaluate(() => navigator.clipboard.readText());
