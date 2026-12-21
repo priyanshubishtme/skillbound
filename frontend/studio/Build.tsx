@@ -1,3 +1,4 @@
+import {SourcePicker} from "./Matches";
 import { useState } from "react";
 import { Props, api, Result, Scan, Answers } from "./state";
 import { Verdict } from "./Safety";
@@ -24,8 +25,8 @@ export function Build({s}:Props){
   const active=s.approved.filter(r=>!skipped.includes(r.ticket));
   const picks=Object.fromEntries(active.map(row=>[row.report.hash,
     chosen[row.ticket]??ranked(row,a).slice(0,3).map(p=>p.id)]));
-  const missing=active.length===0;
-  const disabled=!!s.busy||missing||active.length>5||!a.task.trim()||(active.length>1&&!decision.trim());
+
+  const disabled=!!s.busy||active.length>5||!a.task.trim()||(active.length>1&&!decision.trim());
   function assemble(){
     s.run("Building and scanning the final folder…",async()=>{
       if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name))throw Error("Use lowercase letters, digits and single hyphens.");
@@ -38,18 +39,23 @@ export function Build({s}:Props){
   return <>
     <h2>Turn your sources into an installable skill</h2>
     <p>Choose your task and the instructions worth keeping. We combine them into SKILL.md, check the finished folder, then let you review and download it.</p>
-    {!s.approved.length && <article className="paper">
-      <h3>First, choose a skill to build from</h3>
-      <p>Scan a skill from the library or import your own. Scanning reads files without running them. Review medium-risk findings before including a source.</p>
-      <div className="toolbar"><button className="button" onClick={()=>s.go("library")}>Browse skills →</button>
-      <button className="chip" onClick={()=>s.go("scan")}>Import or review a scan</button></div>
-    </article>}
-    <div className="split reverse" hidden={!s.approved.length}>
+    <div className="split reverse">
       <div className="paper">
+        <small>01　YOUR DRAFT</small>
+        <h3>{active.length?"Combine "+active.length+" source"+(active.length===1?"":"s"):"Start from scratch"}</h3>
         <label>Folder name<input value={name} maxLength={60} onChange={e=>rename(e.target.value)}/></label>
         <label>Task<textarea value={a.task} onChange={e=>s.setAnswers({...a,task:e.target.value})}
           placeholder="Describe what the skill should accomplish."/></label>
         <label>What should it never do?<textarea value={a.rule} onChange={e=>s.setAnswers({...a,rule:e.target.value})}/></label>
+        <label>Expected output<input maxLength={500} value={a.output} placeholder="A checklist with priorities"
+          onChange={e=>s.setAnswers({...a,output:e.target.value})}/></label>
+        <label>How should the agent work?<textarea rows={4} maxLength={900}
+          placeholder="List any steps you want the agent to follow." value={a.workflow}
+          onChange={e=>s.setAnswers({...a,workflow:e.target.value})}/></label>
+        <div className="draft-note"><small>LIVE OUTLINE</small><h3>{name}/SKILL.md</h3>
+          <p>{a.task||"Describe a task to start your draft."}</p>
+          <p>{a.workflow||"Confirm inputs → complete task → verify result"}</p>
+          <b>{active.length} sources · {Object.values(picks).flat().length} licensed passages</b></div>
         {active.map(row=>{
           const ids=picks[row.report.hash];
           const parts=ranked(row,a);
@@ -74,12 +80,14 @@ export function Build({s}:Props){
         })}
         {active.length>1 && <label>When instructions overlap, which should take priority?
           <textarea value={decision} onChange={e=>decide(e.target.value)} placeholder="Prioritize the first workflow and use the second for review."/></label>}
-        {missing && <p>Choose at least one approved source to build.</p>}
+        {!active.length && <p>Only your instructions and the built-in planning workflow will be used.</p>}
         {active.length>5 && <p>Choose up to five sources.</p>}
         <button className="button" disabled={disabled} onClick={assemble}>{s.key?"Refine with OpenAI and scan":"Build and scan"}</button>
       </div>
+      <div><SourcePicker s={s}/>
       <aside className="dark">
-        <h3>Skills to combine</h3>
+        <h3>Included sources</h3>
+        {s.scans.filter(r=>!s.approved.includes(r)).map(r=><p key={r.ticket}>{r.name} · {r.report.score>=70?"Blocked":"Review required"}</p>)}
         {s.approved.map(row=><label key={row.ticket}>
           <input type="checkbox" checked={!skipped.includes(row.ticket)}
             onChange={e=>skip(e.target.checked?skipped.filter(t=>t!==row.ticket):[...skipped,row.ticket])}/>
@@ -87,7 +95,7 @@ export function Build({s}:Props){
         <button className="plain" onClick={()=>s.go("scan")}>Review findings or add another →</button>
         <p>For safety, we keep a scan available for one hour. After that, scan the source again before building. Your downloaded ZIP stays yours.</p>
         <p>Unverified terms or empty selections result in a citation only. If no workflows remain, the local task planner provides the base.</p>
-      </aside>
+      </aside></div>
     </div>
     {result && <div id="output">
       <h3>Last scanned build</h3>

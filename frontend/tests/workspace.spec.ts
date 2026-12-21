@@ -18,8 +18,8 @@ test("Complete a questionnaire and verify the scanned ZIP", async ({page})=>{
     await click("Next →");
   }
   await click("Find matches →");
-  await expect(workspace.locator("article:visible h3")).toHaveText("meeting-notes");
-  await click("Select skill");
+  await expect(workspace.locator(".match-card:visible h3").first()).toHaveText("meeting-notes");
+  await workspace.locator(".match-card:visible").first().getByText("Select skill").click();
   await click("Scan selected (1) →");
   await expect(workspace.getByText("Risk score · Low")).toBeVisible({timeout:30000});
   await click("Build with 1 →");

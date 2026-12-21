@@ -1,20 +1,7 @@
 import { useRef, useState } from "react";
 import { Book, Props, StudioState, Scan, api, risk } from "./state";
 
-function rank(book:Book,s:StudioState){
-  const words = new Set([s.answers.task,s.answers.focus,s.answers.output,s.answers.checks].join(" ").toLowerCase().split(/\W+/).filter(x=>x.length>3));
-  const text = (book.name+" "+book.description).toLowerCase();
-  const terms = [...words].filter(w=>text.includes(w));
-  const category = book.category===s.answers.goal;
-  const scan = s.scans.find(r=>r.name===book.name && r.source===book.source && (!book.url||book.id.startsWith("directory-")||book.url===r.url));
-  const score = (category?40:0)+terms.length*6+(book.source==="Original"?5:0)
-    -(book.id.startsWith("directory-")?3:0)
-    +(book.updated && Date.now()-Date.parse(book.updated)<180*86400000?2:0)
-    +(scan ? 8-scan.report.score:0);
-  const why = [category && book.category+" match", ...terms, book.source==="Original" && "Reusable workflow"]
-    .filter(Boolean).join(" · ") || "Available in "+book.route;
-  return {book,score,why,badge:scan ? risk(scan.report.score)+" risk":"Unscanned"};
-}
+import {rank, inspectBooks} from "./Matches";
 
 async function live(s:StudioState, collect:(rows:Book[])=>void){
   s.setLogs([]);
@@ -42,6 +29,7 @@ function color(name:string){
 }
 
 export function Library({s}:Props){
+  const pair=s.books.filter(b=>["openai-define-goal","anthropics-internal-comms"].includes(b.id));
   const [index,move]=useState(0);
   const [list,toggle]=useState(false);
   const [category,filter]=useState("");
@@ -85,19 +73,23 @@ export function Library({s}:Props){
     </div>
     <p>Online search shares search terms only. Your questionnaire stays in this tab until you build.</p>
     {!terms.length && !category && <section className="recipe">
-      <small>STARTER PAIR · WEEKLY UPDATE</small>
-      <h3>Try a two-skill workflow</h3>
+      <small>EXAMPLE　/　TWO SOURCES → ONE SKILL</small>
+      <h3>Create a weekly update writer</h3>
       <div className="duo"><b>01 · Define a goal<small>OpenAI</small></b><strong>+</strong>
         <b>02 · Internal communications<small>Anthropic</small></b></div>
-      <p>Pick the next milestone, then turn it into an update for your team.</p>
+      <p>Give it rough project notes. The first skill sets a measurable goal. The second formats a team update.</p>
+      <blockquote>“Checkout is live. Next goal: test with five customers by Friday.”</blockquote>
+      <button className="button" disabled={!!s.busy||pair.length!==2} onClick={()=>{
+        s.setSelected(pair);s.setAnswers({...s.answers,task:"Write a weekly project update and set a clear next goal."});
+        s.go("build");s.run("Scanning both sources…",()=>inspectBooks(s,pair))
+      }}>Scan both and start building →</button>
       <button className="chip" disabled={!!s.busy||!s.books.length} onClick={()=>{
-        const pair=s.books.filter(b=>["openai-define-goal","anthropics-internal-comms"].includes(b.id));
         if(pair.length!==2)return s.setError("The example needs both official library entries.");
         s.setSelected(pair);
         if(!s.answers.task)s.setAnswers({...s.answers,task:"Write a weekly project update and set a clear next goal."});
       }}>{["openai-define-goal","anthropics-internal-comms"].every(id=>s.selected.some(x=>x.id===id))?"✓ Pair selected":"Select this pair"}</button>
       <button className="plain" disabled={!s.selected.length} onClick={()=>document.querySelector(".selection")?.scrollIntoView({block:"center"})}>Review selection ({s.selected.length}) ↓</button>
-      <p>Selecting this pair replaces your selection. Scan both to check reuse rights.</p>
+      <p>Start building replaces your task and shortlist. Select this pair only changes the shortlist.</p>
     </section>}
     {s.logs.length>0 && <article className="paper discovery">
       <h3>Search preview · {found.length} matches</h3>
@@ -157,12 +149,7 @@ export function Library({s}:Props){
       {s.selected.map(b=><button className="chip" key={b.id} onClick={()=>select(b)}>{b.name} ×</button>)}
       <button className="button" disabled={!!s.busy || !s.selected.length} onClick={()=>s.run("Scanning selection…",async()=>{
         s.go("scan");
-        const failures=[];
-        for(const b of s.selected){
-          try { s.addScan(await api<Scan>("scan",{key:b.id,url:b.url||""})); }
-          catch(e){failures.push(b.name+": "+(e instanceof Error ? e.message:"Unavailable"))}
-        }
-        if(failures.length)throw Error(failures.join(" · "));
+        await inspectBooks(s,s.selected);
       })}>Scan selected ({s.selected.length}) →</button>
     </div>
   </>;

@@ -1,7 +1,11 @@
+import {useState} from "react";
+import {Matches} from "./Matches";
 import { Props, initial, Answers } from "./state";
 import { questions, follow, outcomes, stages, icons } from "./questions";
 
 export function Find({s}:Props) {
+  const [results,show]=useState(false);
+  if(results)return <Matches s={s} edit={()=>show(false)}/>;
   const {answers:a,step,setStep} = s;
   const [field,title,choices] = questions[step] || questions[0];
   const focus = follow[a.goal];
@@ -65,8 +69,9 @@ export function Find({s}:Props) {
         <button disabled={!step} onClick={()=>jump(step-1)}>← Back</button>
         <button className="button" onClick={()=>{
           if(!review) return jump(step+1);
-          s.setAnswers({...a,task:a.task==="Not sure"?"":a.task,rule:a.rule==="Not sure"?"":a.rule});
-          s.setQuery(""); s.go("library");
+          s.setAnswers({...a,task:!a.task.trim()||a.task==="Not sure"?suggestion:a.task,rule:a.rule==="Not sure"?"":a.rule});
+          s.setQuery("");s.setSelected([]);show(true);
+          requestAnimationFrame(()=>document.querySelector(".match-results")?.scrollIntoView({behavior:"instant"}));
         }}>{review?"Find matches →":"Next →"}</button>
       </div>
     </div>

@@ -51,9 +51,10 @@ def record_scan(item, files):
 
 
 class Build(BaseModel):
-    tickets: list[Text] = Field(min_length=1, max_length=5)
+    tickets: list[Text] = Field(default_factory=list, max_length=5)
     confirmed: list[Text] = Field(default_factory=list, max_length=5)
     name: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$", max_length=60)
+    workflow: Text = ""
     task: Text
     agent: Text = ""
     level: Text = ""
@@ -97,6 +98,8 @@ def compose(request, rows):
         if value:
             lines.append(f"- {title}: {value}")
     lines += ["", "## Workflow", "1. Confirm required inputs and clarify any missing facts."]
+    if request.workflow:
+        lines.extend(["", "### Custom steps", request.workflow, ""])
     workflows = [ORIGINALS[r["key"]][2] for r in rows if r["key"] in ORIGINALS]
     if not workflows and not any(r.get("selected") for r in rows):
         workflows = [ORIGINALS["task-planner"][2]]
@@ -135,6 +138,8 @@ def build(request, model=None):
         body = body.split("## Workflow")[0] + "## Workflow\n" + workflow + "\n\n## Checks\n" + body.rsplit("## Checks", 1)[1]
     # Never send third-party text to the model. Insert approved excerpts after model processing.
     sources = ["# Sources", ""]
+    if not rows:
+        sources.append("User instructions and the original CC0 task planner.")
     extras = {}
     extracts = []
     for index, row in enumerate(rows, 1):
