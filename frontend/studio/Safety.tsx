@@ -1,0 +1,80 @@
+import { useState } from "react";
+import { api, Props, Report, risk, Scan } from "./state";
+
+export function Verdict({report:r}:{report:Report}){
+  const [review,write]=useState("");
+  return <article className="paper">
+    <div className="gauge">
+      <svg viewBox="0 0 120 65" aria-hidden="true">
+        <path d="M6 58a54 54 0 0 1 108 0" />
+        <path d="M6 58a54 54 0 0 1 108 0" pathLength="100" strokeDasharray={r.score+" 100"}/>
+      </svg>
+      <strong>{r.score}</strong>
+    </div>
+    <h3>Risk score · {risk(r.score)}</h3>
+    <p>{new Date(r.scanned).toLocaleString()} · {r.files} files · {r.count} findings</p>
+    <p>{r.score>=70?"High risk. Blocked from building and export.":"A low score cannot guarantee safety."}</p>
+    {r.findings.map((f,i)=><p key={i}><b>{f.level} · {f.file}:{f.line||"?"}</b> {f.reason}</p>)}
+    <details><summary>How scoring works</summary>
+      <p>Higher means riskier. The strongest finding sets the base (0, 10, 30, 70 or 95).
+        Each extra finding adds 5 up to 20 extra, capped at 100.
+        Low 0–29, medium 30–69, high 70–100. Static checks only.</p>
+    </details>
+    {!!r.count && <details><summary>Flag a possible false positive</summary>
+      <textarea value={review} placeholder="Explain why the finding may be incorrect. Omit private details."
+        onChange={e=>write(e.target.value)}/>
+      <a className="plain" download="review-request.txt"
+        href={"data:text/plain;charset=utf-8,"+encodeURIComponent(r.hash+"\n"+r.scanned+"\n"+review)}>Save review request</a>
+      <p>Share this file with a reviewer. It cannot override the block.</p>
+    </details>}
+  </article>;
+}
+
+export function Safety({s}:Props){
+  const [url,change]=useState("");
+  const [note,setNote]=useState("");
+  const first=s.scans[0];
+  return <>
+    <h2>Safety check.</h2>
+    <p>Scan a public GitHub skill folder, SKILL.md or a single-skill ZIP. UTF-8 text only, up to 40 files and 512 KB.</p>
+    <div className="toolbar">
+      <input aria-label="Public GitHub folder" placeholder="https://github.com/owner/repo/tree/main/skill" value={url} onChange={e=>change(e.target.value)}/>
+      <button className="button" disabled={!url.trim()||!!s.busy} onClick={()=>s.run("Inspecting repository…",async()=>{
+        s.addScan(await api<Scan>("scan",{url}));setNote("");
+      })}>Scan link</button>
+      <input type="file" aria-label="Upload skill" accept=".zip,.md" disabled={!!s.busy} onChange={e=>{
+        const file=e.target.files?.[0]; if(!file)return;
+        e.target.value="";
+        s.run("Inspecting upload…",async()=>{
+          if(file.size>512000) throw Error("Upload exceeds 512 KB.");
+          const data=new FormData();data.append("file",file);
+          s.addScan(await api<Scan>("upload",data));setNote("");
+        });
+      }}/>
+    </div>
+    {first ? <div className="split reverse">
+      <div>
+        <h3>{first.name}</h3>
+        <Verdict key={first.ticket} report={first.report}/>
+        {s.key && <button className="plain" onClick={()=>s.run("Explaining findings…",async()=>{
+          setNote((await api<{text:string}>("model",{ticket:"",mode:"explain",text:JSON.stringify(first.report.findings).slice(0,4800)},s.key)).text);
+        })}>Send findings for AI explanation</button>}
+        {note && <p>{note}</p>}
+      </div>
+      <aside className="dark">
+        <h3>Scan history</h3>
+        <p>Remove any sources you don’t want in the build.</p>
+        {s.scans.map(row=><div key={row.ticket}>
+          <button className="line" onClick={()=>{setNote("");s.setScans([row,...s.scans.filter(x=>x!==row)])}}>
+            {row.name} · {risk(row.report.score)} ({row.report.score})</button>
+          {row.report.score>=30 && row.report.score<70 && <label>
+            <input type="checkbox" checked={s.accepted.includes(row.ticket)}
+              onChange={e=>s.setAccepted(e.target.checked?[...s.accepted,row.ticket]:s.accepted.filter(t=>t!==row.ticket))}/>
+            I accept this risk</label>}
+          <button className="plain" onClick={()=>{setNote("");s.setScans(s.scans.filter(x=>x!==row))}}>Remove</button>
+        </div>)}
+        <button className="button" disabled={!s.approved.length||!!s.busy} onClick={()=>s.go("build")}>Build with {s.approved.length} →</button>
+      </aside>
+    </div> : <button className="plain" onClick={()=>s.go("library")}>Choose from the library →</button>}
+  </>;
+}
