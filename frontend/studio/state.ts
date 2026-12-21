@@ -10,9 +10,10 @@ export type Report = {
   hash:string; score:number; count:number; scanned:string; files:number;
   findings:{file:string;line?:number;level:string;reason:string}[];
 };
-export type Scan = {ticket:string;name:string;source:string;license:string;report:Report;url?:string};
-export type Result = {task:string;rule:string;style:string;ticket:string;body:string;sources:string;report:Report};
-export const initial = {goal:"",task:"",agent:"",level:"",style:"",tools:"",rule:"",focus:""};
+export type Part = {id:string;title:string;text:string};
+export type Scan = {parts:Part[];ticket:string;name:string;source:string;license:string;report:Report;url?:string};
+export type Result = {attachments:string[];task:string;rule:string;style:string;ticket:string;body:string;sources:string;report:Report};
+export const initial = {audience:"",output:"",checks:"",goal:"",task:"",agent:"",level:"",style:"",tools:"",rule:"",focus:""};
 export type Answers = typeof initial;
 export function risk(score:number) {
   return score >= 70 ? "High" : score >= 30 ? "Medium" : "Low";
@@ -44,6 +45,7 @@ export function useStudio() {
   const [error,setError] = useState("");
   const [query,setQuery] = useState("");
   const [logs,setLogs] = useState<string[]>([]);
+  const [template,setTemplate] = useState("");
   const [step,setStep] = useState(0);
 
   async function run(label:string,job:()=>Promise<void>) {
@@ -58,7 +60,7 @@ export function useStudio() {
   const approved = scans.filter(s=>s.report.score < 30 ||
     (s.report.score < 70 && accepted.includes(s.ticket)));
   const addScan = (row:Scan)=>setScans(old=>[row,...old.filter(s=>s.report.hash!==row.report.hash)]);
-  return {answers,setAnswers,books,setBooks,selected,setSelected,scans,setScans,
+  return {template,setTemplate,answers,setAnswers,books,setBooks,selected,setSelected,scans,setScans,
     addScan,accepted,setAccepted,approved,result,setResult,key,setKey,busy,error,setError,
     run,query,setQuery,logs,setLogs,step,setStep};
 }
