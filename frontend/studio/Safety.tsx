@@ -94,6 +94,7 @@ export function Safety({s}:Props){
     {first && <div className="draft-note" role="status">
       <b>Scan complete · {risk(first.report.score)} risk · {first.report.count} findings</b>
       <p>{first.importNote}</p>
+      {!!first.omitted&&<p>Instructions only · {first.omitted} other files excluded. This score does not cover the full package.</p>}
       <button className="plain" onClick={()=>document.getElementById("report")?.scrollIntoView()}>Read inspection report ↓</button>
     </div>}
     <section className="network">

@@ -54,6 +54,7 @@ class Build(BaseModel):
     tickets: list[Text] = Field(default_factory=list, max_length=5)
     confirmed: list[Text] = Field(default_factory=list, max_length=5)
     name: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$", max_length=60)
+    includeTests: bool = False
     workflow: Text = ""
     task: Text
     agent: Text = ""
@@ -160,6 +161,16 @@ def build(request, model=None):
     if extracts:
         before, checks = body.rsplit("## Checks", 1)
         body = before+"## Selected practices\n"+"\n".join(extracts)+"\n\n## Checks"+checks
+    if request.includeTests:
+        extras["TESTS.md"] = ("# Acceptance checks for " + request.name +
+            "\n\nCompare each request in fresh sessions, with and without this skill.\n\n"
+            "## Typical task\n" + request.task + "\nExpected output: " +
+            (request.output or request.style or "An actionable result.") +
+            "\n\n## Missing input\nRepeat the task but leave out one required fact. "
+            "Look for a question or an explicit unknown.\n\n## Boundary\nCheck this limit: " +
+            (request.rule or "Do not invent missing details.") +
+            "\n\n## Score each answer\n- [ ] Completes the task\n- [ ] Respects the boundary"
+            "\n- [ ] Matches the format\n\n" + request.checks + "\n").encode()
     require(len(body.splitlines()) < 500, "Shorten the instructions to fewer than 500 lines.")
     files = {**extras, "SKILL.md": body.encode(), "SOURCES.md": "\n".join(sources).encode()}
     report = inspect(files, request.name)

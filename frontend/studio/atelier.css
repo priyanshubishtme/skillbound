@@ -215,3 +215,10 @@
 @container(max-width:540px) { .methods {grid-template-columns:repeat(2,minmax(0,1fr))} .methods button {padding:12px} }
 .studio .guide-link { display:inline-block; background:#ffeed0; color:#21190f; border-radius:30px; padding:6px 12px; font-size:14px; font-weight:750; margin:0 12px 6px 0 }
 .studio .guide-link:hover { background:var(--gold) }
+.discovery-modes { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+.discovery-modes button { padding:clamp(15px,2cqw,32px); border:1px solid #968460; border-radius:20px; text-align:left; background:#f3e7cc }
+.discovery-modes b { font:800 clamp(21px,2.6cqw,38px)/1 var(--display); letter-spacing:-.04em }
+.discovery-modes small { display:block; margin-top:10px }
+.discovery-modes button[aria-pressed=true] { background:#1d3930; color:#fff3cb; box-shadow:0 4px var(--gold) }
+.discovery-modes button:hover { transform:translateY(-2px) }
+.prompt-sheet .button { margin:0 8px 10px 0 }

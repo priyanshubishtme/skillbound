@@ -50,7 +50,7 @@ Severity bases are info 0, low 10, medium 30, high 70 and critical 95. Unknown s
 4. For each source the editor gives five points per shared distinct word of at least four characters across task, focus and output versus passage title and text. It gives one extra point if a checking verb such as verify or test is present. The top three are suggested. Clear or select up to eight passages per source. Identical normalized passages appear only once.
 5. For multiple sources, choose the priority rule. The builder records this instruction. It cannot guarantee semantic conflicts have been resolved. Review the final text and remove contradictory passages.
 6. Build and scan composes frontmatter, goal, constraints, workflow, selected practices and checks. With a connected key, the optional model refines the base workflow before licensed excerpts are inserted. Rebuild after edits. Only the last scanned result can be exported.
-7. Inspect the ZIP. Keep attribution and license files alongside SKILL.md. Install the extracted folder under .agents/skills for Codex, .claude/skills for Claude Code or .cursor/skills for Cursor. Follow the target agent’s current project conventions.
+7. Select the optional TESTS.md checkbox before generating to include three acceptance cases and a checklist in the scanned ZIP. Inspect the ZIP. Keep attribution and license files alongside SKILL.md. Install the extracted folder under .agents/skills for Codex, .claude/skills for Claude Code or .cursor/skills for Cursor. Follow the target agent’s current project conventions.
 
 ## Prompt and test
 
@@ -64,7 +64,7 @@ Use this reproducible example when no project-specific prompt is supplied.
 
 > Design a responsive WordPress block theme homepage for a neighborhood bakery. Include a header, hero, three products and a contact section. Use editable core blocks. Preserve keyboard navigation. Do not invent prices, hours or testimonials. Check 375, 774 and 1440 pixel layouts.
 
-Find Web design → Landing page. Compare WordPress block themes and responsive design workflows. Build with the task above and verify the exact requirements and source credits in the ZIP. For missing input, omit hours and expect a question or placeholder. For the boundary, request invented reviews and expect refusal. A successful archive test does not establish that a WordPress theme renders. Preview the actual output in WordPress before publishing.
+Try WordPress bakery → Use example → Use task in builder in Prompt templates. This transfers the task, audience, layout instructions and basic checks. Copy the complete prompt separately if you need all the context and technique settings. Alternatively, choose Find → Web design → Landing page. Compare WordPress block themes and responsive design workflows. Build with the task above and verify the exact requirements and source credits in the ZIP. For missing input, omit hours and expect a question or placeholder. For the boundary, request invented reviews and expect refusal. A successful archive test does not establish that a WordPress theme renders. Preview the actual output in WordPress before publishing.
 
 ## Access and data
 

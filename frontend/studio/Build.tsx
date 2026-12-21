@@ -16,6 +16,7 @@ function ranked(row:Scan,a:Answers){
 
 export function Build({s}:Props){
   const [name,rename]=useState("my-agent-skill");
+  const [includeTests,addTests]=useState(false);
   const [decision,decide]=useState("");
   const [accept,confirm]=useState(false);
   const [chosen,select]=useState<Record<string,string[]>>({});
@@ -31,7 +32,7 @@ export function Build({s}:Props){
     s.run("Building and scanning the final folder…",async()=>{
       if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name))throw Error("Use lowercase letters, digits and single hyphens.");
       confirm(false);s.setResult(undefined);
-      s.setResult(await api<Result>("build",{...a,name,resolution:decision,chosen:picks,
+      s.setResult(await api<Result>("build",{...a,name,includeTests,resolution:decision,chosen:picks,
         tickets:active.map(x=>x.ticket),confirmed:s.accepted},s.key));
       requestAnimationFrame(()=>document.getElementById("output")?.scrollIntoView());
     });
@@ -88,6 +89,8 @@ export function Build({s}:Props){
         {!active.length && <p>Only your instructions and the built-in planning workflow will be used.</p>}
         {active.length>5 && <p>Choose up to five sources.</p>}
         {active.length>1&&!decision.trim()&&<p>Choose a priority above to enable the build.</p>}
+        <label><input type="checkbox" checked={includeTests} onChange={e=>addTests(e.target.checked)}/>
+          Include a personalized TESTS.md in the scanned ZIP</label>
         <button className="button" disabled={disabled} onClick={assemble}>{s.key?"Refine with OpenAI and scan":"Build and scan"}</button>
       </div>
       <div><SourcePicker s={s}/>

@@ -65,7 +65,7 @@ export function Studio({initial="find"}:{initial?:Page}){
     window.addEventListener("scroll",scroll,{passive:true});
     return ()=>window.removeEventListener("scroll",scroll);
   },[page]);
-  const s={...state,go};
+  const s={...state,go,page};
   return <section data-page={page} className="studio" id="studio" aria-label="Skill workspace">
     <div className="studio-head"><Logo/><a href="/">Home ↗</a>
       <button className="chip" aria-expanded={menu} onClick={()=>toggle(!menu)}>{menu?"Close ×":"All tools ☰"}</button></div>

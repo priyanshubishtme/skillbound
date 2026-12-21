@@ -42,8 +42,7 @@ export function Settings({s}:Props){
           message(ids.length+" saved to your account.")
         })}>Save selection ({s.selected.length})</button>
         <button className="chip" disabled={!s.books.length} onClick={()=>s.run("Restoring selection…",async()=>{
-          const ids=await api<string[]>("shortlist");
-          const rows=s.books.filter(b=>ids.includes(b.id));
+          const rows=await api<import("./state").Book[]>("shortlist/books");
           if(!rows.length)return message("No saved skills available.");
           s.setSelected(rows);message("Restored "+rows.map(b=>b.name).join(", "))
         })}>Restore</button>
@@ -93,7 +92,7 @@ export function Settings({s}:Props){
       </section>
       <section className="paper"><small>03　DISCOVERY</small><h3>Public search</h3>
         <p>Search online shares your query. Provider tokens stay on the server.</p>
-        {session && <dl>{[["Local library",s.books.length+" skills"],["GitHub",session.github?"Token configured":"Public access"],
+        {session && <dl>{[["Featured shelf",s.books.length+" skills"],["GitHub",session.github?"Token configured":"Public access"],
           ["Vercel API",session.vercel?"Token configured":"Off"]].map(([name,value])=>
           <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>}
         <button className="chip" onClick={()=>s.go("library")}>Search skills →</button>
@@ -208,6 +207,7 @@ const samples=[
   "Build an illustrated cooking guide that guides a beginner from prep to serving.",
   "Create a compact developer reference with searchable examples for each endpoint.",
   "Design a launch page for a live music event, featuring a schedule and booking options.",
+  "Design a responsive WordPress block theme homepage for a neighborhood bakery. Include a header, hero, three products and a contact section. Use editable core blocks. Preserve keyboard navigation. Do not invent prices, hours or testimonials. Check 375, 774 and 1440 pixel layouts.",
   "Compare three product proposals. Map evidence to each claim, then list gaps and recommend a next step.",
   "Review my React checkout form. Explain validation errors, suggest the smallest change and include regression tests.",
   "Turn interview notes into a summary. Preserve direct quotes and flag uncertain statements."
@@ -222,6 +222,7 @@ const templates = [
   ["Illustrated steps","Web · Whiteboard","Connect numbered sketches with hand-drawn arrows. Reveal each step on entry and let readers jump directly to any step."],
   ["Documentation","Web · Reference","Arrange navigation, article and code samples in three columns. Move code inline on narrow screens and link headings."],
   ["Event poster","Web · Poster","Pair oversized lettering with one focal illustration. Keep the date, venue and ticket action visible before scrolling."],
+  ["WordPress bakery","Web · Block theme","Use a block theme with style.css, theme.json and templates/index.html. Load the theme stylesheet. Keep actions keyboard accessible and show placeholders for missing business details."],
   ["Evidence review","Research · Sources","Create a claim, source and confidence table. Distinguish evidence from inference."],
   ["Code review","Code · Tests","Prioritize reproducible bugs. Include path, impact, fix and regression test."],
   ["Interview digest","Writing · Summary","Group themes and outliers. Separate quotes from interpretation. Preserve uncertainty."],
@@ -238,8 +239,8 @@ export function Prompts({s}:Props){
     "Goal: "+(idea||"[What should visitors accomplish?]"),
     "Audience: "+(audience||"[Who will use it?]"),
     "Context and references: "+(references||"[Supply approved content and asset URLs.]"),
-    (index<9?"Layout and motion: ":"Method: ")+templates[index][2],
-    ...(index<9?["Suggested tokens: paper #ECE6C8, ink #0B0B0B, accent #D9B45B. Figtree 18px body, Bricolage Grotesque 800 titles. Use an 8px spacing scale.",
+    (index<10?"Layout and motion: ":"Method: ")+templates[index][2],
+    ...(index<10?["Suggested tokens: paper #ECE6C8, ink #0B0B0B, accent #D9B45B. Figtree 18px body, Bricolage Grotesque 800 titles. Use an 8px spacing scale.",
     "Content: confirm headlines and calls to action. Ask for missing facts. Avoid fabricated claims.",
     "Responsive: stack on phones below 768px. Disable pinning and replace motion with a static layout when reduced motion is requested.",
     "Acceptance: test 375px and 1440px, keyboard navigation, visible focus, AA contrast, loading, empty and failure states."]:["Acceptance: flag missing information, check every claim and respect source permissions."])
@@ -257,8 +258,8 @@ export function Prompts({s}:Props){
     </div>
     <div className="pair">
       <div className="paper" onChange={()=>set("")}>
-        <label>What do you want to make?<textarea value={idea} onChange={e=>write(e.target.value)}/></label>
-        <label>Who is it for?<input value={audience} onChange={e=>target(e.target.value)}/></label>
+        <label>What do you want to make?<textarea maxLength={900} value={idea} onChange={e=>write(e.target.value)}/></label>
+        <label>Who is it for?<input maxLength={500} value={audience} onChange={e=>target(e.target.value)}/></label>
         <label>Context and references<textarea value={references} onChange={e=>reference(e.target.value)}/></label>
         {s.key && <button className="button" disabled={!!s.busy} onClick={()=>s.run("Rewriting…",async()=>{
           set((await api<{text:string}>("model",{ticket:"",mode:"rewrite",text:draft},s.key)).text);
@@ -269,6 +270,11 @@ export function Prompts({s}:Props){
           const end=line.indexOf(":")+1;
           return <span key={i}><b>{line.slice(0,end)}</b>{line.slice(end)}{"\n\n"}</span>
         }))}</pre>
+        <button className="button" disabled={!idea.trim()} onClick={()=>{
+          s.setAnswers({...s.answers,task:idea.slice(0,900),goal:index<10?"Web design":s.answers.goal,
+            audience:audience.slice(0,500),workflow:templates[index][2],checks:index<10?"Verify mobile and desktop layouts, keyboard support and visible focus.":"Check claims against supplied sources."});
+          s.go("build")
+        }}>Use task in builder →</button>
         <button className="button" onClick={()=>{s.setTemplate(output||draft);s.go("brief")}}>Open in prompt editor →</button><a className="plain" download="design-prompt.txt"
         href={"data:text/plain;charset=utf-8,"+encodeURIComponent(output||draft)}>Save prompt ↓</a></div>
     </div>

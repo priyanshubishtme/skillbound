@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Book, Props, StudioState } from "./state";
+import { api, Book, Props, Scan, StudioState } from "./state";
 
 import {rank, inspectBooks} from "./Matches";
 
@@ -29,6 +29,10 @@ function color(name:string){
 }
 
 export function Library({s}:Props){
+  const [full,expand]=useState(false);
+  const [page,turn]=useState(0);
+  const [directory,load]=useState<{count:number,total:number,rows:Book[]}>();
+  const [notice,notify]=useState("");
   const pair=s.books.filter(b=>["openai-define-goal","anthropics-internal-comms"].includes(b.id));
   const [index,move]=useState(0);
   const [list,toggle]=useState(false);
@@ -37,13 +41,32 @@ export function Library({s}:Props){
   useEffect(()=>{
     if(!s.logs.length){setFound([]);move(0)}
   },[s.logs]);
+  useEffect(()=>{
+    if(s.page!=="library")return;
+    const abort=new AbortController();
+    notify("");load(undefined);
+    const timer=setTimeout(async()=>{
+      try{
+        const params=new URLSearchParams({q:s.query.trim(),category,offset:String(page*12)});
+        const res=await fetch("/api/directory?"+params,{signal:abort.signal});
+        if(!res.ok)throw Error();
+        const data=await res.json();
+        if(!abort.signal.aborted)load(data);
+      }catch{if(!abort.signal.aborted)notify("Directory unavailable. The featured shelf is still available.")}
+    },300);
+    return ()=>{clearTimeout(timer);abort.abort()};
+  },[s.page,page,s.query,category]);
+  function lookup(value:string){
+    s.setLogs([]);s.setQuery(value);move(0);turn(0);filter("");expand(true)
+  }
   const start=useRef(0);
   const dialog=useRef<HTMLDialogElement>(null);
   const terms=s.query.trim().toLowerCase().split(/[\s-]+/).filter(Boolean);
-  const rows=s.books.filter(b=>(!category||b.category===category) &&
+  const featured=s.books.filter(b=>(!category||b.category===category) &&
     (found.some(x=>x.hash===b.hash)||terms.every(term=>
       [b.name,b.category,b.description,b.source].join(" ").toLowerCase().includes(term))))
     .map(b=>rank(b,s)).sort((a,b)=>b.score-a.score);
+  const rows=full&&directory?directory.rows.map(b=>rank(b,s)):featured;
   const current=Math.min(index,Math.max(rows.length-1,0));
   const nearby=Array.from({length:Math.min(11,rows.length)},(_,i)=>{
     const d=rows.length>10 ? i-5 : i-current;
@@ -61,21 +84,36 @@ export function Library({s}:Props){
   function shift(delta:number){move(Math.min(rows.length-1,Math.max(0,current+delta)))}
   const offset=list?Math.floor(current/10)*10:Math.max(0,current-5);
   return <>
-    <h2>Explore {rows.length} {rows.length===1?"skill":"skills"}</h2>
+    <h2>Skill library</h2>
+    <div className="discovery-modes">
+      <button aria-pressed={!full} onClick={()=>{expand(false);move(0)}}><b>Featured shelf</b><small>{featured.length} in this view</small></button>
+      <button aria-pressed={full} onClick={()=>{expand(true);move(0)}}><b>Full directory</b><small>{directory?directory.count.toLocaleString("en-US")+" indexed":"Browse the catalog"}</small></button>
+    </div>
+    <div className="toolbar">
+      {["UI UX Pro Max","WordPress","Next.js","Python","Accessibility"].map(q=>
+        <button key={q} className="chip" onClick={()=>lookup(q.replace("Next.js","next"))}>{q}</button>)}
+    </div>
     <div className="toolbar">
       <input type="search" placeholder="Search skills" disabled={!!s.busy} aria-label="Search skills" maxLength={72}
-        value={s.query} onChange={e=>{setFound([]);s.setQuery(e.target.value);move(0);s.setLogs([])}}/>
-      <select aria-label="Filter category" value={category} onChange={e=>{filter(e.target.value);move(0)}}>
+        value={s.query} onChange={e=>{setFound([]);s.setQuery(e.target.value);move(0);turn(0);s.setLogs([])}}/>
+      <select aria-label="Filter category" value={category} onChange={e=>{filter(e.target.value);move(0);turn(0)}}>
         <option value="">All categories</option>
         {[...new Set(s.books.map(b=>b.category))].map(c=><option key={c}>{c}</option>)}
       </select>
       <button className="chip" onClick={()=>toggle(!list)}>{list?"Shelf view":"List view"}</button>
       <button className="chip" disabled={!!s.busy||s.query.trim().length<2}
-        onClick={()=>{move(0);filter("");setFound([]);s.run("Searching public sources…",()=>live(s,
-          matches=>setFound(old=>Array.from(new Map([...old,...matches].map(b=>[b.hash,b])).values()))))}}>Search online ↗</button>
+        onClick={()=>{move(0);filter("");expand(false);turn(0);setFound([]);s.run("Searching public sources…",()=>live(s,
+          matches=>setFound(old=>Array.from(new Map([...old,...matches].map(b=>[b.hash,b])).values()))))}}>Live discovery ↗</button>
     </div>
-    <p>Includes GitHub-backed listings from the skills.sh leaderboard. Online search shares search terms only. Your questionnaire stays in this tab until you build.</p>
-    {!terms.length && !category && <section className="recipe">
+    <p>Live discovery sends your search words to public providers. Browsing the indexed directory stays on this server.</p>
+    {notice&&<p>{notice}</p>}
+    {directory&&!full&&s.query&&<button className="plain" onClick={()=>{expand(true);move(0)}}>See {directory.total} matching directory entries →</button>}
+    {full&&directory&&<div className="actions">
+      <button className="chip" disabled={!page} onClick={()=>{turn(page-1);move(0)}}>← Previous 12</button>
+      <b>{directory.total?page*12+1:0}–{page*12+rows.length} of {directory.total}</b>
+      <button className="chip" disabled={(page+1)*12>=directory.total} onClick={()=>{turn(page+1);move(0)}}>Next 12 →</button>
+    </div>}
+    {!full && !terms.length && !category && <section className="recipe">
       <small>EXAMPLE　/　TWO SOURCES → ONE SKILL</small>
       <h3>Create a weekly update writer</h3>
       <div className="duo"><b>01 · Define a goal<small>OpenAI</small></b><strong>+</strong>
@@ -105,7 +143,7 @@ export function Library({s}:Props){
       </section>)}</div>
       <details><summary>Search activity</summary>{s.logs.map((log,i)=><p key={i}>{log}</p>)}</details>
     </article>}
-    {book ? <>
+    {full&&!directory&&!notice?<p>Loading directory…</p>:book ? <>
       {!list ? <div className="shelf" tabIndex={0} aria-label="Bookshelf. Use left and right arrows"
         onPointerDown={e=>{start.current=e.clientX}}
         onPointerUp={e=>{const d=start.current-e.clientX;if(Math.abs(d)>45)shift(Math.sign(d))}}
@@ -136,7 +174,14 @@ export function Library({s}:Props){
         <div className="toolbar">
           <button className="button" onClick={()=>select(book)}>{checked(book)?"Remove skill":"Select skill"}</button>
           <button className="plain" onClick={()=>dialog.current?.showModal()}>Read more</button>
+          {book.url&&<a className="plain" href={book.url} target="_blank" rel="noreferrer">Source ↗</a>}
         </div>
+        {book.url&&<details><summary>Large package? Check instructions only</summary>
+          <p>Scans SKILL.md and applicable license files. Other files, including scripts, are excluded from this verdict.</p>
+          <button className="chip" disabled={!!s.busy} onClick={()=>s.run("Checking instructions…",async()=>{
+            s.go("scan");s.addScan(await api<Scan>("scan",{key:book.id,url:book.url,instructions_only:true}))
+          })}>Check SKILL.md only</button>
+        </details>}
       </article>
       <dialog ref={dialog} className="paper">
         <button className="chip" onClick={()=>dialog.current?.close()}>Close ×</button>
@@ -147,7 +192,7 @@ export function Library({s}:Props){
         <p>{book.source==="Original"?"Markdown for Claude Code, Codex or Cursor":"Eligible passages can be reused after scanning the source and checking its license."}</p>
         {book.url && <a className="plain" href={book.url} target="_blank" rel="noreferrer">View source ↗</a>}
       </dialog>
-    </> : <p>No matches. Clear the filters or try a public search.</p>}
+    </> : <p>No matches here. Clear filters or try Live discovery.</p>}
     <div className="toolbar selection">
       {s.selected.map(b=><button className="chip" key={b.id} onClick={()=>select(b)}>{b.name} ×</button>)}
       <button className="button" disabled={!!s.busy || !s.selected.length} onClick={()=>s.run("Scanning selection…",async()=>{

@@ -9,11 +9,11 @@ separate PowerShell terminals. No token is needed for the core workflow.
 | --- | --- |
 | /guide | Matching formula, scanning, building, prompts and WordPress exercise |
 | /find | Questionnaire, ranked matches and selection |
-| /library | Ranked shelf, list and live discovery |
+| /library | Ranked shelf, paginated directory and live discovery |
 | /scan | Inspect a public GitHub folder, ZIP, local folder or SKILL.md |
 | /build | Create from scratch or blend approved sources, rescan and export |
 | /test | Three comparisons with manual or optional AI review |
-| /prompts | Twelve templates, ten techniques and four prompt layouts |
+| /prompts | Thirteen templates, ten techniques and four prompt layouts |
 | /brief | Prompt editor with full preview and ten fields |
 | /settings | Member login, saved shortlist and temporary OpenAI key |
 
