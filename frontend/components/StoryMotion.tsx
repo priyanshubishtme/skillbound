@@ -35,8 +35,19 @@ export function StoryMotion() {
       });
       cleanup = () => media.revert();
     }
-    void setup();
-    return () => { disposed = true; cleanup(); };
+    const screen = matchMedia(desktop);
+    const activate = () => {
+      if (!screen.matches) return;
+      screen.removeEventListener("change", activate);
+      void setup();
+    };
+    screen.addEventListener("change", activate);
+    activate();
+    return () => {
+      disposed = true;
+      screen.removeEventListener("change", activate);
+      cleanup();
+    };
   }, []);
   return null;
 }

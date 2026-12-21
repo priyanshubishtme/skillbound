@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
+import {loadAppearance} from "./Appearance";
 import { Arrow } from "./Identity";
 
 function RoundLink() {
@@ -17,8 +18,8 @@ function RoundLink() {
 }
 
 export function Hero() {
-  const [copy,set]=useState<{headline:string;intro:string;preview?:boolean}>();
-  useEffect(()=>{fetch("/api/appearance").then(r=>r.ok?r.json():undefined).then(set).catch(()=>{})},[]);
+  const [copy,set]=useState<{headline?:string;intro?:string;preview?:boolean}>();
+  useEffect(()=>{loadAppearance().then(data=>set(data??undefined)).catch(()=>{})},[]);
   return <section className="hero" aria-label="Introduction">
     <div className="headline">
       <h1>Find the right<br/>skill for your<br/>

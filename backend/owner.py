@@ -6,7 +6,6 @@ import secrets
 from time import monotonic
 
 import bcrypt
-import invitations
 from accounts import authenticate as member, principal
 from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
 from starlette.concurrency import run_in_threadpool
@@ -47,9 +46,6 @@ def install(app, limiter, local=False):
             if path == "/api/appearance" and token not in sessions:
                 # Never include saved prompt templates or admin settings in the demo.
                 return JSONResponse({"preview": True}, headers={"Cache-Control": "no-store"})
-        accepting = False
-        if not local and action in ("login", "signup"):
-            accepting = (await run_in_threadpool(invitations.status))["open"]
 
         def page(message="", code=200):
             nonce = secrets.token_urlsafe(24)
@@ -60,22 +56,10 @@ def install(app, limiter, local=False):
                 return JSONResponse({"detail":message}, code, headers=headers)
             template = LOGIN
             heading = "Create your account" if signup else "Welcome back."
-            intro = ("Open your invitation link or enter the code from the workspace owner." if signup
+            intro = ("Signup is by invitation only. Ask the owner for a link or enter your invitation code below." if signup
                      else "Sign in to access your skills, scans and saved shortlist.")
             switch = ('Already a member? <a href="/login">Sign in</a>' if signup
                       else 'Have an invitation? <a href="/signup">Sign up</a>')
-            if not accepting:
-                switch = 'New registrations are closed. <a href="/signup">How to join</a>'
-                if signup:
-                    heading = "Join Skillbound"
-                    intro = "Registration is closed. You need an invitation to create an account."
-                    before, _, rest = LOGIN.partition("<!--start-->")
-                    template = before + """
-                    <div class="closed"><b>How to get an invitation</b>
-                    <p>Ask the person who shared Skillbound with you for a new invite link.
-                    The workspace owner can create one in Admin → Member invitations.</p></div>
-                    <a class="primary" href="/login">Back to sign in <span>→</span></a>
-                    """ + rest.partition("<!--end-->")[2]
             extra = """<label>Invitation code<input type="password" name="invite" required autocomplete="off"></label>
                 <p>Use 3–32 letters, numbers, underscores or hyphens. The name owner is reserved.
                 Passwords need 15+ characters and at most 72 bytes.</p>""" if signup else ""
@@ -114,7 +98,7 @@ def install(app, limiter, local=False):
             else:
                 valid = await run_in_threadpool(member, name, password, signup, str(form.get("invite","")), not local)
             if not valid:
-                return page("Could not create account. Check the details or try another username." if signup
+                return page("Check your invitation code, password and username. If your link expired, ask the owner for a new one." if signup
                             else "Unable to sign in.", 403 if local else 401)
             sessions.pop(token, None)
             if len(sessions)>=128:

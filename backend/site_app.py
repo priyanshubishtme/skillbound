@@ -18,7 +18,7 @@ if os.getenv("RENDER_EXTERNAL_URL"):
         raise RuntimeError("Set DATABASE_URL before starting on Render.")
 
 from app import app, WindowLimit
-from owner import install
+from owner import PUBLIC_SITE, install
 
 ROOT = Path(os.environ["STUDIO_PUBLIC"]).resolve()
 if not os.environ.get("STUDIO_DEPLOYMENT"):
@@ -53,6 +53,8 @@ async def page_security(request: Request, call_next):
     response.headers["X-Frame-Options"] = "DENY"
     if name.startswith("_next/static/"):
         response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    elif response.status_code == 200 and request.url.path in PUBLIC_SITE - {"/"}:
+        response.headers["Cache-Control"] = "public, max-age=86400"
     return response
 
 

@@ -62,12 +62,14 @@ def test_invited_member(monkeypatch, tmp_path):
     c = TestClient(site, base_url=origin, follow_redirects=False, headers={"origin": origin})
     data = {"username":"reader", "password":"a long test password", "invite":"sample"*6}
     assert c.post("/signup", data=data).status_code == 401
-    closed = c.get("/signup").text
-    assert "Registration is closed" in closed and "<form " not in closed
-    assert 'href="/signup" aria-current="page"' in closed
-    assert 'href="/signup"' in c.get("/login").text
-    assert "How to get an invitation" in closed
-    assert "New registrations are closed" in c.get("/login").text
+    with monkeypatch.context() as guard:
+        def unexpected_read():
+            raise AssertionError("Account pages must load without a database connection")
+        guard.setattr("invitations.current", unexpected_read)
+        signup = c.get("/signup").text
+        assert "by invitation only" in signup and "Invitation code" in signup
+        assert 'href="/signup" aria-current="page"' in signup
+        assert 'href="/signup"' in c.get("/login").text
     monkeypatch.setenv("STUDIO_INVITE", data["invite"])
     assert "Invitation code" in c.get("/signup").text
     assert c.post("/signup", data={**data,"username":"owner"}).status_code == 401

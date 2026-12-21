@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TITLE · Skillbound</title>
+<link rel="preload" href="/auth-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/auth-body.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Display;src:url(/auth-display.woff2);font-weight:200 800;font-display:swap}
 @font-face{font-family:Body;src:url(/auth-body.woff2);font-weight:300 900;font-display:swap}
@@ -52,9 +54,7 @@ font-weight:760;color:inherit;font-size:18px;margin-top:26px;padding:13px 20px;w
 a{color:inherit;font-weight:700;text-underline-offset:3px}
 :focus-visible{outline:3px solid #1a6b9a;outline-offset:2px}
 [role=alert]:not(:empty){background:#ffe2cd;padding:12px;border-radius:10px;margin:12px 0}
-.closed{background:#f6f1dc;border-radius:16px;padding:22px;margin-top:26px}
-.closed b{display:block;margin-bottom:7px}
-.closed p{font-size:15px}
+.primary:disabled{cursor:progress;opacity:.78}
 @media(min-width:881px) and (max-height:780px){
 .layout{padding:28px 0}
 h2{margin-top:22px;font-size:clamp(54px,5vw,68px)}
@@ -93,7 +93,6 @@ form{margin-top:20px}
 <section>
 <nav aria-label="Account"><a href="/login" LOGIN_CURRENT>Sign in</a><a href="/signup" SIGNUP_CURRENT>Sign up</a></nav>
 <h1>HEADING</h1><p>INTRO</p><p role="alert">MESSAGE</p>
-<!--start-->
 <form action="ACTION" method="post">
 <label>Username<input name="username" autocomplete="username" required placeholder="USERNAME_HINT"></label>
 <div class="pass"><label>Password<input type="password" name="password" required autocomplete="PURPOSE" placeholder="Enter your password"></label>
@@ -102,9 +101,18 @@ EXTRA
 <button class="primary" type="submit">TITLE <span aria-hidden="true">→</span></button>
 </form>
 <p class="note">SWITCH</p>
-<!--end-->
 </section></div></main>
 <script nonce="NONCE">
+const form=document.querySelector("form");
+const submit=form.querySelector("[type=submit]");
+const original=[...submit.childNodes];
+form.addEventListener("submit",()=>{
+ submit.disabled=true;
+ submit.textContent=form.getAttribute("action")==="/login"?"Signing in…":"Creating account…";
+});
+window.addEventListener("pageshow",()=>{
+ if(submit.disabled){submit.disabled=false;submit.replaceChildren(...original);}
+});
 const steps=[
  ["atlas","01 / LIBRARY","A robot explores a library with a magnifying glass"],
  ["night","02 / SAFETY CHECK","A robot reviews a security dashboard"],
