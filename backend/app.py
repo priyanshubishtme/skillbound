@@ -1,0 +1,73 @@
+"""Local, single-worker API. No credential or repository access in Phase 1."""
+
+from collections import deque
+from math import ceil
+from time import monotonic
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+
+class WindowLimit:
+    """Bound both request volume and the number of tracked clients."""
+
+    def __init__(self, count=60, seconds=60, capacity=4096):
+        self.count = count
+        self.seconds = seconds
+        self.capacity = capacity
+        self.clients: dict[str, deque[float]] = {}
+
+    def retry_after(self, address: str, now: float) -> int:
+        cutoff = now - self.seconds
+        if address not in self.clients and len(self.clients) >= self.capacity:
+            self.clients = {
+                key: visits for key, visits in self.clients.items()
+                if visits[-1] > cutoff
+            }
+            if len(self.clients) >= self.capacity:
+                return self.seconds
+
+        visits = self.clients.setdefault(address, deque())
+        while visits and visits[0] <= cutoff:
+            visits.popleft()
+        if len(visits) >= self.count:
+            return ceil(visits[0] + self.seconds - now)
+        visits.append(now)
+        return 0
+
+
+def create_app(limit: WindowLimit | None = None) -> FastAPI:
+    app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+    requests = limit or WindowLimit()
+
+    @app.middleware("http")
+    async def protect(request: Request, call_next):
+        address = request.client.host if request.client else "unknown"
+        retry = requests.retry_after(address, monotonic())
+        if retry:
+            response = JSONResponse(
+                {"detail": "Too many requests. Try again later."},
+                status_code=429,
+                headers={"Retry-After": str(retry)},
+            )
+        elif request.method != "GET":
+            response = JSONResponse(
+                {"detail": "Read only."}, status_code=405, headers={"Allow": "GET"}
+            )
+        else:
+            response = await call_next(request)
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Content-Security-Policy"] = "default-src 'none'"
+        return response
+
+    @app.get("/health")
+    async def health():
+        return {"status": "ok"}
+
+    return app
+
+
+app = create_app()
