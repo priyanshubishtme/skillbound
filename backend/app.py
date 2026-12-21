@@ -122,6 +122,10 @@ def create_app(limit: WindowLimit | None = None) -> FastAPI:
     def saved(request: Request):
         return shortlist(user(request))
 
+    @app.get("/api/shortlist/books")
+    def saved_books(request: Request):
+        return [ITEMS[key] for key in shortlist(user(request)) if key in ITEMS]
+
     @app.post("/api/shortlist")
     def save(request: Request, selection: Selection):
         if any(key not in ITEMS for key in selection.ids):

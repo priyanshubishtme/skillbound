@@ -3,6 +3,7 @@ import json
 import re
 import subprocess
 import time
+from xml.etree import ElementTree
 from pathlib import Path
 from urllib.robotparser import RobotFileParser
 
@@ -23,6 +24,25 @@ def get(path, limit):
             if len(data) > limit:
                 raise ValueError("Directory response exceeds limit")
         return data.decode("utf8")
+
+
+def sitemap_links(robots):
+    index = "sitemap.xml"
+    if not robots.can_fetch(AGENT, URL+index):
+        raise RuntimeError("Sitemap unavailable")
+    links = set()
+    for loc in ElementTree.fromstring(get(index, 100000)).iterfind(".//{*}loc"):
+        url = loc.text or ""
+        path = url.removeprefix(URL)
+        if not re.fullmatch(r"sitemap-skills-\d+\.xml", path) or not robots.can_fetch(AGENT, url):
+            continue
+        time.sleep(1)
+        for item in ElementTree.fromstring(get(path, 5000000)).iterfind(".//{*}loc"):
+            value = (item.text or "").removeprefix(URL)
+            if (re.fullmatch(r"[\w-]{1,70}/[\w.-]{1,90}/[\w-]{1,100}", value, re.ASCII)
+                    and not value.startswith("site/") and value.split("/")[1] not in (".", "..")):
+                links.add(value)
+    return sorted(links)
 
 
 def refresh():
@@ -54,10 +74,18 @@ def refresh():
                     and not href.startswith("/site/") and href.split("/")[2] not in (".", "..")})
     if not links:
         raise ValueError("No directory links detected. Keeping previous snapshot.")
-    temp = OUTPUT.with_suffix(".tmp")
+    full = sitemap_links(robots)
+    if not full:
+        raise ValueError("Missing skills sitemap. Keeping previous snapshot.")
+    write_index(ROOT / "backend" / "sitemap.json", full)
+    write_index(OUTPUT, links)
+    print("Indexed", len(full), "sitemap and", len(links), "leaderboard links")
+
+
+def write_index(output, links):
+    temp = output.with_suffix(".tmp")
     temp.write_text(json.dumps(links)+"\n", encoding="utf8")
-    temp.replace(OUTPUT)
-    print("Indexed", len(links), "skill links")
+    temp.replace(output)
 
 
 if __name__ == "__main__":

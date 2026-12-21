@@ -25,11 +25,13 @@ An original with an exact category, one name token and one description term scor
 
 Use /library to browse spines, arrow through the shelf or switch to a list. Type to filter locally. Search online shares the entered query with public providers. Do not search for secrets. Review each result's source and search activity before selecting up to five.
 
-The cached index includes bundled workflows, pinned repository metadata and GitHub-backed skills.sh listings. The [refresh job](../../docs/deploy.md#refresh-discovery) runs separately from user searches. Live discovery streams cached results, GitHub code search with a server token or public repository search, the Vercel Labs Git tree via a shallow clone and optional authenticated skills.sh search. Failure of a provider leaves other results available. A directory link can change or fail to resolve. Import a specific public folder, Markdown file or ZIP as a fallback.
+The cached index includes bundled workflows, pinned repository metadata and GitHub-backed skills.sh listings. The [refresh job](../../docs/deploy.md#refresh-discovery) runs separately from user searches. Live discovery streams cached results, GitHub code search with a server token or public repository search, the Vercel Labs Git tree via a shallow clone and optional authenticated skills.sh search. Failure of a provider leaves other results available. Use the directory pages to browse beyond the featured shelf. A directory link can change or fail to resolve. Import a specific public folder, Markdown file or ZIP as a fallback.
 
 ## Scan and decide
 
 A GitHub repository link opens a folder chooser when needed. Paste a precise skill folder in Build. A single Markdown upload may have any .md or .markdown name. The scanner normalizes it to SKILL.md and supplies temporary frontmatter when necessary. This does not grant reuse rights. A folder or ZIP should contain one SKILL.md with name and description. Use UTF-8, up to 40 files, 128 KB each and 512 KB total. Exclude credentials and private material.
+
+For oversized repositories choose the instructions-only option on a library entry. Only SKILL.md and its applicable terms are requested for inspection. Excluded code, assets and other files have no safety verdict. Do not infer that the whole package is safe.
 
 SkillSpector runs without an LLM. Local rules inspect hidden text, credential handling, command execution and network behavior. Incomplete scans fail closed. A domain in text is not evidence of a connection. Map locations are illustrative. Activity totals describe only the current tab.
 

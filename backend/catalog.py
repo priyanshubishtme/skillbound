@@ -49,22 +49,23 @@ def inventory():
         for row in json.loads((ROOT / filename).read_text(encoding="utf8")):
             known.add((row["source"], row["name"]))
             yield row
-    for link in json.loads((ROOT / "directory.json").read_text(encoding="utf8")):
+    for link in dict.fromkeys(LEADERS + DIRECTORY):
         repo, name = link.rsplit("/", 1)
         if (repo, name) in known:
             continue
+        known.add((repo, name))
         fingerprint = digest(link.encode())
         category = next((group for group, words in (
-            ("Web design", "react|frontend|web-design|css|nextjs"),
+            ("Web design", "wp-block-themes|wp-patterns|ui-ux-pro-max|react|frontend|web-design|css|nextjs"),
             ("UI", "design|animation|ui-|typography"),
-            ("Coding", "testing|debug|review|python|typescript|git-|postgres"),
+            ("Coding", "^wp-|wordpress|testing|debug|review|python|typescript|git-|postgres"),
             ("Writing", "writing|docx|markdown|copywriting"),
             ("Marketing", "seo|marketing|campaign"),
             ("Data", "spreadsheet|xlsx|analytics")
         ) if re.search(words, name)), "Community")
         yield dict(id="directory-"+fingerprint, hash=fingerprint, source=repo,
-                   category=category, name=name, route="skills.sh leaderboard",
-                   description=f"{name.replace('-', ' ').capitalize()} from {repo}. Verify the repository and scan before use.",
+                   category=category, name=name, route="skills.sh directory",
+                   description=FEATURES.get(name, f"{name.replace('-', ' ').capitalize()} from {repo}. Verify the repository and scan before use."),
                    license="Verify upstream", url="https://skills.sh/"+link)
 
 
@@ -77,14 +78,45 @@ def database():
     return db
 
 
+FEATURES = {
+    "ui-ux-pro-max": "UI UX Pro Max · Explore design systems, colors, typography and layout patterns.",
+    "wp-block-themes": "Design a responsive WordPress block theme with editable templates, navigation and theme.json.",
+    "wp-block-development": "Build custom WordPress editor blocks and review block metadata.",
+    "wp-plugin-development": "Plan a WordPress plugin, hooks, permissions and testing.",
+    "wp-playground": "Run a WordPress blueprint in a temporary test environment.",
+    "wp-performance": "Measure WordPress site speed and investigate performance bottlenecks."
+}
+LEADERS = json.loads((ROOT / "directory.json").read_text(encoding="utf8"))
+DIRECTORY = json.loads((ROOT / "sitemap.json").read_text(encoding="utf8"))
 ITEMS = {row["id"]: row for row in inventory()}
+set_leaders = set(LEADERS)
+FEATURED = [row for row in ITEMS.values() if not row["id"].startswith("directory-")
+            or row["source"] in {"wordpress/agent-skills", "nextlevelbuilder/ui-ux-pro-max-skill"}
+            or row["source"]+"/"+row["name"] in set_leaders]
 INDEX = database()
 
 
 def search(query):
     words = re.findall(r"[\w]+", query)[:24]
     if not words:
-        return list(ITEMS.values())
-    rows = INDEX.execute("SELECT id FROM library WHERE library MATCH ? ORDER BY rank",
+        return FEATURED
+    rows = INDEX.execute("SELECT id FROM library WHERE library MATCH ? ORDER BY rank LIMIT 40",
                          (" OR ".join('"' + term + '"*' for term in words),))
     return [ITEMS[key] for key, in rows]
+
+
+def browse(query, offset=0, category=""):
+    terms = list(dict.fromkeys(re.findall(r"[a-z0-9]+", query.lower())))[:10]
+    where, params = [], []
+    if terms:
+        where.append("library MATCH ?")
+        params.append(" AND ".join('"'+term+'"*' for term in terms))
+    if category:
+        where.append("category = ?")
+        params.append(category)
+    clause = " WHERE "+" AND ".join(where) if where else ""
+    total = INDEX.execute("SELECT count(*) FROM library"+clause, params).fetchone()[0]
+    order = "rank, rowid" if terms else "rowid"
+    rows = INDEX.execute("SELECT id FROM library"+clause+" ORDER BY "+order+" LIMIT 12 OFFSET ?",
+                         [*params, offset])
+    return dict(total=total, count=len(ITEMS), rows=[ITEMS[key] for key, in rows])

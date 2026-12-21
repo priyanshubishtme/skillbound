@@ -47,7 +47,7 @@ def parse_link(link):
     repo, revision, path = match.groups()
     path = unquote(path or "").removesuffix("SKILL.md").rstrip("/")
     if path:
-        valid_path(path.replace("skills/.curated/", "skills/curated/", 1).replace("skills/.system/", "skills/system/", 1))
+        valid_path(re.sub(r"^\.(claude|agents|codex)/skills/", r"\1/skills/", path).replace("skills/.curated/", "skills/curated/", 1).replace("skills/.system/", "skills/system/", 1))
     require(revision not in (".", ".."), "Invalid revision.")
     return repo, revision or "HEAD", path
 
@@ -95,7 +95,7 @@ def resolve_directory(item):
     return f"https://github.com/{repo}/blob/{revision}/{paths[0]}"
 
 
-def fetch(key, link):
+def fetch(key, link, *, instructions_only=False):
     if key in ITEMS:
         item = ITEMS[key]
         if not item.get("url"):
@@ -107,6 +107,12 @@ def fetch(key, link):
     blobs = [i for i in entries if i["type"] != "tree" and i["path"].startswith(prefix)]
     require(any(i["path"] == prefix+"SKILL.md" for i in blobs),
             "Choose a folder containing SKILL.md, or upload the skill directly.")
+    omitted = 0
+    if instructions_only:
+        original_count = len(blobs)
+        blobs = [b for b in blobs if b["path"] == prefix+"SKILL.md" or
+                 LICENSE.fullmatch(b["path"][len(prefix):]) or NOTICE.fullmatch(b["path"][len(prefix):])]
+        omitted = original_count - len(blobs)
     require(len(blobs) <= 40 and all(i["mode"] in ("100644", "100755") and
             i["size"] <= 128000 for i in blobs) and sum(i["size"] for i in blobs) <= LIMIT,
             "Folder too large or includes links. Choose a smaller text-only skill.")
@@ -143,7 +149,7 @@ def fetch(key, link):
     validate(files)
     return dict(name=ITEMS[key]["name"] if key in ITEMS else (path or repo).split("/")[-1], source=repo,
                 url=f"https://github.com/{repo}/tree/{sha}/{path}" if path else f"https://github.com/{repo}/blob/{sha}/SKILL.md",
-                license="Link only"), files
+                license="Link only", omitted=omitted), files
 
 
 def event(message, rows=()):
@@ -236,7 +242,7 @@ def discover(query):
             return
     except Exception:
         yield event("Clone unavailable.")
-    yield event("Public leaderboard indexed offline with headless Chromium. Only GitHub-backed links are shown.")
+    yield event("Index includes public skills.sh sitemaps and a headless leaderboard snapshot.")
     if token := os.getenv("VERCEL_OIDC_TOKEN") or os.getenv("VERCEL_TOKEN"):
         try:
             data = json.loads(read("https://skills.sh/api/v1/skills/search", 300000,

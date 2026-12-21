@@ -9,7 +9,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from builder import Build, Text, authorize, build, export, record_scan
-from catalog import search
+from catalog import search, browse
 from discovery import discover, fetch, locate
 from models import client
 from safety import LIMIT, require, unpack, validate, valid_path
@@ -22,6 +22,12 @@ def library(q: str = Query("", max_length=120)):
     return search(q)
 
 
+@api.get("/directory")
+def directory(q: str = Query("", max_length=72), offset: int = Query(0, ge=0, le=1000000),
+              category: str = Query("", max_length=64)):
+    return browse(q, offset, category)
+
+
 @api.get("/live")
 def live(q: str = Query(min_length=2, max_length=72, pattern=r"^[a-zA-Z0-9 +.#_-]+$")):
     return StreamingResponse(discover(q), media_type="application/x-ndjson")
@@ -30,6 +36,7 @@ def live(q: str = Query(min_length=2, max_length=72, pattern=r"^[a-zA-Z0-9 +.#_-
 class Source(BaseModel):
     key: Text = ""
     url: Text = ""
+    instructions_only: bool = False
 
 
 @api.post("/locate")
@@ -43,10 +50,15 @@ def folders(source: Source):
 @api.post("/scan")
 def scan(source: Source):
     try:
-        item, files = fetch(source.key, source.url)
+        item, files = fetch(source.key, source.url, instructions_only=True) if source.instructions_only else fetch(source.key, source.url)
     except (httpx.HTTPError, ValueError, KeyError):
         raise HTTPException(502, "Could not retrieve this public skill. Try a ZIP instead.")
-    return record_scan(item, files)
+    if item.get("omitted"):
+        item["name"] += " (instructions only)"
+        item["url"] = item["url"].replace("/tree/", "/blob/").rstrip("/")
+        if not item["url"].endswith("/SKILL.md"):
+            item["url"] += "/SKILL.md"
+    return dict(record_scan(item, files), omitted=item.get("omitted", 0))
 
 
 @api.post("/upload")

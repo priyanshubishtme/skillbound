@@ -1,0 +1,32 @@
+{
+  "steps": [
+    {
+      "step": "mkdir",
+      "path": "/wordpress/wp-content/themes/loaf/templates"
+    },
+    {
+      "step": "writeFile",
+      "path": "/wordpress/wp-content/themes/loaf/style.css",
+      "data": "/*\nTheme Name: Loaf and Linen\nVersion: 1.0\n*/\nbody{margin:0;color:#38241a;background:#fbf4df;font:18px/1.55 system-ui}\n.wp-site-blocks{max-width:1220px;margin:auto;padding:3vw 5vw}\na{color:inherit;text-underline-offset:5px}\na:focus-visible{outline:4px solid #ab4718;outline-offset:6px}\nh1,h2,h3{font-family:Georgia,serif;line-height:1;margin:0}\nh1{font-size:clamp(44px,7vw,104px);font-weight:400;letter-spacing:-.04em}\nh2{font-size:clamp(34px,4vw,65px)}\nh3{font-size:32px}\n.mast{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}\n.mast p{margin:10px 0}\n.hero{background:#884025;color:#fff3cd;border-radius:28px;padding:clamp(24px,6vw,88px);margin:24px 0 40px}\n.hero p{font-size:14px;letter-spacing:.15em;margin:0 0 24px}\n.bakes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0 44px}\n.bake{border:1px solid;border-radius:22px;padding:24px;background:#f2d38b}\n.bake:nth-child(2){background:#e5b29b}.bake:nth-child(3){background:#d4dfba}\n.contact{border-top:2px solid;padding:24px 0}\n@media(max-width:800px){.bakes{grid-template-columns:1fr}.mast{font-size:16px}}"
+    },
+    {
+      "step": "writeFile",
+      "path": "/wordpress/wp-content/themes/loaf/templates/index.html",
+      "data": "<!-- wp:group {\"className\":\"mast\"} --><div class=\"wp-block-group mast\"><!-- wp:paragraph --><p><strong>Loaf &amp; Linen</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><a href=\"#bread\">Bakes</a>　<a href=\"#visit\">Visit</a></p><!-- /wp:paragraph --></div><!-- /wp:group -->\n<!-- wp:group {\"className\":\"hero\"} --><div class=\"wp-block-group hero\"><!-- wp:paragraph --><p>NEIGHBORHOOD BAKERY</p><!-- /wp:paragraph --><!-- wp:heading {\"level\":1} --><h1 class=\"wp-block-heading\">Good bread.<br>Close to home.</h1><!-- /wp:heading --></div><!-- /wp:group -->\n<!-- wp:heading {\"level\":2} --><h2 class=\"wp-block-heading\">Our bakes</h2><!-- /wp:heading -->\n<!-- wp:group {\"className\":\"bakes\",\"anchor\":\"bread\"} --><div id=\"bread\" class=\"wp-block-group bakes\"><!-- wp:group {\"className\":\"bake\"} --><div class=\"wp-block-group bake\"><!-- wp:paragraph --><p>01</p><!-- /wp:paragraph --><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Country loaf</h3><!-- /wp:heading --></div><!-- /wp:group -->\n<!-- wp:group {\"className\":\"bake\"} --><div class=\"wp-block-group bake\"><!-- wp:paragraph --><p>02</p><!-- /wp:paragraph --><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Seeded rye</h3><!-- /wp:heading --></div><!-- /wp:group -->\n<!-- wp:group {\"className\":\"bake\"} --><div class=\"wp-block-group bake\"><!-- wp:paragraph --><p>03</p><!-- /wp:paragraph --><!-- wp:heading {\"level\":3} --><h3 class=\"wp-block-heading\">Cinnamon bun</h3><!-- /wp:heading --></div><!-- /wp:group --></div><!-- /wp:group -->\n<!-- wp:group {\"className\":\"contact\",\"anchor\":\"visit\"} --><div id=\"visit\" class=\"wp-block-group contact\"><!-- wp:heading {\"level\":2} --><h2 class=\"wp-block-heading\">Come say hello</h2><!-- /wp:heading --><!-- wp:paragraph --><p>[Add address] · [Confirm hours] · [Add contact details]</p><!-- /wp:paragraph --></div><!-- /wp:group -->"
+    },
+    {
+      "step": "writeFile",
+      "path": "/wordpress/wp-content/themes/loaf/theme.json",
+      "data": "{\"version\":3,\"settings\":{\"appearanceTools\":true}}"
+    },
+    {
+      "step": "writeFile",
+      "path": "/wordpress/wp-content/themes/loaf/functions.php",
+      "data": "<?php\nadd_action('wp_enqueue_scripts', static function () {\n    wp_enqueue_style('loaf', get_stylesheet_uri(), array(), '1.0');\n});"
+    },
+    {
+      "step": "activateTheme",
+      "themeFolderName": "loaf"
+    }
+  ]
+}

@@ -37,3 +37,30 @@ def test_directory_links_resolve_only_unique_sources(monkeypatch):
     monkeypatch.setattr("discovery.read", lambda *_: b"---\nname: other\n---")
     with pytest.raises(HTTPException):
         resolve_directory(row)
+
+
+def test_index_coverage_and_pagination():
+    from catalog import browse
+    page = browse("wordpress")
+    assert page["total"] >= 20
+    assert len(page["rows"]) == 12
+    assert not {b["id"] for b in page["rows"]}.intersection(
+        b["id"] for b in browse("wordpress", 12)["rows"])
+    assert any(b["source"] == "nextlevelbuilder/ui-ux-pro-max-skill"
+               for b in browse("ui ux pro max")["rows"])
+    assert parse_link("https://github.com/o/r/tree/main/.claude/skills/demo")[2] == ".claude/skills/demo"
+
+
+def test_limited_scan_excludes_auxiliary_files(monkeypatch):
+    from discovery import fetch
+    raw = b"---\nname: sample\ndescription: A test.\n---\n"
+    files = [dict(type="blob", path="skills/demo/"+name, mode="100644", size=size)
+             for name,size in [("SKILL.md",len(raw)),("other.csv",900000)]]
+    monkeypatch.setattr("discovery.tree", lambda *_: ("abc", files))
+    monkeypatch.setattr("discovery.read", lambda *_: raw)
+    url = "https://github.com/o/r/tree/main/skills/demo"
+    with pytest.raises(HTTPException):
+        fetch("", url)
+    item, data = fetch("", url, instructions_only=True)
+    assert item["omitted"] == 1
+    assert list(data) == ["SKILL.md"]
