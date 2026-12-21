@@ -12,6 +12,7 @@ from dotenv import load_dotenv
 from fastapi import HTTPException
 
 from catalog import ITEMS, ROOT, original, search
+from reuse import LICENSE, NOTICE
 from safety import LIMIT, require, valid_path, validate
 
 load_dotenv(ROOT / ".env")
@@ -41,7 +42,7 @@ def parse_link(link):
     repo, revision, path = match.groups()
     path = unquote(path or "").removesuffix("SKILL.md").rstrip("/")
     if path:
-        valid_path(path)
+        valid_path(path.replace("skills/.curated/", "skills/curated/", 1).replace("skills/.system/", "skills/system/", 1))
     require(revision not in (".", ".."), "Invalid revision.")
     return repo, revision or "HEAD", path
 
@@ -80,6 +81,26 @@ def fetch(key, link):
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         files = validate(dict(pool.map(download, blobs)))
+    # Resolve nearest explicit terms at the same immutable revision.
+    inherited = not any(LICENSE.fullmatch(k) for k in files)
+    if path:
+        folders = path.split("/")
+        for depth in reversed(range(len(folders))):
+            parent = "/".join(folders[:depth])
+            start = parent+"/" if parent else ""
+            for entry in entries:
+                if not entry["path"].startswith(start):
+                    continue
+                leaf = entry["path"][len(start):]
+                if not ((inherited and LICENSE.fullmatch(leaf)) or NOTICE.fullmatch(leaf)):
+                    continue
+                require(entry["mode"] in ("100644", "100755") and entry["size"] <= 64000,
+                        "Cannot validate repository terms.")
+                key = leaf if LICENSE.fullmatch(leaf) else f"notice-{depth}-{leaf}"
+                files[key] = read(f"https://raw.githubusercontent.com/{repo}/{sha}/"+
+                                  quote(entry["path"]), entry["size"])
+            inherited = not any(LICENSE.fullmatch(k) for k in files)
+    validate(files)
     return dict(name=(path or repo).split("/")[-1], source=repo,
                 url=f"https://github.com/{repo}/tree/{sha}/{path}",
                 license="Link only"), files

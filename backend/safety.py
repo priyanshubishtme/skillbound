@@ -129,9 +129,10 @@ def inspect(files, name):
     findings = list(local_rules(files))
     for issue in report["issues"]:
         level = str(issue.get("severity", "high")).lower()
-        findings.append(dict(level=level, file=Path(str(issue.get("file_path") or "SKILL.md")).name,
-                             line=issue.get("line_number") or issue.get("line"),
-                             reason=str(issue.get("message") or issue.get("description")
+        location = issue.get("location") or {}
+        findings.append(dict(level=level, file=Path(str(location.get("file") or issue.get("file_path") or "SKILL.md")).name,
+                             line=location.get("start_line") or issue.get("line_number") or issue.get("line"),
+                             reason=str(issue.get("explanation") or issue.get("message") or issue.get("description")
                                         or issue.get("rule_id") or "Review flagged instruction.")[:320]))
     unique = list({json.dumps(f, sort_keys=True): f for f in findings}.values())
     weights = {"info": 0, "low": 10, "medium": 30, "high": 70, "critical": 95}
