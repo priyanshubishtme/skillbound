@@ -1,0 +1,98 @@
+.studio .quick-find {
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  padding:clamp(14px,2cqw,26px); background:linear-gradient(112deg,#ffe5a9,#f9efd4 60%,#d5eade);
+  border-radius:22px; margin:14px 0 24px; border:1px solid #bca170
+}
+.quick-find div { display:grid; margin-right:auto }
+.quick-find b { font:800 23px var(--display); letter-spacing:-.04em }
+.studio .quick-find input { flex:1 1 260px; margin:0; min-width:0 }
+.studio .quick-find small { flex-basis:100%; color:#514532; letter-spacing:0 }
+.studio .index-details { background:#e2ecde; border-radius:14px; padding:12px 16px; margin-block:12px }
+.rate-row { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; padding:10px 0 }
+.rate-row button[aria-pressed] { color:#895300; font-size:28px; padding:3px }
+.studio .rate-row small { color:#555045; letter-spacing:0 }
+.studio .flight-head { flex-wrap:wrap; gap:10px }
+.studio .flight-head [aria-pressed=true] { background:#193836; color:#fff }
+.studio .phishing strong { font-size:clamp(22px,2.4cqw,34px) }
+.studio .rotunda .hall-top { padding:12px 4%; justify-content:flex-start; gap:10px }
+.studio .rotunda .hall-top select { width:auto; max-width:100%; margin:0; padding:10px; border-color:#998f74; border-radius:30px; font-weight:700 }
+.hall-top small { margin-right:auto }
+.hall-top button[aria-pressed=true] { color:white; background:#342553 }
+.studio .rotunda>p:first-child { margin-bottom:2px }
+.studio .scene { min-height:125px; padding:clamp(18px,2.6cqw,40px); margin-bottom:20px }
+.studio .scene h1 { font-size:clamp(34px,4.4cqw,68px) }
+.studio .design-grid>* { min-width:0 }
+.studio .related>div { min-width:0; overflow-wrap:anywhere }
+.studio .related small { letter-spacing:.025em; color:#524132 }
+.studio .mock div { min-width:0; overflow-wrap:anywhere }
+.studio .mock p { max-height:220px; overflow:auto; white-space:pre-wrap }
+.studio .mock b { display:inline-block; max-width:100%; white-space:normal }
+.studio .document pre,.studio .workspace .preview p { overflow:auto; max-height:360px; overflow-wrap:anywhere }
+.studio .workspace .preview { align-self:start; border-radius:20px }
+.studio .workspace .editor .pair { grid-template-columns:1fr; gap:0 }
+.studio .workspace button { white-space:normal; max-width:100% }
+.studio .workspace .editor,.studio .workspace .preview,.studio .connections>* { min-width:0; overflow-wrap:anywhere }
+.studio .workspace label { margin-block:8px }
+.studio .templates,.studio .methods { display:flex; overflow-x:auto; gap:9px; scroll-snap-type:x proximity; padding:5px 2px 14px; flex-wrap:nowrap }
+.studio :is(.templates,.methods)>button { flex:0 0 min(210px,72%); scroll-snap-align:start; min-height:90px }
+.studio .tool-shortcuts { display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding-block:8px }
+.studio .tool-shortcuts button { background:#172f30; color:#fff; padding:10px 15px; font-weight:700; border-radius:32px }
+.studio .tool-shortcuts button:hover { background:#39304c }
+.studio .tool-shortcuts button+button { background:#f9d075; color:#241c13 }
+.studio .tool-shortcuts small { margin-right:auto; letter-spacing:.08em }
+.studio .status-strip>div { min-width:0 }
+.studio .connections dl>div { flex-wrap:wrap; gap:6px }
+.studio .connections dd { margin:0; overflow-wrap:anywhere }
+.studio .match-card .instructions { margin-top:0 }
+.studio .scenarios { margin-top:10px }
+.studio .split>*,.studio .pair>* { min-width:0 }
+.studio .method-note { overflow-wrap:anywhere }
+@container(max-width:720px){
+  .studio .rotunda .hall-top small {display:none}
+  .studio .rotunda .hall-top select { flex:1 0 100%; font-size:16px }
+  .studio .rotunda .hall-top button { flex:1; padding-inline:5px }
+  .studio .rotunda .room { height:65cqw }
+  .studio .rotunda .caption-row { gap:14px; padding-block:16px }
+  .studio .rotunda .hall-buttons { width:100% }
+  .studio .rotunda .hall-buttons button:last-child { flex:1 }
+  .studio .quick-find button { flex:1; font-size:14px; padding-inline:10px }
+  .studio .quick-find input { flex-basis:100% }
+  .studio .status-strip { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px }
+  .studio .status-strip>div { padding:14px; font-size:15px }
+  .studio .status-strip small { font-size:11px; letter-spacing:.03em }
+  .studio .workspace { display:flex; flex-direction:column; gap:12px }
+  .studio .workspace .progress { order:3 }
+  .studio .workspace .preview { width:100% }
+  .studio .workspace .editor { padding:14px }
+  .studio .workspace .examples { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .studio .workspace .examples button { font-size:13px; padding:9px 5px; min-width:0 }
+  .studio .workspace .editor fieldset button { font-size:14px; padding-inline:11px }
+  .studio .connections .paper { padding:18px }
+  .studio .document pre { max-height:250px }
+  .studio .tool-shortcuts small { flex-basis:100% }
+  .studio .tool-shortcuts button { font-size:14px }
+  .studio .collection-title h1 { line-height:1.05 }
+  .studio .toolbar>* { min-width:0; overflow-wrap:anywhere }
+}
+.studio .status-strip>div { grid-template-columns:minmax(0,1fr); overflow:hidden }
+.studio .status-strip progress { width:100%; min-width:0; height:10px }
+.studio .workspace .examples button { display:flex; flex-direction:column; gap:6px; line-height:1.2; justify-content:center; align-items:center }
+.studio .workspace .examples svg { flex:none; margin:0 }
+.studio .workspace .examples { grid-template-columns:repeat(auto-fit,minmax(min(105px,100%),1fr)) }
+.studio .brief>p .plain { display:inline; min-height:0; margin:0; padding:0 }
+.studio .tool-shortcuts button:disabled { opacity:.48 }
+.studio .related { flex-wrap:wrap }
+.studio .related>div { flex:1 1 130px }
+.studio .methods button small { display:block }
+@media(max-width:720px){
+  #studio .workspace .examples { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #studio .workspace .examples button { padding:10px 4px; font-size:14px }
+  #studio .workspace { display:flex; flex-direction:column; gap:10px }
+  #studio .workspace>.progress { order:3 }
+  #studio .workspace>* { width:100% }
+  #studio .workspace .editor { padding:14px }
+  #studio .workspace .examples button { overflow-wrap:normal }
+  #studio .workspace .preview { order:2 }
+  #studio .status-strip>div { padding:12px }
+  #studio .scene { margin-bottom:14px }
+}

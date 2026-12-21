@@ -1,3 +1,4 @@
+import {QuickSearch} from "./Discovery";
 import {useState} from "react";
 import {Matches} from "./Matches";
 import { Props, initial, Answers } from "./state";
@@ -25,7 +26,7 @@ export function Find({s}:Props) {
     "Build a fast mobile-first "+(a.focus.toLowerCase()||"site")+" with clear navigation and keyboard access." :
     a.focus==="Meeting notes" ? "Turn meeting notes into decisions and actions with owners and deadlines." :
     "Create "+(a.output.toLowerCase()||"a practical plan")+" for "+(a.focus||a.goal||"my task")+". Include examples and checks.";
-  return <div className="split">
+  return <>{step===0&&<QuickSearch s={s}/>}<div className="split">
     <aside>
       <h2>Your preferences</h2>
       <p>Pick what matters. Skip anything you’re unsure about.</p>
@@ -75,5 +76,5 @@ export function Find({s}:Props) {
         }}>{review?"Find matches →":"Next →"}</button>
       </div>
     </div>
-  </div>;
+  </div></>;
 }

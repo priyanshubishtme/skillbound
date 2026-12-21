@@ -11,7 +11,7 @@ function block(text:string,i:number){
   if(text.startsWith("|")){
     const [heading,,...rows]=text.split("\n").map(line=>line.split("|").slice(1,-1));
     return <table key={i}><thead><tr>{heading.map(cell=><th key={cell}>{cell}</th>)}</tr></thead>
-      <tbody>{rows.map(([label,value])=><tr key={label}><td>{label}</td><td>{value}</td></tr>)}</tbody></table>
+      <tbody>{rows.map(row=><tr key={row[0]}>{row.map((cell,n)=><td key={n}>{cell}</td>)}</tr>)}</tbody></table>
   }
   if(text.startsWith("> "))return <blockquote key={i}>{text.slice(2)}</blockquote>;
   if(text.startsWith("- ")||text.startsWith("1. ")){
@@ -31,12 +31,13 @@ export default function Guide(){
     return {title,blocks:body.join("\n").trim().split("\n\n")};
   });
   return <main className="handbook">
-    <div className="guide-top"><Logo/><a href="/">Home ↗</a></div>
+    <div className="guide-top"><Logo/><a href="/library">Library</a><a href={brand.repository+"#readme"} target="_blank" rel="noreferrer">Docs ↗</a></div>
     <div className="guide-cover"><small>FIELD GUIDE　 /　01–06</small>
       <h1>From idea<br/>to skill.</h1>
       <p>Start with a file you want to check or a task you want to automate.</p>
       <div><a href="/scan">Check a file ↗</a><a href="/build">Start a build ↗</a></div>
     </div>
+    <div className="jump-index">{chapters.map(({title},i)=><a key={title} href={"#chapter-"+i}>{i+1} · {title}</a>)}</div>
     <div className="reading">
       <aside><b>In this guide</b>{chapters.map(({title},i)=>
         <a href={"#chapter-"+i} key={title}>0{i+1}　{title}</a>)}

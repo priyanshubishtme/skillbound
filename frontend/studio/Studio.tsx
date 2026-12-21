@@ -15,6 +15,7 @@ import "../components/brief.css";
 import "./studio.css";
 import "./shelf.css";
 import "./atelier.css";
+import "./workshop.css";
 import { Logo } from "../components/Identity";
 import { Brief } from "../components/Brief";
 

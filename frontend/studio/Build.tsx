@@ -43,13 +43,19 @@ export function Build({s}:Props){
   }
   return <>
     <h2>Build an installable skill</h2>
-    <p>Write your own steps or add sources below. Build and scan creates a checked SKILL.md, source credits and a downloadable ZIP.</p>
+    <div className="toolbar">
+      <button className="button" disabled={disabled} onClick={assemble}>{s.key?"Refine draft and check →":"Generate checked ZIP →"}</button>
+      <button className="chip" onClick={()=>document.querySelector(".picker")?.scrollIntoView()}>Add inputs ↓</button>
+      {result&&<button className="chip" onClick={()=>document.getElementById("output")?.scrollIntoView()}>Review last output ↓</button>}
+      <details><summary>What gets built?</summary><p>Your task, rules and selected steps become SKILL.md. The builder records credits, checks the resulting folder and offers the ZIP after review.</p></details>
+    </div>
     <div className="status-strip">
       <div><small>01　TASK</small><b>{a.task.trim()?"Draft ready":"Describe your goal"}</b></div>
       <div><small>02　INPUTS</small><b>{active.length?active.map(r=>r.name).join(" + "):"Your instructions"}</b></div>
       <div><small>03　COMPOSE</small><b>{active.length>1&&!decision.trim()?"Set priority":fresh?"Scanned":disabled?"Drafting":"Ready to build"}</b></div>
       <div><small>04　RESULT</small><b>{fresh?result.report.score>=70?"Blocked":result.report.score>=30?"Review risk":"Download or test":result?"Previous version":"Awaiting build"}</b></div>
     </div>
+    {disabled&&!s.busy&&<p role="note">{!a.task.trim()?"Describe your task to enable generation.":active.length>5?"Deselect sources until five remain.":"Choose which workflow takes priority."}</p>}
     {!a.task&&<div className="toolbar">
       <button className="chip" onClick={()=>{rename("bakery-block-theme");addTests(true);s.setAnswers({...a,task:"Create a responsive WordPress bakery block theme with editable core blocks.",workflow:"Include style.css, theme.json and templates/index.html. Add the hero, three products and contact block.",checks:"Check keyboard controls and widths of 375, 774 and 1440 pixels.",output:"Block theme files"})}}>Start WordPress example</button>
       <button className="chip" onClick={()=>s.go("research")}>Start from a research plan →</button>

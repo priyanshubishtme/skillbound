@@ -34,7 +34,11 @@ export function Design({s}:Props){
   const rgb=accent.match(/[0-9a-f]{2}/gi)!.map(v=>parseInt(v,16)/255).map(c=>c<.04045?c/12.92:((c+.055)/1.055)**2.4);
   const luminance=rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
   return <>
-    <h2>Design with your words.</h2>
+    <div className="tool-shortcuts">
+      <small>DESIGN WITH YOUR WORDS</small>
+      <button onClick={()=>document.querySelector(".mock")?.scrollIntoView({block:"center"})}>View layout ↓</button>
+      <button onClick={()=>document.getElementById("design-file")?.scrollIntoView()}>Preview & export ↓</button>
+    </div>
     <p>Describe the interface and paste your exact copy. Download a design brief for your agent. Everything stays in this tab.</p>
     <div className="design-grid">
       <section className="paper">
@@ -74,6 +78,7 @@ export function Design({s}:Props){
         </div>
       </section>
     </div>
+    <div id="design-file"/>
     <DocumentExport name="design-brief" data={data} markdown={markdown} ready={ready}/>
   </>
 }

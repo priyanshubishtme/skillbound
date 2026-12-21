@@ -2,8 +2,29 @@
 
 [Workshop guide](frontend/config/workshop.md) · [Deploy privately with Docker and HTTPS](docs/deploy.md) · [Manual tests](docs/manual-tests.md)
 
-Build a reusable Markdown skill for an AI agent. Start both services below in
-separate PowerShell terminals. No token is needed for the core workflow.
+Build and inspect reusable skills from goals and approved sources. The library has indexed search, live discovery, ratings and a local skills.sh snapshot refresh. Find offers both guided matches and direct keyword search.
+
+![Skillbound homepage and illustrated workflow](docs/screens/welcome.jpg)
+
+## Screenshots
+
+| Research templates | Full world phishing map |
+|---|---|
+| ![WebGL gallery of illustrated research plans](docs/screens/research.jpg) | ![World map and country selection](docs/screens/phishing.jpg) |
+
+| Skill directory | Design brief |
+|---|---|
+| ![Indexed skills and discovery controls](docs/screens/library.jpg) | ![Rendered web design brief](docs/screens/design.jpg) |
+
+[Phone layout](docs/screens/mobile.jpg)
+
+## Use the project
+
+Start both services below in separate PowerShell terminals. No token is needed for the core workflow. Begin in Find. Use **Search index** to search the current snapshot or **Find online** to share the query with public search providers. In Library select an item to rate it for yourself, save a portable selection or inspect it. Continue in Scan for a safety report. Build turns your task and selected sources into a reviewed SKILL.md and ZIP. Test compares and scores answers against your criteria. Research starts with an editable evidence plan, and Prompt templates creates a prompt for an agent.
+
+**Library → skills.sh · Headless import → Refresh skills.sh index** updates the local snapshot. This release includes 19,996 sitemap links and 165 leaderboard links. After combining sources and removing duplicates, 20,059 listings are indexed, including 328 research listings. Live discovery streams public search results. Save results JSON exports the matches. Personal ratings stay in this browser profile.
+
+Recreate these screenshots with `node capture.mjs` from frontend while the preview runs on port 3091.
 
 | Route | Purpose |
 | --- | --- |
@@ -14,8 +35,8 @@ separate PowerShell terminals. No token is needed for the core workflow.
 | /build | Create from scratch or blend approved sources, rescan and export |
 | /test | Three comparisons with manual or optional AI review |
 | /design | Live design brief with copy, visual settings and JSON or Markdown download |
-| /research | Illustrated research topics, directory matches, plan exports and skill generation |
-| /prompts | Curved gallery with thirteen templates, ten techniques and four prompt layouts |
+| /research | Eighteen illustrated topics and 34 pinned GitHub workflows, plan exports and skill generation |
+| /prompts | Curved gallery with thirteen templates, sixteen techniques and four prompt layouts |
 | /brief | Prompt editor with full preview and ten fields |
 | /settings | Member login, saved shortlist and temporary OpenAI key |
 
@@ -79,7 +100,7 @@ in backend/.env only. See backend/.env.example for names. Use read-only access.
 Refresh the official metadata with backend/refresh.py and restart the API.
 The SQLite full-text index is built from the bundled snapshot at startup. The featured shelf and directory are separate views. The featured subset loads with the workspace. GET /api/directory?q=wordpress&offset=0 returns up to 12 entries. GET /api/live?q=wordpress streams provider updates. See [skills.sh terms](https://www.skills.sh/terms) and [API reference](https://www.skills.sh/docs/api). The versioned API uses a server-side Vercel OIDC token. The public GitHub repository fallback also works without a token.
 
-The [research collection](backend/research.json) supplies twelve original plans and reusable workflows. The Research category combines originals, curated entries and [directory links](backend/research_links.json). Match counts change as the snapshot refreshes. A link does not imply permission to reuse a skill.
+The [research collection](backend/research.json) supplies eighteen original plans. Thirty-four revision-pinned research and related workflows are listed in [research_github.json](backend/research_github.json). The Research category combines originals, curated entries and [directory links](backend/research_links.json). Match counts change as the snapshot refreshes. A link does not imply permission to reuse a skill.
 
 The [WordPress example](docs/manual-tests.md#wordpress-playground) includes a reproducible block theme blueprint and browser renders. Use Prompt templates → WordPress bakery → Use example → Use task in builder to create the related agent skill. Check Include a personalized TESTS.md to package a test plan.
 
@@ -125,6 +146,6 @@ The [workshop guide](frontend/config/workshop.md) is also available at /guide. T
 
 POST /api/instructions resolves a source through the bounded importer and checks the reuse grant. Originals download as Markdown. Supported external sources include only instructions, source attribution and notices. This path does not run SkillSpector, authorize any build or include scripts. Treat the text as untrusted. POST /api/scan and the final build check remain separate.
 
-The Scan map uses the ten highest national shares in [Kaspersky’s 2024 phishing encounter table](https://securelist.com/spam-and-phishing-report-2024/115536/). It measures encounters among that provider’s users. Dots are country markers. Nothing is geolocated from a scan. The table is a fixed snapshot independent of file scores.
+The [country explorer](docs/phishing.md) includes 249 selectable country and territory codes, the full world map, country search and the exact 2025 and 2024 tables from Kaspersky. Those reports publish a top ten only. Other values are explicitly marked unpublished. Coordinates are from the MIT-licensed [world-country centroids dataset](https://github.com/gavinr/world-countries-centroids).
 
 Run browser tests serially against the local preview with one worker. When exercising live sources, allow the API rate window to reset between groups of tests. Keep the same limits in production.

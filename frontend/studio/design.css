@@ -25,3 +25,4 @@
 .related small { display:block; margin-block:5px }
 .related button,.related a { text-decoration:underline; margin-right:15px; font-weight:650 }
 @container(min-width:1081px){.studio .tabs a{padding-inline:.68cqw;font-size:clamp(13px,1.04cqw,20px)}}
+.connections-scroll { max-height:480px; overflow:auto; padding-right:6px; overscroll-behavior:contain }

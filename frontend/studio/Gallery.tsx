@@ -18,7 +18,7 @@ export function Gallery({labels,active,select,open,title,offset=0}:Props){
   const scene=useRef<ReturnType<typeof import("./museum").createRoom>|null>(null);
   const [ready,setReady]=useState(false);
   function enter(){
-    zoom(true);
+    roll(false);zoom(true);
     if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
       room.current?.animate([{transform:"scale(1)"},{transform:"scale(1.15)"}],{duration:350,easing:"ease-in-out"})
     }
@@ -47,14 +47,30 @@ export function Gallery({labels,active,select,open,title,offset=0}:Props){
   const origin=useRef<number|null>(null);
   const dragged=useRef(false);
   const lastWheel=useRef(0);
+  const selection=useRef(select);
+  useEffect(()=>{selection.current=select},[select]);
+  const [rolling,roll]=useState(false);
+  const [hover,pause]=useState(false);
   const total=labels.length;
+  useEffect(()=>{
+    if(!rolling||hover||flat||drag||focus||!room.current?.clientWidth)return;
+    const timer=window.setTimeout(()=>{
+      if(!document.hidden&&room.current?.clientWidth)selection.current((active+1)%total);
+      else roll(false)
+    },3600);
+    return ()=>clearTimeout(timer)
+  },[rolling,hover,flat,drag,focus,active,total]);
   const wrap=(i:number)=>(i%total+total)%total;
-  function turn(delta:number){zoom(false);select(wrap(active+delta))}
+  function turn(delta:number){roll(false);zoom(false);select(wrap(active+delta))}
   return <section className="rotunda" aria-label={title}>
     <p style={{paddingTop:18}}>{offset?"Start with a question. Download an evidence plan or turn it into a reusable skill.":"Choose a task, customize the instructions and download a prompt to use in your AI chat."}</p>
     <div className="hall-top">
       <small>{offset?"RESEARCH PLANS":"PROMPT TEMPLATES"}　/　{total}</small>
-      <button onClick={()=>toggle(!flat)}>{flat?"3D gallery":"Grid view"}　{flat?"◉":"▦"}</button>
+      <select aria-label="Select a print" value={active} onChange={e=>{roll(false);zoom(false);select(+e.target.value)}}>
+        {labels.map((label,i)=><option key={label} value={i}>{label}</option>)}
+      </select>
+      {!flat&&<button aria-pressed={rolling} onClick={()=>{zoom(false);roll(!rolling)}}>{rolling?"Pause tour":"Play tour ▷"}</button>}
+      <button onClick={()=>{roll(false);toggle(!flat)}}>{flat?"3D gallery":"Grid view"}　{flat?"◉":"▦"}</button>
     </div>
     {flat?<div className="flat-art">{labels.map((label,i)=>
       <button key={label} aria-pressed={i===active} onClick={()=>{select(i);enter()}}>
@@ -65,7 +81,8 @@ export function Gallery({labels,active,select,open,title,offset=0}:Props){
         if(["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();turn(e.key==="ArrowRight"?1:-1)}
         if(e.key==="Enter"&&e.target===e.currentTarget)enter()
       }}
-      onPointerDown={e=>{if(!e.isPrimary||e.button!==0)return;origin.current=e.clientX;dragged.current=false}}
+      onMouseEnter={()=>pause(true)} onMouseLeave={()=>pause(false)}
+      onPointerDown={e=>{roll(false);if(!e.isPrimary||e.button!==0)return;origin.current=e.clientX;dragged.current=false}}
       onPointerMove={e=>{
         if(origin.current===null||!e.isPrimary)return;
         const diff=e.clientX-origin.current;
@@ -100,6 +117,6 @@ export function Gallery({labels,active,select,open,title,offset=0}:Props){
         <button onClick={enter}>Open print ↗</button>
       </div>
     </div>
-    {!flat&&<p>Drag, swipe or use the arrow keys. Open a print to customize it.</p>}
+    {!flat&&<p>Drag, swipe or use arrow keys. Play tour rotates the room and pauses on hover.</p>}
   </section>
 }

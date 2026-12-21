@@ -28,3 +28,18 @@
   .reading aside { position:static; margin:12px 0 32px; gap:4px }
   .guide-cover { background-position:35%; background-color:#10251855; background-blend-mode:normal,multiply }
 }
+.guide-top { flex-wrap:wrap; gap:14px }
+.guide-top a:first-child { margin-right:auto }
+.jump-index { display:none }
+.reading table { table-layout:fixed; overflow-wrap:anywhere }
+.reading section { min-width:0 }
+.reading>div { min-width:0 }
+@container(max-width:760px){
+  .guide-top { gap:9px; font-size:14px }
+  .guide-top .logo { font-size:20px }
+  .jump-index { display:grid; grid-template-columns:1fr 1fr; gap:6px; padding-block:16px }
+  .jump-index a { padding:11px; border-radius:12px; background:#f1e7c7; font-weight:650; font-size:14px }
+  .reading aside>:not([download]) {display:none}
+  .reading td,.reading th { padding:8px; font-size:15px }
+  .guide-cover { min-height:0; padding:22px }
+}

@@ -10,7 +10,13 @@ const methods=[
   ["Route by intent","Classify → choose → act","Classify the request as create, revise or evaluate. For create, produce a draft. For revise, preserve facts and describe changes. For evaluate, rank issues with evidence. If ambiguous, ask one question first.","Triage incoming requests for an editorial team."],
   ["Clarify first","Questions → confirmation → answer","Ask up to three questions about missing constraints. Wait for answers when a missing detail would change the outcome. State assumptions before proceeding.","Scope a web redesign with a limited budget and unknown audience."],
   ["Evidence check","Claim → source → verdict","Extract claims, match each to supplied evidence, and label each supported, contradicted or unknown. Cite source locations. Remove unsupported claims from the deliverable.","Check a product comparison against supplier specifications."],
-  ["Tool loop","Plan → act → observe","Use only explicitly authorized tools. For each step specify its expected result, inspect the actual result and decide whether to continue. Stop at the round limit, on failure, or before any irreversible action. Report what was actually done.","Check a documentation site for broken links and group failures by page."]
+  ["Tool loop","Plan → act → observe","Use only explicitly authorized tools. For each step specify its expected result, inspect the actual result and decide whether to continue. Stop at the round limit, on failure, or before any irreversible action. Report what was actually done.","Check a documentation site for broken links and group failures by page."],
+  ["Source ledger","Claim → excerpt → confidence","Assign each source an ID. Match every conclusion to an exact source location. For conflicting evidence, show both excerpts and what would resolve the disagreement.","Check whether a product launch announcement matches the technical notes."],
+  ["Decision matrix","Criteria → weights → sensitivity","Define mutually exclusive criteria, ask for missing weights, and score only documented evidence. Recalculate after changing the largest weight. State when the preferred option changes.","Select a website platform for a small editorial team."],
+  ["Acceptance tests","Given → when → then","Write observable preconditions, user actions and expected results. Include one happy path, missing data, invalid input and keyboard-only navigation. Separate executed checks from proposed checks.","Check an accessible mobile checkout."],
+  ["Example boundaries","Include → exclude → classify","Define inclusion and exclusion rules. Show one borderline case and explain the decision. Keep ambiguous inputs in a review queue.","Triage interview feedback into themes."],
+  ["Revision brief","Preserve → improve → verify","List the facts and constraints that must stay fixed. Revise only the requested sections. Compare against the original and identify unresolved questions.","Rewrite help documentation without changing the product behavior."],
+  ["Data audit","Inspect → reconcile → summarize","Profile field types and missing values, reconcile totals and report anomalies. Preserve the raw input. Give a reproducible check for every suggested correction.","Validate monthly sales before making a dashboard."]
 ] as const;
 const layouts=["Brief","Markdown","JSON","XML"] as const;
 type Layout=typeof layouts[number];
@@ -41,6 +47,9 @@ export function useTechnique(clear:()=>void){
   }
   const controls=<section className="technique">
     <small>01　HOW SHOULD THE AGENT WORK?</small>
+    <label>Choose a technique<select value={method} onChange={e=>{select(+e.target.value);clear()}}>
+      {methods.map(([label],i)=><option key={label} value={i}>{i+1}. {label}</option>)}
+    </select></label>
     <div className="methods">{methods.map(([label,flow],i)=>
       <button key={label} aria-pressed={method===i} onClick={()=>{select(i);clear()}}>
         <b>{label}</b><small>{flow}</small>

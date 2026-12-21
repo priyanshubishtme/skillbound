@@ -3,10 +3,12 @@ import "./flight.css";
 import type {Scan} from "./state";
 import coords from "../config/coordinates.json";
 
+import regions from "../config/regions.json";
+
+// Keep server and browser labels identical across ICU versions.
 type Country=keyof typeof coords;
-const names=new Intl.DisplayNames(["en"],{type:"region"});
-const name=(code:Country)=>names.of(code)||code;
-const codes=(Object.keys(coords) as Country[]).sort((a,b)=>name(a).localeCompare(name(b),"en"));
+const name=(code:Country)=>regions[code];
+const codes=Object.keys(regions) as Country[];
 const reports:Record<number,Partial<Record<Country,number>>>={
   2025:{PE:17.46,BD:16.98,MW:16.65,TN:16.19,CO:15.67,BR:15.48,EC:15.27,MG:15.23,KE:15.23,VN:15.05},
   2024:{PE:19.06,GR:18.21,VN:17.53,MG:17.17,EC:16.90,LS:16.87,SO:16.70,BN:16.55,TN:16.51,KE:16.38}

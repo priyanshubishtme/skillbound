@@ -19,7 +19,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from builder import Build, Text, authorize, build, export, record_scan
-from catalog import search, browse, TOPICS
+from catalog import search, browse, TOPICS, ITEMS
 from discovery import discover, fetch, locate
 from models import client
 from safety import LIMIT, require, unpack, validate, valid_path
@@ -70,7 +70,9 @@ def refresh_snapshot():
 
 @api.get("/research")
 def research():
-    return {"topics": TOPICS, "total": browse("", category="Research")["total"]}
+    research = json.loads((ROOT / "research_github.json").read_text(encoding="utf8"))
+    pinned = [r for r in research if r["id"] in ITEMS]
+    return {"topics": TOPICS, "skills": pinned, "total": browse("", category="Research")["total"]}
 
 
 @api.get("/directory")

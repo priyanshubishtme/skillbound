@@ -208,3 +208,7 @@ h1 svg { position:absolute; left:0; width:100%; bottom:-.065em; fill:var(--gold)
   .quick-links .github svg { display:none }
   header .logo { font-size:5.2cqw }
 }
+.reference-links { display:grid; gap:1px; line-height:1.35 }
+.reference-links a:last-child { font-size:.86em; text-decoration:underline; text-underline-offset:3px }
+.walk-open { font:700 15px Figtree,sans-serif; white-space:nowrap; text-decoration:underline; margin-inline-start:8px }
+@container(max-width:420px){header .quick-links { gap:6px; font-size:12px } header .github {padding-inline:7px}}

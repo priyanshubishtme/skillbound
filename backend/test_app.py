@@ -76,3 +76,11 @@ def test_snapshot_refresh_is_local_and_cached(monkeypatch):
     monkeypatch.delenv("STUDIO_ORIGIN")
     monkeypatch.setattr(routes, "snapshot_status", lambda: {"local": True, "saved": routes.time.time()})
     assert client().post("/api/snapshot", json={}, headers=headers).json()["cached"]
+
+
+def test_research_shows_pinned_github_entries():
+    result = client().get("/api/research").json()
+    assert len(result["topics"]) == 18
+    assert len(result["skills"]) == 34
+    assert any(row["source"] == "K-Dense-AI/scientific-agent-skills" for row in result["skills"])
+    assert all(row["url"].startswith("https://github.com/") for row in result["skills"])

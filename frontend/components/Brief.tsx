@@ -9,6 +9,9 @@ import "./brief.css";
 const examples = [
   ["Review code", "Review my changes for bugs. List issues by severity and suggest a test for each fix.", "M9 6 3 12l6 6m6-12 6 6-6 6M14 3l-4 18"],
   ["Plan a page", "Sketch a landing page for my product. Include the headline, section order and a mobile layout.", "M3 4h18v16H3zM3 9h18M10 9v11"],
+  ["Research decision","Compare the proposed options using only supplied evidence. Return a decision table, cite each source, identify uncertainties and recommend a next step.","M4 4h16v16H4zM4 10h16M10 4v16"],
+  ["Write a brief","Turn the context into a one-page project brief. Identify the goal, audience, constraints and acceptance criteria. Ask for any missing deadline.","M6 4h12v16H6zM9 9h6M9 14h6"],
+  ["Validate output","Check the deliverable against my requirements. Quote each mismatch, classify the impact and propose the smallest correction.","M4 12l5 5L20 5"],
   ["Summarize notes", "Turn my meeting notes into decisions and tasks. Include owners and due dates when available.", "M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"],
 ];
 
@@ -71,7 +74,11 @@ export function Brief({s}:Props) {
   }
 
   return <section id="brief" className="brief" aria-labelledby="brief-title">
-    <h2 id="brief-title">Prompt editor</h2>
+    <div className="tool-shortcuts">
+      <small id="brief-title">PROMPT EDITOR</small>
+      <button onClick={()=>document.querySelector(".preview")?.scrollIntoView()}>Preview & save ↓</button>
+      <button disabled={!ready} onClick={copy}>Copy final text</button>
+    </div>
     <p>Start from a task or <button className="plain" onClick={()=>s.go("prompts")}>browse templates</button>. Edit the exact text your agent will receive before copying.</p>
     <button className="plain" onClick={()=>s.go("design")}>Design principles + copy → JSON or Markdown</button>
     <div className="workspace">

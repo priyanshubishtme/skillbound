@@ -29,7 +29,7 @@ for(const width of [375,1440]){
         await expect(page.locator(".studio article:visible h3")).toHaveText("campaign-brief");
       }
       if(route==="prompts"){
-        await page.getByText("Cinematic hero").click();
+        await page.getByRole("button",{name:/Cinematic hero/}).click();
         await page.getByLabel("Who is it for?").fill("Illustrators");
         await expect(page.locator("pre:visible")).toContainText("Illustrators");
         await expect(page.locator("pre:visible")).toContainText("muted video");

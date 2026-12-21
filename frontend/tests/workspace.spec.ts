@@ -46,7 +46,7 @@ test("Complete a questionnaire and verify the scanned ZIP", async ({page})=>{
   for(const select of await workspace.locator("select:visible").all())await select.selectOption("b");
   await expect(route.getByText("Skill wins")).toBeVisible();
   await route.getByText("Missing input").click();
-  await expect(workspace.getByText(/One required input is missing/)).toBeVisible();
+  await expect(workspace.locator("#compare-inputs").filter({hasText:/One required input is missing/})).toBeVisible();
   await expect(route.getByText("Skill wins")).toBeVisible();
 });
 

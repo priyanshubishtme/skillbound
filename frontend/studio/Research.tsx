@@ -5,15 +5,16 @@ import {DocumentExport} from "./DocumentExport";
 import {Print} from "./Print";
 
 type Topic={id:string;title:string;question:string;workflow:string;deliverable:string;query:string};
-type Catalog={topics:Topic[];total:number};
+type Catalog={topics:Topic[];skills:Book[];total:number};
 
 export function Research({s}:Props){
   const [data,load]=useState<Catalog>();
   const [error,warn]=useState("");
   const [index,choose]=useState(0);
   const [edits,update]=useState<Record<string,string>>({});
-  const [sources,change]=useState("");
+  const [scopes,change]=useState<Record<string,string>>({});
   const [matches,results]=useState<{total:number;rows:Book[]}>();
+  const [github,onlyGithub]=useState(false);
   const [failed,fail]=useState(false);
   const ref=useRef<HTMLDivElement>(null);
   const topic=data?.topics[index];
@@ -39,6 +40,7 @@ export function Research({s}:Props){
   },[active,topic]);
   if(!data||!topic)return <p>{error||"Opening the collection…"}</p>;
   const question=edits[topic.id]??topic.question;
+  const sources=scopes[topic.id]||"";
   const checks="Cite sources for factual claims. Identify gaps, uncertainty and conflicting evidence. Never invent citations.";
   const plan={topic:topic.title,question,sources,method:topic.workflow,deliverable:topic.deliverable,checks};
   const markdown="# "+topic.title+"\n\n"+Object.entries(plan).slice(1).map(([k,v])=>
@@ -48,21 +50,21 @@ export function Research({s}:Props){
     s.setQuery(q);s.setLogs([]);s.setDirectoryIntent({query:q,category:"Research"});s.go("library")
   }
   return <>
+    <div className="tool-shortcuts">
+      <small>{data.topics.length} PLANS</small>
+      <button onClick={()=>ref.current?.scrollIntoView()}>Edit question ↓</button>
+      <button onClick={()=>directory("")}>Browse {data.total} skills ↗</button>
+      <button onClick={()=>ref.current?.nextElementSibling?.scrollIntoView()}>Export plan ↓</button>
+    </div>
     <Gallery title="Research collection" labels={data.topics.map(t=>t.title)} active={index}
       select={choose} open={()=>ref.current?.scrollIntoView({block:"start"})} offset={3}/>
-    <div className="toolbar">
-      <label>Jump to a topic<select value={index} onChange={e=>choose(+e.target.value)}>
-        {data.topics.map((t,i)=><option key={t.id} value={i}>{t.title}</option>)}
-      </select></label>
-      <button className="chip" onClick={()=>directory("")}>Browse all {data.total} research skills →</button>
-    </div>
     <div className="design-grid" ref={ref}>
       <section className="paper">
         <small>RESEARCH PLAN　/　{topic.title}</small>
         <label>Your question<textarea rows={3} value={question} maxLength={850}
           onChange={e=>update({...edits,[topic.id]:e.target.value})}/></label>
         <label>Sources and scope<textarea rows={3} maxLength={450} value={sources}
-          placeholder="Add the date range, population and approved references." onChange={e=>change(e.target.value)}/></label>
+          placeholder="Add the date range, population and approved references." onChange={e=>change({...scopes,[topic.id]:e.target.value})}/></label>
         <p><b>{topic.deliverable}</b></p>
         <p>{topic.workflow}</p>
         <p>{checks}</p>
@@ -78,10 +80,13 @@ export function Research({s}:Props){
       </section>
       <section className="paper">
         <small>RELATED SKILLS</small>
-        <h3>{matches?matches.total+" directory matches":"Explore skills"}</h3>
+        <div className="toolbar"><button className="chip" aria-pressed={!github} onClick={()=>onlyGithub(false)}>Topic matches</button>
+          <button className="chip" aria-pressed={github} onClick={()=>onlyGithub(true)}>GitHub collection</button></div>
+        <h3>{github?"Pinned research workflows":matches?matches.total+" directory matches":"Explore skills"}</h3>
         <p>Check the source, license and scan before reuse. These listings haven’t been verified for your project.</p>
         {failed&&<p>Directory unavailable. Try again in the library.</p>}
-        {matches?.rows.slice(0,4).map((b,i)=><div key={b.id} className="related">
+        <div className="connections-scroll" data-lenis-prevent>
+        {(github?data.skills:matches?.rows.slice(0,4))?.map((b,i)=><div key={b.id} className="related">
           <Print index={index+i+3} topic={index}/>
           <div><b>{b.name}</b><small>{b.source}</small>
             {b.url&&<a href={b.url} target="_blank" rel="noreferrer">Source ↗</a>}
@@ -90,6 +95,7 @@ export function Research({s}:Props){
             })}}>Scan →</button>
           </div>
         </div>)}
+        </div>
         <button className="chip" onClick={()=>directory(topic.query)}>Explore related skills →</button>
       </section>
     </div>

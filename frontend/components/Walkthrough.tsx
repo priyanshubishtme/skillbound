@@ -92,7 +92,7 @@ export function Walkthrough() {
           <path d={step.drawing} pathLength="1"/>
         </svg>
         <div>
-          <h3>{selected + 1}. {step.name}</h3>
+          <h3>{selected + 1}. {step.name} <a className="walk-open" href={"/"+["find","library","scan","build","test"][selected]}>Try this step ↗</a></h3>
           <p>{step.text}</p>
           <blockquote>{step.example}</blockquote>
         </div>

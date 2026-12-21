@@ -1,3 +1,4 @@
+import {overlap,useRatings} from "./Discovery";
 import {Snapshot} from "./Snapshot";
 import {Instructions} from "./Instructions";
 import { useEffect, useRef, useState } from "react";
@@ -31,6 +32,7 @@ function color(name:string){
 }
 
 export function Library({s}:Props){
+  const {controls,download,ratings}=useRatings();
   const [full,expand]=useState(false);
   const [generation,refresh]=useState(0);
   const [page,turn]=useState(0);
@@ -43,7 +45,10 @@ export function Library({s}:Props){
   useEffect(()=>{
     if(s.page==="library"&&s.directoryIntent){
       s.setQuery(s.directoryIntent.query);filter(s.directoryIntent.category);
-      move(0);turn(0);expand(true);s.setDirectoryIntent(undefined)
+      move(0);turn(0);expand(!s.directoryIntent.online);
+      if(s.directoryIntent.online)startLive(s.directoryIntent.query);
+      else s.setLogs([]);
+      s.setDirectoryIntent(undefined)
     }
   },[s.page,s.directoryIntent,s.setDirectoryIntent,s.setQuery]);
   const [found,setFound]=useState<Book[]>([]);
@@ -65,6 +70,11 @@ export function Library({s}:Props){
     },300);
     return ()=>{clearTimeout(timer);abort.abort()};
   },[s.page,page,s.query,category,generation]);
+  function startLive(query:string){
+    move(0);filter("");expand(false);turn(0);setFound([]);
+    s.run("Searching public sources…",()=>live({...s,query},
+      matches=>setFound(old=>Array.from(new Map([...old,...matches].map(b=>[b.hash,b])).values()))))
+  }
   function lookup(value:string){
     s.setLogs([]);s.setQuery(value);move(0);turn(0);filter("");expand(true)
   }
@@ -93,19 +103,9 @@ export function Library({s}:Props){
   function shift(delta:number){move(Math.min(rows.length-1,Math.max(0,current+delta)))}
   const offset=list?Math.floor(current/10)*10:Math.max(0,current-5);
   return <>
-    <h2>Skill library</h2>
-    <p>Search the full index by keyword, browse featured skills or run live discovery. Select up to five to compare or combine. Open “Use or download” to get just one.</p>
-    <div className="toolbar">
-      <button className="plain" onClick={()=>s.go("find")}>Match my task ↗</button>
-    </div>
     <div className="discovery-modes">
       <button aria-pressed={!full} onClick={()=>{expand(false);move(0)}}><b>Featured shelf</b><small>{featured.length} in this view</small></button>
       <button aria-pressed={full} onClick={()=>{expand(true);move(0)}}><b>Full directory</b><small>{directory?directory.count.toLocaleString("en-US")+" indexed":"Browse the catalog"}</small></button>
-    </div>
-    <div className="toolbar">
-      <button className="chip" onClick={()=>s.go("research")}>Research gallery ↗</button>
-      {["UI UX Pro Max","WordPress","Next.js","Literature review","Python","Accessibility"].map(q=>
-        <button key={q} className="chip" onClick={()=>lookup(q.replace("Next.js","next"))}>{q}</button>)}
     </div>
     <div className="toolbar">
       <input type="search" placeholder="Search skills" disabled={!!s.busy} aria-label="Search skills" maxLength={72}
@@ -116,11 +116,22 @@ export function Library({s}:Props){
       </select>
       <button className="chip" onClick={()=>toggle(!list)}>{list?"Shelf view":"List view"}</button>
       <button className="chip" disabled={!!s.busy||s.query.trim().length<2}
-        onClick={()=>{move(0);filter("");expand(false);turn(0);setFound([]);s.run("Searching public sources…",()=>live(s,
-          matches=>setFound(old=>Array.from(new Map([...old,...matches].map(b=>[b.hash,b])).values()))))}}>Live discovery ↗</button>
+        onClick={()=>startLive(s.query)}>Live discovery ↗</button>
+    </div>
+    <div className="toolbar">
+      <button className="plain" onClick={()=>s.go("find")}>Match my task ↗</button>
+      {!!s.selected.length&&<>
+        <button className="chip" onClick={()=>download(s.selected,s.query)}>Save selection JSON ↓</button>
+        <button className="button" disabled={!!s.busy} onClick={()=>{s.go("scan");s.run("Inspecting selection…",()=>inspectBooks(s,s.selected))}}>Review {s.selected.length} in Scan →</button>
+      </>}
     </div>
     <Snapshot s={s} reload={()=>{refresh(generation+1);turn(0);move(0);expand(true)}}/>
-    <p>Live discovery sends your search words to public providers. Browsing the indexed directory stays on this server.</p>
+    <div className="toolbar">
+      <button className="chip" onClick={()=>s.go("research")}>Research gallery ↗</button>
+      {["UI UX Pro Max","WordPress","Next.js","Literature review","Python","Accessibility"].map(q=>
+        <button key={q} className="chip" onClick={()=>lookup(q.replace("Next.js","next"))}>{q}</button>)}
+    </div>
+    <small>Only Live discovery shares keywords with public providers. Select up to five skills, then save or scan.</small>
     {notice&&<p>{notice}</p>}
     {directory&&!full&&s.query&&<button className="plain" onClick={()=>{expand(true);move(0)}}>See {directory.total} matching directory entries →</button>}
     {full&&directory&&<div className="actions">
@@ -130,9 +141,11 @@ export function Library({s}:Props){
     </div>}
     {s.logs.length>0 && <article className="paper discovery">
       <h3>Search preview · {found.length} matches</h3>
-      <p>Check the source before selecting. The local index includes a headless snapshot of the public skills.sh leaderboard. Live results appear as each provider replies.</p>
-      <div className="passages">{found.map(b=><section key={b.hash}>
-        <b>{b.name}</b> · {b.source} <small>{b.route}</small>
+      <p role="status">{s.logs[s.logs.length-1]}</p>
+      <button className="chip" disabled={!found.length} onClick={()=>download(found,s.query)}>Save results JSON ↓</button>
+      <p>Keyword coverage counts query terms found in each listing. Verify contents separately.</p>
+      <div className="passages">{[...found].sort((a,b)=>(overlap(b,s.query)||0)-(overlap(a,s.query)||0)).map(b=><section key={b.hash}>
+        <b>{b.name}</b> · {b.source} <small>{b.route} · {overlap(b,s.query)??"—"}% coverage</small>
         <p>{b.description}</p>
         <button className="chip" onClick={()=>select(b)}>{checked(b)?"Remove":"Select"} {b.name}</button>
         {b.url && <a className="plain" href={b.url} target="_blank" rel="noreferrer">View source ↗</a>}
@@ -165,13 +178,15 @@ export function Library({s}:Props){
       </div>
       <article className="paper">
         <small>{item.why} · {item.badge}</small>
-        <p>{book.source} · {s.scans.find(r=>r.name===book.name && r.source===book.source)?.license || book.license}</p>
+        <p>{ratings[book.id]?ratings[book.id]+" / 5 ★ · ":""}{book.source} · {s.scans.find(r=>r.name===book.name && r.source===book.source)?.license || book.license}</p>
         <h3>{book.name}</h3><p>{book.description}</p>
         <div className="toolbar">
           <button className="button" onClick={()=>select(book)}>{checked(book)?"Remove skill":"Select skill"}</button>
           <button className="plain" onClick={()=>dialog.current?.showModal()}>Read more</button>
           {book.url&&<a className="plain" href={book.url} target="_blank" rel="noreferrer">Source ↗</a>}
         </div>
+        {overlap(book,s.query)!==null&&<p>{overlap(book,s.query)}% of search terms in listing</p>}
+        {controls(book)}
         <Instructions key={book.hash} s={s} book={book}/>
         {book.url&&<details><summary>Large package? Check instructions only</summary>
           <p>Scans SKILL.md and applicable license files. Other files, including scripts, are excluded from this verdict.</p>

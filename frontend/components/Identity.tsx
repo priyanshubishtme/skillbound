@@ -25,7 +25,7 @@ export function Header() {
       <a href="#how">How it works</a>
       <a href="#faq">FAQ</a>
     </nav>
-    <div className="quick-links"><a href="/library">Library</a>
+    <div className="quick-links"><div className="reference-links"><a href="/library">Library</a><a href="/guide">Guide ↗</a></div>
     <a className="github" href={brand.repository} target="_blank" rel="noopener noreferrer">
       GitHub <Arrow/>
     </a></div>

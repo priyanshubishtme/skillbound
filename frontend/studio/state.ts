@@ -45,7 +45,7 @@ export function useStudio() {
   const [key,setKey] = useState("");
   const [busy,setBusy] = useState("");
   const [error,setError] = useState("");
-  const [directoryIntent,setDirectoryIntent]=useState<{query:string;category:string}>();
+  const [directoryIntent,setDirectoryIntent]=useState<{query:string;category:string;online?:boolean}>();
   const [query,setQuery] = useState("");
   const [logs,setLogs] = useState<string[]>([]);
   const [template,setTemplate] = useState("");

@@ -27,6 +27,10 @@ Preference fit divides the category and term points by the highest possible scor
 
 An original with an exact category, one name token and one description term scores 57 before scanning. A risk score of 30 changes it to 35. Find requires a positive score and a category, related category or term match. When nothing qualifies it offers available alternatives. Experience, style and boundaries shape the generated skill. Stars and popularity do not decide safety.
 
+Find starts with Search index or Find online. Search index queries the local catalog. Find online transfers the text in the keyword box to Library and calls the live providers. It does not submit questionnaire answers. Live results show provider status and can be downloaded as JSON. The Library selection export also includes query overlap and your personal rating.
+
+The local skills.sh snapshot panel is under Library search controls. Refresh skills.sh index reads the public leaderboard and sitemap. It runs the authorized offline headless parse with JavaScript disabled, checks robots.txt and stores repository metadata rather than skill text. A fresh file is reused for one hour. The hosted service cannot trigger refresh. Manual refresh is python scripts/refresh_directory.py from the project root.
+
 Use /library to browse spines, arrow through the shelf or switch to a list. Type to filter locally. Search online shares the entered query with public providers. Do not search for secrets. Review each result's source and search activity before selecting up to five.
 
 Use or download → Preview without scanning checks reuse terms. Read the text, then download SKILL.md for an original or an instructions ZIP with source and notices for supported third-party licenses. Save notices with the instructions. Other files, tools and scripts are excluded. Check dependencies and review untrusted text before installation. When terms are unclear, open the publisher page. A preview cannot authorize a build. To combine sources, use Scan selected. Select alone only updates the shortlist.
@@ -39,7 +43,7 @@ A GitHub repository link opens a folder chooser when needed. Paste a precise ski
 
 For oversized repositories choose the instructions-only option on a library entry. Only SKILL.md and its applicable terms are requested for inspection. Excluded code, assets and other files have no safety verdict. Do not infer that the whole package is safe.
 
-SkillSpector runs without an LLM. Local rules inspect hidden text, credential handling, command execution and network behavior. Incomplete scans fail closed. Check the coverage count and unresolved references. A missing reference can mean a file was left out or an instruction refers to something the agent is expected to create. A domain in text is not evidence of a connection. The map shows the ten highest 2024 phishing encounter shares among Kaspersky users by country. Choose a dot or use the country list. These figures describe exposure in that sample and cannot locate an attacker, a file or a user. They have no effect on scoring. Activity totals describe only the current tab.
+SkillSpector runs without an LLM. Local rules inspect hidden text, credential handling, command execution and network behavior. Incomplete scans fail closed. Check the coverage count and unresolved references. A missing reference can mean a file was left out or an instruction refers to something the agent is expected to create. A domain in text is not evidence of a connection. See [docs/phishing.md](../../docs/phishing.md) for all 249 country and territory selectors, the two source tables, missing-value rules and the CSV download. The two yearly datasets report only their highest ten. Choose a dot or use the country list. These figures describe exposure in that sample and cannot locate an attacker, a file or a user. They have no effect on scoring. Activity totals describe only the current tab.
 
 Severity bases are info 0, low 10, medium 30, high 70 and critical 95. Unknown severity defaults to 70. Use the highest base and add five per additional distinct finding, at most 20 extra, capped at 100. The report displays up to 60 highest-priority findings.
 
@@ -66,11 +70,15 @@ In /design, enter UI principles and a headline or body copy. Select requirements
 
 Prompt templates produce instructions for a chat or agent. Pick a print, fill the example or enter a goal, then choose a technique and layout. Save prompt downloads the preview. Write a prompt opens the editor for free-form changes. Research starts from a question and produces an evidence plan with a method, scope, deliverable and verification checks. For a literature map, set the review question and date range, scan the workflow, check the proposed evidence matrix in Build and generate the skill.
 
+Choose Play tour to rotate automatically, hover to pause or select a print by name. Research has 18 templates. GitHub collection shows 34 pinned workflows alongside topic matches.
+
 Use a gallery on /prompts or /research. The WebGL room switches to a grid if 3D rendering is unavailable. Drag horizontally, swipe, press arrow keys in the gallery or choose Grid view. Open the selected print to customize its details. Each research topic starts with a sample question. Set scope and sources, then download a research plan, edit it as a prompt or scan the original workflow to start a build. Related entries come from the directory. Their category is inferred from names and metadata. Verify their contents before reuse. A plan does not retrieve papers or verify citations.
 
 The prompt editor offers plain text, Markdown and JSON. If the final text is already JSON, its structure is retained. Otherwise JSON wraps the edited text in a prompt field.
 
 /prompts combines a technique, format and task example with your audience and context. Replace placeholders. A review loop asks an agent to revise up to the selected limit. Agent handoff describes roles for an external runner. The template itself does not launch agents. Open /brief to edit, preview, copy or download. A prompt is for one request. A skill is a reusable folder.
+
+Choose Customize this test to change a scenario. This clears the answers and scores for that case. Save test report downloads the requests, answers, grades and notes as JSON. Review the file for private details before sharing.
 
 At /test paste or drop .txt or .md files up to 64 KB into the two answer boxes to compare separate answers with and without the generated skill. Use a typical task, missing input and a boundary case. Score task completion, limits and format independently. Both answers can earn the same point. A tie is valid. Optional model comparison evaluates text responses only. The sample has illustrative answers. Static inspection and behavioral testing answer different questions.
 

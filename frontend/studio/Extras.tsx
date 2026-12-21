@@ -1,3 +1,4 @@
+import {saveDocument} from "./DocumentExport";
 import {Drop} from "./Drop";
 import {Gallery} from "./Gallery";
 import {useTechnique} from "./Techniques";
@@ -33,7 +34,11 @@ export function Settings({s}:Props){
   }
   const [draft,type]=useState("");
   const [show,reveal]=useState(false);
-  return <><section className="status-strip" aria-label="Workspace status">
+  return <><div className="tool-shortcuts">
+    <small>SETTINGS</small>
+    {["Account","AI key","Discovery"].map((title,i)=><button key={title}
+      onClick={()=>document.querySelectorAll(".connections .paper:not(dialog)")[i]?.scrollIntoView()}>{title} ↓</button>)}
+  </div><section className="status-strip" aria-label="Workspace status">
     <div><small>WORKSPACE</small><b>{session?session.username||"Guest · this tab":"Connecting…"}</b></div>
     <div><small>SHORTLIST</small><b>{s.selected.length} / 5 selected</b><progress max={5} value={s.selected.length}/></div>
     <div><small>DISCOVERY</small><b>{session?.github?"GitHub token configured":"Public search"}</b></div>
@@ -131,10 +136,15 @@ export function Testing({s}:Props){
     ["Arun should send the budget tomorrow.","Action: Arun sends the budget. Deadline: unknown. When is it due?"],
     ["Maya will publish by Monday.","Decision: publish. Owner and date: unknown. Please confirm both."]
   ];
-  const current=results[index] || {a:sample?exampleAnswers[index][0]:"",b:sample?exampleAnswers[index][1]:"",verdict:"",assisted:""};
+  const readCase=(i:number)=>results[i]||{a:sample?exampleAnswers[i][0]:"",b:sample?exampleAnswers[i][1]:"",verdict:"",assisted:""};
+  const current=readCase(index);
+  const [notes,note]=useState<Record<number,string>>({});
+  const [custom,customize]=useState<Record<number,string>>({});
+  const original=tests[index];
+  for(let i=0;i<tests.length;i++)tests[i]=custom[i]??tests[i];
   function answer(k:"a"|"b",value:string){
     resetScores();
-    save(old=>({...old,[index]:{...(old[index]||current),[k]:value,verdict:"",assisted:""}}))
+    save(old=>({...old,[index]:{...(old[index]||current),[k]:value,verdict:""}}))
   }
   function read(k:"a"|"b",file:File){
     if(!/\.(txt|md|markdown)$/i.test(file.name)||file.size>64000)return s.setError("Choose a .txt or .md answer up to 64 KB.");
@@ -149,6 +159,16 @@ export function Testing({s}:Props){
     return score("a")===score("b")?"Tie":score("a")>score("b")?"Baseline wins":"Skill wins";
   });
   const completed=outcomes.map(value=>value.endsWith("wins")||value==="Tie");
+  function exportReport(){
+    const cases=tests.map((prompt,i)=>{
+      const row=readCase(i);
+      const flipped=row.assisted==="A";
+      return {prompt,baseline:flipped?row.b:row.a,withSkill:flipped?row.a:row.b,
+        criteria:criteria.map((criterion,n)=>({criterion,metBy:({a:"baseline",b:"skill",both:"both",none:"neither"} as Record<string,string>)[ticks[i+"-"+n]]||"pending"})),
+        outcome:outcomes[i],notes:notes[i]||"",modelComment:row.verdict}
+    });
+    saveDocument("skill-comparison.json",JSON.stringify({task,sample:!!sample,cases},null,2),"application/json")
+  }
   const matrix=<>
     <section className="scenarios">
       <small>ANSWER COMPARISON　·　{completed.filter(Boolean).length} / 3 SCORED</small>
@@ -185,10 +205,27 @@ export function Testing({s}:Props){
     <button className="button" onClick={()=>s.go("build")}>Open builder →</button></article>
     <aside className="dark"><h3>2. Compare three tasks</h3><p>Try a typical request, missing inputs and an important boundary. Compare answers with and without the skill, then review the differences.</p></aside></div></>;
   return <>
-    <h2>Compare results.</h2>{matrix}
+    <div className="tool-shortcuts">
+      <small>{completed.filter(Boolean).length} OF 3 SCORED</small>
+      <button onClick={()=>document.getElementById("compare-inputs")?.scrollIntoView()}>Enter answers ↓</button>
+      <button onClick={exportReport}>Save test report ↓</button>
+    </div>
+    <p>Try the same request in two fresh chats. Grade both outputs against the same three checks. The report includes your answers and notes.</p>{matrix}
 
     <article className="paper">
-      <h3>{tests[index]}</h3>
+      <h3 id="compare-inputs">{tests[index]}</h3>
+      <details><summary>Customize this test</summary>
+        <p>Changing the request clears this case’s answers and grades.</p>
+        <textarea aria-label="Scenario request" maxLength={900} rows={4} value={tests[index]} onChange={e=>{
+          customize({...custom,[index]:e.target.value});
+          resetScores();note({...notes,[index]:""});
+          save({...results,[index]:{a:"",b:"",verdict:"",assisted:""}})
+        }}/>
+        <button className="chip" onClick={()=>{
+          customize({...custom,[index]:original});resetScores();note({...notes,[index]:""});
+          const next={...results};delete next[index];save(next)
+        }}>Reset this case</button>
+      </details>
       <p>{sample?"Worked example with illustrative answers. Score them below or replace them with your own results.":"Run this prompt twice in separate chats. First without the skill, then with it installed. Paste the results below."}</p>
       <div className="pair">
         {(["a","b"] as const).map(k=><Drop key={k} receive={file=>read(k,file)}>
@@ -211,12 +248,14 @@ export function Testing({s}:Props){
       <h3>Review checklist</h3>
       {current.assisted && <p>For scoring, answer {current.assisted} used the skill.</p>}
       {criteria.map((check,n)=><label key={n}>{check}
-        <select disabled={!current.a.trim()||!current.b.trim()} value={ticks[index+"-"+n]||""}
+        <select disabled={!tests[index].trim()||!current.a.trim()||!current.b.trim()} value={ticks[index+"-"+n]||""}
           onChange={e=>mark({...ticks,[index+"-"+n]:e.target.value})}>
           <option value="">Which answer meets this?</option>
           <option value="both">Both</option><option value="a">Without skill only</option>
           <option value="b">With skill only</option><option value="none">Neither</option>
         </select></label>)}
+      <label>Evidence for your rating<textarea value={notes[index]||""} rows={2} maxLength={1200}
+        placeholder="Which detail made one answer better?" onChange={e=>note({...notes,[index]:e.target.value})}/></label>
     {completed[index] && <div role="status" className="score-result">{outcomes[index]} · {completed.filter(Boolean).length} of 3 scenarios scored. <button className="plain" onClick={()=>document.querySelector("[data-page=test] .scenarios")?.scrollIntoView({block:"center"})}>View scores ↑</button></div>}
     </article>
   </>;
@@ -272,6 +311,11 @@ export function Prompts({s}:Props){
     "Acceptance: test 375px and 1440px, keyboard navigation, visible focus, AA contrast, loading, empty and failure states."]:["Acceptance: flag missing information, check every claim and respect source permissions."])
   ]);
   return <>
+    <div className="tool-shortcuts">
+      <small>START WITH A TASK</small>
+      <button onClick={()=>editor.current?.scrollIntoView()}>Customize template ↓</button>
+      <button onClick={()=>document.querySelector(".prompt-sheet")?.scrollIntoView()}>Jump to preview ↓</button>
+    </div>
     <Gallery labels={templates.map(t=>t[0])} active={index} title="Prompt collection"
       select={i=>{choose(i);set("")}} open={()=>editor.current?.scrollIntoView({block:"start"})}/>
     <div ref={editor}><h2>Prompt library.</h2></div>
