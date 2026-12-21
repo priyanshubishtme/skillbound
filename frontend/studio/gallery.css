@@ -50,4 +50,3 @@
 .room[data-zoom=true] .framed[aria-current=true] { scale:1.15; transform-origin:0 0 }
 .framed { transition-property:transform,scale }
 @container(max-width:720px){ .hall-top { gap:4px } .hall-top button { padding:8px 10px } }
-

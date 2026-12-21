@@ -13,7 +13,9 @@ separate PowerShell terminals. No token is needed for the core workflow.
 | /scan | Inspect a public GitHub folder, ZIP, local folder or SKILL.md |
 | /build | Create from scratch or blend approved sources, rescan and export |
 | /test | Three comparisons with manual or optional AI review |
-| /prompts | Thirteen templates, ten techniques and four prompt layouts |
+| /design | Live design brief with copy, visual settings and JSON or Markdown download |
+| /research | Illustrated research topics, directory matches, plan exports and skill generation |
+| /prompts | Curved gallery with thirteen templates, ten techniques and four prompt layouts |
 | /brief | Prompt editor with full preview and ten fields |
 | /settings | Member login, saved shortlist and temporary OpenAI key |
 
@@ -77,9 +79,11 @@ in backend/.env only. See backend/.env.example for names. Use read-only access.
 Refresh the official metadata with backend/refresh.py and restart the API.
 The SQLite full-text index is built from the bundled snapshot at startup. The featured shelf and directory are separate views. The featured subset loads with the workspace. GET /api/directory?q=wordpress&offset=0 returns up to 12 entries. GET /api/live?q=wordpress streams provider updates. See [skills.sh terms](https://www.skills.sh/terms) and [API reference](https://www.skills.sh/docs/api). The versioned API uses a server-side Vercel OIDC token. The public GitHub repository fallback also works without a token.
 
+The [research collection](backend/research.json) supplies twelve original plans and reusable workflows. The Research category combines originals, curated entries and [directory links](backend/research_links.json). Match counts change as the snapshot refreshes. A link does not imply permission to reuse a skill.
+
 The [WordPress example](docs/manual-tests.md#wordpress-playground) includes a reproducible block theme blueprint and browser renders. Use Prompt templates → WordPress bakery → Use example → Use task in builder to create the related agent skill. Check Include a personalized TESTS.md to package a test plan.
 
-The ten original workflows and the initial seven prompt templates are offered under CC0-1.0.
+The original workflows in backend/catalog.py and backend/research.json and the initial seven prompt templates are offered under CC0-1.0.
 The builder recognizes full standard grants for MIT, Apache-2.0, BSD-2-Clause,
 BSD-3-Clause, ISC, 0BSD and CC0-1.0. Missing, conflicting or unsupported terms
 keep a source reference-only. A label alone is insufficient. Check attribution

@@ -45,7 +45,7 @@ Severity bases are info 0, low 10, medium 30, high 70 and critical 95. Unknown s
 ## Generate and audit
 
 1. Enter a lowercase folder slug, task, hard limits, output and custom steps. Start without sources for a local planning workflow. Pick a shortlist, search inside Build or import directly to add sources.
-2. Review included sources. A complete recognized license and compatible notices are required before third-party text is offered. Unsupported, ambiguous or missing terms allow citation only. The ten original workflows have their own built-in instructions.
+2. Review included sources. A complete recognized license and compatible notices are required before third-party text is offered. Unsupported, ambiguous or missing terms allow citation only. The original workflows have their own built-in instructions.
 3. The extractor skips frontmatter, fenced code, command-like lines, links and repeated text. It considers up to 45 eligible prose lines of 32–550 characters. Review their context upstream. Selection is heuristic.
 4. For each source the editor gives five points per shared distinct word of at least four characters across task, focus and output versus passage title and text. It gives one extra point if a checking verb such as verify or test is present. The top three are suggested. Clear or select up to eight passages per source. Identical normalized passages appear only once.
 5. For multiple sources, choose the priority rule. The builder records this instruction. It cannot guarantee semantic conflicts have been resolved. Review the final text and remove contradictory passages.
@@ -53,6 +53,12 @@ Severity bases are info 0, low 10, medium 30, high 70 and critical 95. Unknown s
 7. Select the optional TESTS.md checkbox before generating to include three acceptance cases and a checklist in the scanned ZIP. Inspect the ZIP. Keep attribution and license files alongside SKILL.md. Install the extracted folder under .agents/skills for Codex, .claude/skills for Claude Code or .cursor/skills for Cursor. Follow the target agent’s current project conventions.
 
 ## Prompt and test
+
+In /design, enter UI principles and a headline or body copy. Select requirements, art direction, accent and spacing. The mockup illustrates the controls, while the exported brief includes your written directions verbatim. Switch between JSON and Markdown to inspect exactly what will download. JSON keeps line breaks and special characters inside structured fields. Markdown groups the copy under headings. No API key is needed. The file describes a design for your agent to implement.
+
+Use a gallery on /prompts or /research. Drag horizontally, swipe, press arrow keys in the gallery or choose Grid view. Open the selected print to customize its details. Each research topic starts with a sample question. Set scope and sources, then download a research plan, edit it as a prompt or scan the original workflow to start a build. Related entries come from the directory. Their category is inferred from names and metadata. Verify their contents before reuse. A plan does not retrieve papers or verify citations.
+
+The prompt editor offers plain text, Markdown and JSON. If the final text is already JSON, its structure is retained. Otherwise JSON wraps the edited text in a prompt field.
 
 /prompts combines a technique, format and task example with your audience and context. Replace placeholders. A review loop asks an agent to revise up to the selected limit. Agent handoff describes roles for an external runner. The template itself does not launch agents. Open /brief to edit, preview, copy or download. A prompt is for one request. A skill is a reusable folder.
 
