@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-export const pages = ["find","library","scan","build","test","prompts","settings"] as const;
-export type Page = typeof pages[number];
+import type { Page } from "./pages";
+export { pages, type Page } from "./pages";
 export type Book = {
   id:string; name:string; category:string; description:string; source:string; hash:string;
   license:string; url?:string; stars?:number; updated?:string; route:string; tools?:string;

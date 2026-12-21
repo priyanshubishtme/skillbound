@@ -21,8 +21,8 @@ for (const width of [375, 1440]) {
     await expect(page.getByText(/set of reusable instructions/)).toBeVisible();
     await page.getByText("Back to top").click();
     await expect(page.locator("h1")).toBeInViewport();
-    await page.getByRole("link", { name: "Write a prompt" }).click();
-    await expect(page.locator("#task")).toBeInViewport();
+    await page.locator(".intro a").click();
+    await expect(page.locator("#studio")).toBeInViewport();
     expect(errors).toEqual([]);
   });
 }

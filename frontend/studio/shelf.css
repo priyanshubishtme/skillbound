@@ -1,0 +1,78 @@
+.shelf {
+  position:relative;
+  height:32cqw;
+  background:linear-gradient(#ede7cf,#d2b682 95%,#85613a 95%);
+  border:2px solid;
+  border-radius:20px;
+  perspective:2200px;
+  isolation:isolate;
+  overflow:hidden;
+  touch-action:pan-y;
+  user-select:none;
+}
+.shelf .volume {
+  position:absolute;
+  bottom:5%;
+  width:5.7cqw;
+  height:26cqw;
+  transform:translateX(-50%);
+  transform-style:preserve-3d;
+  transition:left .65s var(--ease),transform .65s var(--ease);
+}
+.shelf .spine,.shelf .cover {
+  display:flex;
+  position:absolute;
+  inset:0;
+  background:inherit;
+  border:2px solid;
+  border-radius:8px;
+  align-items:center;
+  backface-visibility:hidden;
+  box-shadow:inset 6px 0 #0001, inset -5px 0 #0001;
+}
+.shelf .spine {
+  writing-mode:vertical-rl;
+  justify-content:space-between;
+  padding:1cqw;
+  font:750 1.6cqw var(--display);
+}
+.shelf .spine::after { content:"✦"; font-size:2cqw }
+.shelf .cover {
+  width:20cqw;
+  height:100%;
+  left:100%;
+  transform-origin:left;
+  transform:rotateY(90deg);
+  flex-direction:column;
+  justify-content:space-between;
+  padding:2cqw;
+  font-size:1.3cqw;
+}
+.shelf strong { font:800 2.45cqw/.96 var(--display); letter-spacing:-.055em; text-transform:capitalize }
+.shelf .volume:not(.open):hover { transform:translate(-50%,-5%) }
+.shelf .open {
+  transform:translateX(-50%) translateZ(50px) translateX(-10cqw) rotateY(-90deg);
+  z-index:2;
+}
+.studio dialog {
+  margin:auto;
+  max-width:min(90vw,640px);
+  animation:unfold .6s var(--ease);
+}
+.studio dialog::backdrop { background:#0009 }
+@keyframes unfold { from { clip-path:inset(40% 45% round 16px) } to { clip-path:inset(0) } }
+@container (max-width:700px) {
+  .shelf { height:80cqw }
+  .shelf .volume:not(.open),.shelf .spine { display:none }
+  .shelf .open {
+    height:68cqw;
+    width:54cqw;
+    transform:translateX(-50%);
+    border-radius:8px;
+  }
+  .shelf .cover { transform:none; left:0; width:100%; font-size:16px; padding:18px }
+  .shelf strong { font-size:25px }
+}
+@media(prefers-reduced-motion:reduce) {
+  .shelf .volume:not(.open):hover { transform:translateX(-50%) }
+}

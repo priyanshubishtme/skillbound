@@ -1,3 +1,4 @@
+import { Studio } from "../studio/Studio";
 import { Header } from "../components/Identity";
 import { Hero } from "../components/Hero";
 import { Walkthrough } from "../components/Walkthrough";
@@ -10,6 +11,7 @@ export default function Home() {
     <Header/>
     <Hero/>
     <Walkthrough/>
+    <Studio/>
     <Brief/>
     <Questions/>
     <StoryMotion/>

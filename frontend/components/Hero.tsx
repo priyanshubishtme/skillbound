@@ -47,8 +47,8 @@ export function Hero() {
     <div className="intro">
       <span className="dots" aria-hidden="true">•••</span>
       <h2>Start with a task.</h2>
-      <p>Write a prompt for Claude Code, Cursor or Codex. Preview it here, then paste it into your agent.</p>
-      <a className="button" href="#brief">Write a prompt <Arrow/></a>
+      <p>Find skills for Claude Code, Cursor or Codex. Check the risks and build a skill you can install.</p>
+      <a className="button" href="#studio">Find a skill <Arrow/></a>
     </div>
   </section>;
 }

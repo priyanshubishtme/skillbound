@@ -50,6 +50,11 @@ export function Library({s}:Props){
       .includes(s.query.trim().toLowerCase().replaceAll("-"," ")))
     .map(b=>rank(b,s)).sort((a,b)=>b.score-a.score);
   const current=Math.min(index,Math.max(rows.length-1,0));
+  const nearby=Array.from({length:Math.min(11,rows.length)},(_,i)=>{
+    const d=rows.length>10 ? i-5 : i-current;
+    const at=(current+d+rows.length)%rows.length;
+    return {...rows[at],d,at};
+  });
   const item=rows[current];
   const book=item?.book;
   const checked=(b:Book)=>s.selected.some(x=>x.hash===b.hash);
@@ -81,12 +86,11 @@ export function Library({s}:Props){
         onPointerUp={e=>{const d=start.current-e.clientX;if(Math.abs(d)>45)shift(Math.sign(d))}}
         onWheel={e=>{if(Math.abs(e.deltaX)>25)shift(Math.sign(e.deltaX))}}
         onKeyDown={e=>{if(["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();shift(e.key==="ArrowLeft"?-1:1)}}}>
-        {rows.slice(offset,current+6).map(({book:b,badge},i)=>{
-          const d=offset+i-current;
+        {nearby.map(({book:b,badge,d,at})=>{
           return <button key={b.id} tabIndex={d===0?0:-1} className={"volume "+(d===0?"open":"")}
             style={{left:(50+d*6+Math.sign(d)*9)+"%",background:color(b.category)}}
             onClick={e=>{if(e.detail && Math.abs(start.current-e.clientX)>45)return;
-              if(d) move(offset+i); else dialog.current?.showModal()}}>
+              if(d) move(at); else dialog.current?.showModal()}}>
             <span className="spine">{b.name}</span>
             <span className="cover"><small>{b.category}</small><strong>{b.name.replaceAll("-"," ")}</strong>
               <small>✦ {badge}</small></span>

@@ -7,6 +7,7 @@ import { Library } from "./Library";
 import { Safety } from "./Safety";
 import { Build } from "./Build";
 import { Prompts, Settings, Testing } from "./Extras";
+import "../components/brief.css";
 import "./studio.css";
 import "./shelf.css";
 
