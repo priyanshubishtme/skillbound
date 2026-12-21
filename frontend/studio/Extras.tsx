@@ -279,8 +279,10 @@ export function Prompts({s}:Props){
     <button className="chip" onClick={()=>s.go("research")}>Explore research topics ↗</button>
     <p>Choose a technique, layout and task. Preview the instructions before copying. Agent and tool workflows run in the agent you give the prompt to.</p>
     {technique.controls}
+    <p>Fill in the example or write your own task. Download the preview in your chosen layout, or send the task to Build to create a reusable skill.</p>
     <div className="templates">{templates.map(([name,tags],i)=>
       <button key={name} aria-pressed={index===i} onClick={()=>{choose(i);set("")}}><small>{tags}</small>{name}</button>)}</div>
+    {index===9&&<button className="chip" onClick={()=>{s.setDirectoryIntent({category:"",query:"wordpress"});s.go("library")}}>Browse WordPress skills →</button>}
     <div className="sample">
       <small>EXAMPLE · {templates[index][0]}</small>
       <p>{samples[index]}</p>

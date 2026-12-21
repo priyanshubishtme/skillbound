@@ -75,4 +75,8 @@
 .status-strip>div:last-child { background:#1b3231; color:white }
 .status-strip progress { max-width:100%; accent-color:#156b53 }
 .drop-file input { max-width:100% }
+.instructions { min-width:0; margin-block:14px; overflow-wrap:anywhere; text-align:left }
+.instructions summary { cursor:pointer; font-weight:750 }
+.instructions pre { max-height:300px; white-space:pre-wrap; overflow:auto; overflow-wrap:anywhere; background:#fffaf0; color:#182622; padding:16px; border-radius:14px }
+.match-card progress { display:block; width:100%; accent-color:#17765b }
 

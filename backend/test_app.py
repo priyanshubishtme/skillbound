@@ -30,3 +30,32 @@ def test_reject_writes_and_unknown_hosts():
     api = client()
     assert api.post("/health").status_code == 405
     assert api.get("/health", headers={"Host": "untrusted.example"}).status_code == 400
+
+
+def test_instruction_download_is_not_a_build_ticket(monkeypatch):
+    api = client()
+    headers = {"X-Workspace": "local"}
+    response = api.post("/api/instructions", json={"key": "literature-map"}, headers=headers)
+    assert response.status_code == 200
+    data = response.json()
+    assert "ticket" not in data and "Group studies" in data["text"]
+    assert data["license"] == "CC0-1.0" and not data["archive"]
+    monkeypatch.setattr("routes.fetch", lambda *a, **kw: ({}, {"SKILL.md": b"private"}))
+    assert api.post("/api/instructions", json={"key": "test"}, headers=headers).status_code == 403
+
+
+def test_external_instruction_bundle_preserves_notices_without_scripts(monkeypatch):
+    import base64
+    import io
+    import zipfile
+
+    docs = {"SKILL.md": b"Read this", "LICENSE": b"Terms", "tool.py": b"sample"}
+    item = {"source": "author/repo", "url": "https://github.com/author/repo"}
+    monkeypatch.setattr("routes.fetch", lambda *a, **kw: (item, docs))
+    monkeypatch.setattr("routes.rights", lambda *a: ("MIT", {"LICENSE": docs["LICENSE"]}))
+    response = client().post("/api/instructions", json={"key": "external"},
+                             headers={"X-Workspace": "local"})
+    with zipfile.ZipFile(io.BytesIO(base64.b64decode(response.json()["archive"]))) as bundle:
+        assert set(bundle.namelist()) == {"SKILL.md", "SOURCE.txt", "notices/0/LICENSE"}
+        assert bundle.read("notices/0/LICENSE") == b"Terms"
+        assert item["url"].encode() in bundle.read("SOURCE.txt")

@@ -1,3 +1,7 @@
+import base64
+import io
+import zipfile
+from reuse import rights
 import json
 import secrets
 import re
@@ -42,6 +46,28 @@ class Source(BaseModel):
     key: Text = ""
     url: Text = ""
     instructions_only: bool = False
+
+
+@api.post("/instructions")
+def instructions(source: Source):
+    """Explicit download only. Never issue scan credentials for raw text."""
+    try:
+        item, files = fetch(source.key, source.url, instructions_only=True)
+    except (httpx.HTTPError, ValueError, KeyError):
+        raise HTTPException(502, "Cannot retrieve instructions. Open the publisher’s source.")
+    grant, notices = rights(item, files)
+    require(grant != "Reference only", "Reuse terms unclear. Open the publisher’s source instead.", 403)
+    text = files["SKILL.md"].decode()
+    if item.get("source") == "Original":
+        return dict(text=text, license=grant, archive="")
+    output = io.BytesIO()
+    with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("SKILL.md", text)
+        archive.writestr("SOURCE.txt", item["url"]+"\n"+grant+"\nUnscanned instructions only. Review before use.")
+        for i, (name, content) in enumerate(notices.items()):
+            valid_path(name)
+            archive.writestr("notices/"+str(i)+"/"+name, content)
+    return dict(text=text, license=grant, archive=base64.b64encode(output.getvalue()).decode())
 
 
 @api.post("/locate")

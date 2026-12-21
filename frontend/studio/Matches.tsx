@@ -1,3 +1,4 @@
+import {Instructions} from "./Instructions";
 import {useState} from "react";
 import {Book, Props, StudioState, Scan, api, risk} from "./state";
 
@@ -23,7 +24,9 @@ export function rank(book:Book,s:StudioState){
     +(scan?8-scan.report.score:0);
   const why=[category?book.category+" match":near?"Related · "+book.category:"",...terms.slice(0,4),
     book.source==="Original"&&"Reusable workflow"].filter(Boolean).join(" · ")||book.route;
-  return {book,score,why,matched:category||near||terms.length>0,badge:scan?risk(scan.report.score)+" risk":"Unscanned"};
+  const possible=(a.goal?32:0)+14*words.length;
+  const fit=possible?Math.round(100*((category?32:near?12:0)+terms.reduce((n,t)=>n+(title.includes(t)?14:6),0))/possible):0;
+  return {book,fit,score,why,matched:category||near||terms.length>0,badge:scan?risk(scan.report.score)+" risk":"Unscanned"};
 }
 
 export async function inspectBooks(s:StudioState,books:Book[]){
@@ -40,7 +43,10 @@ export async function inspectBooks(s:StudioState,books:Book[]){
 
 export function Matches({s,edit}:{s:StudioState;edit:()=>void}){
   const [count,more]=useState(6);
-  const rows=s.books.map(b=>rank(b,s)).filter(r=>r.matched&&r.score>0).sort((a,b)=>b.score-a.score);
+  const [mode,filter]=useState("Recommended");
+  const matched=s.books.map(b=>rank(b,s)).filter(r=>r.matched&&r.score>0);
+  const rows=matched.filter(r=>mode==="Originals"?r.book.source==="Original":mode==="Exact category"?r.book.category===s.answers.goal:true)
+    .sort((a,b)=>mode==="Highest fit"?b.fit-a.fit:b.score-a.score);
   const a=s.answers;
   return <section className="match-results">
     <small>YOUR SHORTLIST　·　{a.agent||"Any agent"}</small>
@@ -52,12 +58,21 @@ export function Matches({s,edit}:{s:StudioState;edit:()=>void}){
       <button className="chip" onClick={()=>{s.setLogs([]);s.setQuery("");s.go("library")}}>All {s.books.length} skills →</button>
       <button className="plain" onClick={()=>{s.setLogs([]);s.setQuery(a.focus||a.goal);s.go("library")}}>Choose online search terms ↗</button>
     </div>
+    <div className="toolbar">{["Recommended","Highest fit","Originals","Exact category"].map(m=>
+      <button className="chip" key={m} aria-pressed={mode===m} onClick={()=>{filter(m);more(6)}}>{m}</button>)}</div>
+    <details><summary>How is fit measured?</summary>
+      <p>Fit measures overlap with your preferences. Category earns 32 points or 12 for a related category. Each keyword earns 14 for a title word or 6 for a text match. The percentage uses the maximum possible points. It can’t predict accuracy or safety.</p>
+      <p>Recommended also rewards originals and recent scans and subtracts risk. Search the full directory for more candidates.</p>
+    </details>
+    <button className="plain" onClick={()=>{s.setDirectoryIntent({category:"",query:(a.focus||a.goal).slice(0,72)});s.go("library")}}>Search full directory →</button>
+    {!rows.length&&mode!=="Recommended"&&<p>No matches in this filter. Try Recommended.</p>}
     <div className="match-grid">
-      {(rows.length?rows:s.books.map(b=>rank(b,s))).slice(0,count).map(({book:b,why,badge},i)=>{
+      {(rows.length||mode!=="Recommended"?rows:s.books.map(b=>rank(b,s))).slice(0,count).map(({book:b,why,badge,fit},i)=>{
         const picked=s.selected.some(x=>x.hash===b.hash);
         return <section key={b.id} className="match-card" style={{animationDelay:i*35+"ms"}}>
           <small>{i===0&&rows.length?"TOP MATCH":b.category} · {badge}</small>
           <h3>{b.name}</h3><p>{b.description}</p>
+          <label>{fit}% preference fit<progress max={100} value={fit}/></label>
           <small>{why}</small><p>{b.source}</p>
           <div className="toolbar">
             <button className="chip" aria-pressed={picked} disabled={!picked&&s.selected.length>=5}
@@ -65,6 +80,7 @@ export function Matches({s,edit}:{s:StudioState;edit:()=>void}){
               {picked?"✓ Selected":"Select skill"}</button>
             {b.url&&<a href={b.url} target="_blank" rel="noreferrer">Source ↗</a>}
           </div>
+          <Instructions book={b} s={s}/>
         </section>
       })}
     </div>

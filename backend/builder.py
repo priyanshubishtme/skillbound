@@ -47,7 +47,8 @@ def record_scan(item, files):
         parts = list(passages(files["SKILL.md"]))
     record = dict(name=item["name"], source=item["source"], url=item.get("url"),
                   license=grant, report=report, key=item.get("id"), parts=parts)
-    return dict(**record, ticket=remember(dict(**record, notices=notices)))
+    workflow = ORIGINALS[item["id"]][2] if item.get("id") in ORIGINALS else ""
+    return dict(**record, workflow=workflow, ticket=remember(dict(**record, notices=notices)))
 
 
 class Build(BaseModel):

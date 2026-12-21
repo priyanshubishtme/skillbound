@@ -28,18 +28,32 @@ export function Build({s}:Props){
     chosen[row.ticket]??ranked(row,a).slice(0,3).map(p=>p.id)]));
 
   const disabled=!!s.busy||active.length>5||!a.task.trim()||(active.length>1&&!decision.trim());
+  const signature=JSON.stringify([a,name,includeTests,decision,picks,active.map(r=>r.ticket)]);
+  const [last,remember]=useState("");
+  const fresh=!!result&&last===signature;
   function assemble(){
     s.run("Building and scanning the final folder…",async()=>{
       if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name))throw Error("Use lowercase letters, digits and single hyphens.");
       confirm(false);s.setResult(undefined);
       s.setResult(await api<Result>("build",{...a,name,includeTests,resolution:decision,chosen:picks,
         tickets:active.map(x=>x.ticket),confirmed:s.accepted},s.key));
+      remember(signature);
       requestAnimationFrame(()=>document.getElementById("output")?.scrollIntoView());
     });
   }
   return <>
     <h2>Build an installable skill</h2>
     <p>Write your own steps or add sources below. Build and scan creates a checked SKILL.md, source credits and a downloadable ZIP.</p>
+    <div className="status-strip">
+      <div><small>01　TASK</small><b>{a.task.trim()?"Draft ready":"Describe your goal"}</b></div>
+      <div><small>02　INPUTS</small><b>{active.length?active.map(r=>r.name).join(" + "):"Your instructions"}</b></div>
+      <div><small>03　COMPOSE</small><b>{active.length>1&&!decision.trim()?"Set priority":fresh?"Scanned":disabled?"Drafting":"Ready to build"}</b></div>
+      <div><small>04　RESULT</small><b>{fresh?result.report.score>=70?"Blocked":result.report.score>=30?"Review risk":"Download or test":result?"Previous version":"Awaiting build"}</b></div>
+    </div>
+    {!a.task&&<div className="toolbar">
+      <button className="chip" onClick={()=>{rename("bakery-block-theme");addTests(true);s.setAnswers({...a,task:"Create a responsive WordPress bakery block theme with editable core blocks.",workflow:"Include style.css, theme.json and templates/index.html. Add the hero, three products and contact block.",checks:"Check keyboard controls and widths of 375, 774 and 1440 pixels.",output:"Block theme files"})}}>Start WordPress example</button>
+      <button className="chip" onClick={()=>s.go("research")}>Start from a research plan →</button>
+    </div>}
     <div className="split reverse">
       <div className="paper">
         <small>01　YOUR DRAFT</small>
@@ -67,7 +81,7 @@ export function Build({s}:Props){
           return <section className="extract" key={row.ticket}>
             <h3>{row.name}</h3>
             <small>{row.license} · {row.source}</small>
-            {row.source==="Original" ? <p>Original workflow included.</p> :
+            {row.source==="Original" ? <p>{row.workflow||"Original workflow included."}</p> :
               !parts.length ? <p>Reference only. No supported grant with eligible passages was found.</p> :
               <>
                 <p>{ids.length} of {parts.length} passages selected · up to 8</p>
@@ -107,7 +121,7 @@ export function Build({s}:Props){
       </aside></div>
     </div>
     {result && <div id="output">
-      <h3>Last scanned build</h3>
+      <h3>{fresh?"Last scanned build":"Previous build · changes excluded"}</h3>
       <p>Edits require a new build. The ZIP contains this preview and the files listed below.</p>
       <pre>{result.body}{"\n\n"}{result.sources}</pre>
       {result.attachments.map(path=><p key={path}>{path}</p>)}

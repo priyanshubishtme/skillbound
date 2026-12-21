@@ -1,3 +1,4 @@
+import {Instructions} from "./Instructions";
 import { useEffect, useRef, useState } from "react";
 import { api, Book, Props, Scan, StudioState } from "./state";
 
@@ -91,13 +92,17 @@ export function Library({s}:Props){
   const offset=list?Math.floor(current/10)*10:Math.max(0,current-5);
   return <>
     <h2>Skill library</h2>
+    <p>Search the full index by keyword, browse featured skills or run live discovery. Select up to five to compare or combine. Open “Use or download” to get just one.</p>
+    <div className="toolbar">
+      <button className="plain" onClick={()=>s.go("find")}>Match my task ↗</button>
+    </div>
     <div className="discovery-modes">
       <button aria-pressed={!full} onClick={()=>{expand(false);move(0)}}><b>Featured shelf</b><small>{featured.length} in this view</small></button>
       <button aria-pressed={full} onClick={()=>{expand(true);move(0)}}><b>Full directory</b><small>{directory?directory.count.toLocaleString("en-US")+" indexed":"Browse the catalog"}</small></button>
     </div>
     <div className="toolbar">
       <button className="chip" onClick={()=>s.go("research")}>Research gallery ↗</button>
-      {["UI UX Pro Max","WordPress","Next.js","Python","Accessibility"].map(q=>
+      {["UI UX Pro Max","WordPress","Next.js","Literature review","Python","Accessibility"].map(q=>
         <button key={q} className="chip" onClick={()=>lookup(q.replace("Next.js","next"))}>{q}</button>)}
     </div>
     <div className="toolbar">
@@ -183,6 +188,7 @@ export function Library({s}:Props){
           <button className="plain" onClick={()=>dialog.current?.showModal()}>Read more</button>
           {book.url&&<a className="plain" href={book.url} target="_blank" rel="noreferrer">Source ↗</a>}
         </div>
+        <Instructions key={book.hash} s={s} book={book}/>
         {book.url&&<details><summary>Large package? Check instructions only</summary>
           <p>Scans SKILL.md and applicable license files. Other files, including scripts, are excluded from this verdict.</p>
           <button className="chip" disabled={!!s.busy} onClick={()=>s.run("Checking instructions…",async()=>{
@@ -200,6 +206,10 @@ export function Library({s}:Props){
         {book.url && <a className="plain" href={book.url} target="_blank" rel="noreferrer">View source ↗</a>}
       </dialog>
     </> : <p>No matches here. Clear filters or try Live discovery.</p>}
+    {!!s.selected.length&&<section className="paper">
+      <h3>Your selected skills</h3>
+      {s.selected.map(b=><Instructions key={b.hash} book={b} s={s}/>)}
+    </section>}
     <div className="toolbar selection">
       {s.selected.map(b=><button className="chip" key={b.id} onClick={()=>select(b)}>{b.name} ×</button>)}
       <button className="button" disabled={!!s.busy || !s.selected.length} onClick={()=>s.run("Scanning selection…",async()=>{
