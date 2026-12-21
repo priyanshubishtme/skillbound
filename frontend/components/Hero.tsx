@@ -48,7 +48,7 @@ export function Hero() {
       <span className="dots" aria-hidden="true">•••</span>
       <h2>Start with a task.</h2>
       <p>Find skills for Claude Code, Cursor or Codex. Check the risks and build a skill you can install.</p>
-      <a className="button" href="#studio">Find a skill <Arrow/></a>
+      <a className="button" href="/find">Find a skill <Arrow/></a>
     </div>
   </section>;
 }

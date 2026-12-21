@@ -1,0 +1,86 @@
+.studio { padding:0 4% 5cqw; min-height:96svh; border-radius:24px; background:#f8f6eb }
+.studio-head { padding:20px 0; display:flex; align-items:center; justify-content:space-between; gap:12px }
+.studio-head > a:not(.logo) { margin-left:auto; font-weight:700 }
+.studio-head button { display:none }
+.studio .tabs { margin:0 0 20px; justify-content:space-evenly; gap:4px; padding:7px; border-radius:19px }
+.studio .tabs a { padding:11px 1.15cqw; font-size:clamp(14px,1.17cqw,21px); border-radius:13px; text-transform:none }
+.scene {
+  background-size:cover;
+  background-position:center 49%;
+  border:2px solid var(--ink);
+  color:white;
+  min-height:clamp(150px,14cqw,240px);
+  padding:3cqw;
+  display:flex;
+  align-items:center;
+  border-radius:22px;
+  margin-bottom:28px;
+  animation:arrive .4s var(--ease);
+}
+@keyframes arrive { from { opacity:.6; transform:translateY(7px) } }
+.scene h1 { font-size:clamp(42px,5.6cqw,96px); line-height:.98; margin-top:10px; letter-spacing:-.055em }
+.scene small { color:#ffdc7b; font-size:13px; letter-spacing:.14em }
+.studio [hidden] { display:none!important }
+.studio .paper { background:#fffdf5; border:1px solid #c7bfaa }
+.studio .split { gap:2cqw }
+.studio .timeline { margin:16px 0 }
+.studio .timeline button { text-transform:none; text-align:left; font-size:16px; line-height:1.2 }
+.studio .timeline button span { text-align:center; position:relative; background:white; border-color:#c7bfaa; flex:none }
+.studio .timeline li+li span::before { content:""; width:1px; height:12px; top:-13px; left:50%; position:absolute; background:#ada586 }
+.studio .timeline [aria-current] span { box-shadow:0 0 0 4px #edd58e88; border-color:var(--ink) }
+.studio .timeline small { display:block; font-size:13px; font-weight:450; letter-spacing:0; color:#6e624e; margin-top:4px }
+.studio .tiles button { border:1px solid #d3cbb6; background:white; display:grid; place-items:center; gap:8px; min-height:94px; padding:14px 8px }
+.studio .tiles svg { width:28px; height:28px; stroke:#67501b; stroke-width:1.7; stroke-linejoin:round; stroke-linecap:round; fill:none }
+.studio .tiles button[aria-pressed=true] { box-shadow:inset 0 0 0 2px var(--ink) }
+.studio h2 { font-size:clamp(29px,3cqw,48px) }
+.studio label small { display:block; font-size:14px; letter-spacing:0; color:#625a47; font-weight:450 }
+.studio .paper > small { color:#6d5423 }
+.studio input::placeholder,.studio textarea::placeholder { color:#716d63 }
+.studio [role=alert],.studio [role=status] { position:sticky; top:8px; z-index:5; border:1px solid #493a27 }
+.studio .tile-step { scroll-margin-block:12px }
+.studio .line span { flex:1 }
+.studio .dark .plain { color:var(--paper) }
+.studio .plain:hover { color:#886127 }
+.studio .shelf { background:linear-gradient(#40301a1a,#fff5 35%,#79553240 95%,#a27844 95%),url(/skills-960.webp) center /cover }
+.studio .shelf::before { content:""; position:absolute; inset:0; backdrop-filter:blur(14px); background:#100b065e }
+.studio .volume { box-shadow:4px 5px 4px #160e0666; border-radius:9px }
+.studio .cover { background-image:linear-gradient(90deg,#0002 3%,transparent 5%,#0002 6%,transparent 7%); outline:1px solid #0006; outline-offset:-12px }
+.studio .cover::before { content:"✦"; position:absolute; top:22%; font-size:2.5cqw }
+.studio .spine { background-image:linear-gradient(90deg,#0002,transparent 28%,transparent 80%,#0002) }
+.studio .gauge path+path { stroke:var(--gold) }
+.studio .preview .button { color:var(--ink) }
+@container(max-width:1000px){
+  .studio .tabs a { padding:10px; font-size:14px }
+  .studio .tabs small { display:none }
+}
+@container(max-width:860px){
+  .studio-head button { display:block }
+  .studio .tabs[data-visible=false] { display:none }
+  .studio .tabs { display:grid; grid-template-columns:1fr 1fr; gap:5px }
+  .studio .tabs a { padding:13px; font-size:15px }
+  .scene { min-height:132px; padding:20px; margin-bottom:18px }
+  .scene h1 { font-size:clamp(33px,7cqw,50px); max-width:10ch }
+  .scene small { font-size:10px }
+  .studio .timeline { justify-content:space-between }
+  .studio .timeline button { font-size:0; gap:0 }
+  .studio .timeline small,.studio .timeline li+li span::before { display:none }
+  .studio .paper { padding:16px }
+  .studio .tiles button { min-height:78px; font-size:15px }
+  .studio .tiles svg { width:22px; height:22px }
+  .studio .cover { padding:22px }
+  .studio .cover::before { font-size:22px }
+  .studio .split { margin-top:12px }
+  .studio .dark { padding:20px }
+  .studio .toolbar > * { max-width:100% }
+  .studio .toolbar button { min-height:44px }
+  .studio .actions button { min-height:44px }
+  .studio .button { font-size:15px; padding:.8em 1em }
+}
+@container(max-width:560px){
+  .studio-head > a:not(.logo) { display:none }
+  .studio .timeline button { padding:1px }
+  .studio .timeline span { width:27px; line-height:26px }
+  .studio .tiles { margin:16px 0 }
+  .studio .cover strong { font-size:clamp(18px,5.5cqw,23px) }
+  .studio .line { font-size:15px }
+}

@@ -4,7 +4,7 @@ const questions = [
   ["What is an agent skill?",
     "A skill is a set of reusable instructions for a recurring task. For example, a meeting notes skill can tell your agent how to organize decisions, owners and deadlines."],
   ["What can I do here today?",
-    "Answer a few questions, choose a skill, review its scan and download a tailored folder. The prompt editor below the workspace also lets you create one-off instructions."],
+    "Answer a few questions, choose a skill, review its scan and download a tailored folder. The prompt editor on its own page also lets you create one-off instructions."],
   ["Do I need an API key?",
     "No. The scanner and template builder run locally. You can download it without signing in or connecting any accounts."],
   ["Where does my task go?",

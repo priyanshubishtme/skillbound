@@ -21,7 +21,7 @@ export function Header() {
   return <header>
     <Logo/>
     <nav aria-label="Main">
-      <a href="#studio">Find a skill</a>
+      <a href="/find">Find a skill</a>
       <a href="#how">How it works</a>
       <a href="#faq">FAQ</a>
     </nav>

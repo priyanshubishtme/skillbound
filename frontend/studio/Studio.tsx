@@ -10,14 +10,22 @@ import { Prompts, Settings, Testing } from "./Extras";
 import "../components/brief.css";
 import "./studio.css";
 import "./shelf.css";
+import "./atelier.css";
+import { Logo } from "../components/Identity";
+import { Brief } from "../components/Brief";
 
-const views={find:Find, library:Library, scan:Safety, build:Build, test:Testing, prompts:Prompts, settings:Settings};
+const labels = ["Find a skill","Library","Scan","Build","Test","Templates","Write a prompt","Settings"];
+const covers:Record<Page,string>={find:"atlas", library:"skills-960", scan:"night", build:"agent-960", test:"night", prompts:"skills-960", brief:"atlas", settings:"night"};
+
+const views={brief:Brief,find:Find, library:Library, scan:Safety, build:Build, test:Testing, prompts:Prompts, settings:Settings};
 
 export function Studio({initial="find"}:{initial?:Page}){
+  const [menu,toggle]=useState(false);
   const [page,show]=useState<Page>(initial);
   const state=useStudio();
   const [offline,fail]=useState(false);
   function go(target:Page){
+    toggle(false);
     show(target);
     state.setError("");
     if(location.pathname!=="/"+target) history.pushState(null,"","/"+target);
@@ -38,11 +46,17 @@ export function Studio({initial="find"}:{initial?:Page}){
     };
   },[state.setBooks]);
   const s={...state,go};
-  return <section className="studio" id="studio" aria-label="Skill workspace">
-    <div className="tabs" role="navigation" aria-label="Workspace">
+  return <section data-page={page} className="studio" id="studio" aria-label="Skill workspace">
+    <div className="studio-head"><Logo/><a href="/">Home ↗</a>
+      <button className="chip" aria-expanded={menu} onClick={()=>toggle(!menu)}>{menu?"Close ×":"All tools ☰"}</button></div>
+    <div data-visible={menu} className="tabs" role="navigation" aria-label="Workspace">
       {pages.map((target,i)=><a key={target} href={"/"+target} aria-current={page===target?"page":undefined}
         onClick={e=>{if(!e.ctrlKey&&!e.metaKey){e.preventDefault();go(target)}}}>
-        {i<5 && <small>0{i+1}</small>} {target}</a>)}
+        {i<5 && <small>0{i+1}</small>} {labels[i]}</a>)}
+    </div>
+    <div className="scene" key={page} style={{backgroundImage:"linear-gradient(90deg,#16130eef,transparent 75%),url(/"+covers[page]+".webp)"}}>
+      <div><small>✦ &nbsp; {pages.indexOf(page)<5?"SKILL WORKSHOP":"STUDIO"}</small>
+      <h1>{labels[pages.indexOf(page)]}</h1></div>
     </div>
     {offline && <p role="alert">Library unavailable. Start the local Python service and refresh.</p>}
     {s.error && <p role="alert">{s.error}</p>}

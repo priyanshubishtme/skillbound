@@ -27,7 +27,7 @@ for (const width of [375, 1440]) {
   });
 }
 
-for (const path of ["/#brief", "/brief"]) {
+for (const path of ["/brief"]) {
   test("Download a private prompt from " + path, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(path);
