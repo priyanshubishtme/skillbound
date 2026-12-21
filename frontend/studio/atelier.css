@@ -222,3 +222,11 @@
 .discovery-modes button[aria-pressed=true] { background:#1d3930; color:#fff3cb; box-shadow:0 4px var(--gold) }
 .discovery-modes button:hover { transform:translateY(-2px) }
 .prompt-sheet .button { margin:0 8px 10px 0 }
+.studio dialog.auth-popup { width:min(460px,92vw); padding:22px; border-radius:24px; border:1px solid #322712; box-shadow:0 6px #ba8947 }
+.auth-art { background:linear-gradient(90deg,#102922d9,transparent),url(/night.webp) center/cover; padding:40px 16px 16px; border-radius:15px; color:#ffedb6 }
+.auth-popup > .chip { margin:8px; background:#fff9e9 }
+.auth-popup form .button { justify-content:center; width:100%; background:#193f34; color:#fff6dc }
+.auth-popup p { font-size:14px }
+.auth-popup form .toolbar { display:grid; grid-template-columns:1fr 1fr; gap:4px; margin:12px 0 }
+.auth-popup .plain { font-size:14px }
+@media(max-height:760px){.auth-art {padding:16px}}

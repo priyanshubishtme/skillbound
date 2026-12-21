@@ -8,9 +8,12 @@ from contextvars import ContextVar
 from pathlib import Path
 
 import bcrypt
+from argon2 import PasswordHasher
+from argon2.exceptions import InvalidHashError, VerificationError
 
 principal = ContextVar("session", default="")
-DUMMY = bcrypt.hashpw(secrets.token_bytes(32), bcrypt.gensalt())
+HASHER = PasswordHasher()
+DUMMY = HASHER.hash(secrets.token_bytes(32)).encode()
 
 
 def authenticate(name, password, signup, invitation, hosted):
@@ -27,12 +30,24 @@ def authenticate(name, password, signup, invitation, hosted):
     with closing(sqlite3.connect(directory / "members.sqlite3")) as db:
         db.execute("CREATE TABLE IF NOT EXISTS members (name TEXT PRIMARY KEY, password BLOB NOT NULL)")
         if signup:
-            hashed = bcrypt.hashpw(password, bcrypt.gensalt())
+            hashed = HASHER.hash(password).encode()
             with db:
                 return bool(db.execute("INSERT OR IGNORE INTO members VALUES (?, ?)",
                                        (name, hashed)).rowcount)
         row = db.execute("SELECT password FROM members WHERE name=?", (name,)).fetchone()
-        return bcrypt.checkpw(password, row[0] if row else DUMMY) and bool(row)
+        stored = row[0] if row else DUMMY
+        legacy = stored.startswith((b"$2a$", b"$2b$", b"$2y$"))
+        try:
+            valid = bcrypt.checkpw(password, stored) if legacy else HASHER.verify(stored, password)
+        except (InvalidHashError, VerificationError, ValueError):
+            return False
+        if not valid or not row:
+            return False
+        if legacy or HASHER.check_needs_rehash(stored.decode()):
+            with db:
+                db.execute("UPDATE members SET password=? WHERE name=? AND password=?",
+                           (HASHER.hash(password).encode(), name, stored))
+        return True
 
 
 def shortlist(name, ids=None):

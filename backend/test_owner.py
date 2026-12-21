@@ -103,3 +103,23 @@ def test_shortlist_survives_login_and_is_private(monkeypatch, tmp_path):
     assert client.get("/api/shortlist").json() == []
     assert client.post("/api/account/login", data=data).status_code == 200
     assert client.get("/api/shortlist").json() == ["meeting-notes"]
+
+
+def test_existing_member_upgrades_after_login(tmp_path, monkeypatch):
+    import sqlite3
+    from accounts import authenticate
+    monkeypatch.setenv("ACCOUNT_DIR", str(tmp_path))
+    password = b"private testing phrase"
+    old = bcrypt.hashpw(password, bcrypt.gensalt(4))
+    db = sqlite3.connect(tmp_path / "members.sqlite3")
+    try:
+        db.execute("CREATE TABLE members (name TEXT PRIMARY KEY, password BLOB NOT NULL)")
+        db.execute("INSERT INTO members VALUES ('reader', ?)", (old,))
+        db.commit()
+        assert not authenticate("reader", b"wrong test password", False, "", False)
+        assert db.execute("SELECT password FROM members").fetchone()[0] == old
+        assert authenticate("reader", password, False, "", False)
+        assert db.execute("SELECT password FROM members").fetchone()[0].startswith(b"$argon2id$")
+        assert authenticate("reader", password, False, "", False)
+    finally:
+        db.close()

@@ -24,7 +24,7 @@ SITE_DOMAIN=skills.example.org
 OWNER_HASH='replace-with-the-generated-bcrypt-hash'
 ```
 
-Optional GITHUB_TOKEN and VERCEL_TOKEN go in the server environment for Compose.
+Optional GITHUB_TOKEN and VERCEL_OIDC_TOKEN go in the server environment for Compose.
 Use least-privilege public-only access. Never put these values in the repository
 or Next.js configuration. Keep .env readable only by the deployment operator.
 Caddy terminates HTTPS and requests certificates. The app requires a session except for login, signup, logout and health. Sign out in Settings to revoke the one-hour session.
@@ -64,10 +64,12 @@ check out the last tested release and run docker compose up -d --build --wait.
 
 ## Member access
 
-Use the owner login as before. To invite members set STUDIO_INVITE in the private Compose .env to a random 32-byte hex value (generate with `openssl rand -hex 32`). Recreate the app, then share the code privately. The code is reusable. Rotate or unset it after onboarding and recreate the app to close registration. Existing members can still sign in. Keep the members volume private and back it up. It holds usernames and salted bcrypt hashes. Restarting clears all sessions and scan tickets. There is no email recovery.
+Use the owner login as before. To invite members set STUDIO_INVITE in the private Compose .env to a random 32-byte hex value (generate with `openssl rand -hex 32`). Recreate the app, then share the code privately. The code is reusable. Rotate or unset it after onboarding and recreate the app to close registration. Existing members can still sign in. Keep the members volume private and back it up. It holds usernames and salted Argon2id member hashes. Legacy member bcrypt hashes are upgraded on successful login. The owner continues to use the configured bcrypt hash. Restarting clears all sessions and scan tickets. There is no email recovery.
 
 Local mode permits guest access and local signup in Settings. Its database lives under ~/.shelfwise by default. It is intended for loopback only. Sign-in and sign-out refresh the editor, clearing unsaved work and the in-memory provider key.
 
 ## Refresh discovery
 
 Run `python scripts/refresh_directory.py` from the repository root with the backend dependencies and frontend npm packages installed. Windows uses Edge. On Linux install Playwright Chromium first. Review backend/directory.json and backend/sitemap.json and rebuild. The job checks robots.txt, fetches the public leaderboard once, parses links offline in headless Chromium with scripts disabled and retains only GitHub-shaped links. It also reads the public sitemap index and its skill sitemaps with one second between page requests. The catalog is a snapshot, not a mirror of all skill files. Recheck [terms](https://www.skills.sh/terms) before refresh. No user request launches a browser. The private search API accepts VERCEL_OIDC_TOKEN. GitHub search and import work independently. Results from the leaderboard are leads. A repository can change or disappear before scanning.
+
+Use encrypted host storage and encrypted backups for the members volume. SQLite stores usernames and shortlist IDs in plaintext. The server stores only digests of session identifiers in memory. Terminate TLS at Caddy, keep port 8123 private and verify the certificate, cookie flags and redirects with scripts/check_release.py. Keep the local preview bound to loopback. No remote TLS is configured by the preview itself.

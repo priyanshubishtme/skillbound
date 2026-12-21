@@ -8,6 +8,7 @@ export function Settings({s}:Props){
   const modal=useRef<HTMLDialogElement>(null);
   const [notice,message]=useState("");
   const [session,update]=useState<Session>();
+  const [visible,revealPassword]=useState(false);
   const [signup,switchMode]=useState(false);
   const [error,warn]=useState("");
   const [pending,wait]=useState(false);
@@ -55,21 +56,24 @@ export function Settings({s}:Props){
         <><p>You’re browsing as a guest on this PC. Search, scan, build and download without signing in. Refreshing clears the workspace.</p>
         <p>Sign in to keep a shortlist between sessions.</p>
         <div className="toolbar">{["Sign in","Sign up"].map((label,i)=>
-          <button key={label} className={i?"chip":"button"} onClick={()=>{warn("");switchMode(!!i);modal.current?.showModal()}}>{label}</button>)}</div>
+          <button key={label} className={i?"chip":"button"} onClick={()=>{warn("");revealPassword(false);switchMode(!!i);modal.current?.showModal()}}>{label}</button>)}</div>
         <dialog ref={modal} className="paper auth-popup" aria-labelledby="account-title" onClose={()=>modal.current?.querySelector("form")?.reset()}>
         <button className="chip" onClick={()=>modal.current?.close()}>Close ×</button>
+        <div className="auth-art"><small>✦　YOUR WORKSHOP</small></div>
         <h3 id="account-title">{signup?"Create an account":"Welcome back"}</h3>
         {error && <p role="alert">{error}</p>}
         <form key={String(signup)} onSubmit={e=>{e.preventDefault();account(signup?"signup":"login",e.currentTarget)}}>
           <div className="toolbar">{["Sign in","Sign up"].map((text,i)=>
             <button key={text} type="button" className="chip" aria-pressed={signup===!!i}
-              onClick={()=>{switchMode(!!i);warn("")}}>{text}</button>)}</div>
+              onClick={()=>{switchMode(!!i);revealPassword(false);warn("")}}>{text}</button>)}</div>
           <label>Username<input autoComplete="username" name="username" required minLength={3} maxLength={32}/></label>
-          <label>Password<input type="password" name="password" required minLength={15} maxLength={72}
+          <label>Password<input type={visible?"text":"password"} name="password" required minLength={15} maxLength={72}
             autoComplete={signup?"new-password":"current-password"}/></label>
+          <button type="button" className="plain" aria-pressed={visible} onClick={()=>revealPassword(!visible)}>
+            {visible?"Hide password":"Show password"}</button>
           {signup && <p>Use letters, numbers, hyphens or underscores for your name. Passwords need 15+ characters, up to 72 bytes.</p>}
           <button className="button" disabled={pending}>{signup?"Create account":"Continue"} →</button>
-          <p>Stored on this PC. Your password is saved as a salted hash.</p>
+          <p>This PC stores your username, an Argon2id password hash and any shortlist you choose to save.</p>
         </form></dialog></>)}
       <p>Changing sessions clears unsaved work. Download your files first.</p>
       <button className="plain" onClick={()=>s.go("prompts")}>Try a template →</button>

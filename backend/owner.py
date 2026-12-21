@@ -1,4 +1,5 @@
 """Account gate for HTTPS and optional loopback sessions."""
+import hashlib
 import os
 import secrets
 from time import monotonic
@@ -15,10 +16,23 @@ LOGIN = """<!doctype html><html lang="en"><meta name="viewport" content="width=d
 font:17px system-ui;color:#181611}main{background:#ece6c8;padding:32px;border-radius:24px;
 width:min(380px,75vw)}input,button{display:block;box-sizing:border-box;width:100%;
 font:inherit;padding:14px;border:2px solid;border-radius:14px;margin-top:12px}
-button{background:#d9b45b;font-weight:bold;cursor:pointer}h1{letter-spacing:-.06em}</style>
-<main>✦　PRIVATE WORKSHOP<h1>TITLE</h1><p>MESSAGE</p>
+button{background:#d9b45b;font-weight:bold;cursor:pointer}h1{letter-spacing:-.06em}
+body{background:radial-gradient(ellipse at top left,#486052,#132723 62%);padding:18px;box-sizing:border-box}
+main{background:#fffbec;width:min(420px,90vw);box-sizing:border-box;border:1px solid #201a0f;box-shadow:0 8px #c49a50}
+main>small{letter-spacing:.17em;color:#455f4c;font-weight:750;font-size:12px}
+h1{font-size:42px;line-height:1;margin:22px 0 12px}
+label{display:block;font-size:15px;font-weight:650;margin-top:20px}
+input{border:1px solid #90856a;background:white;margin-top:6px}
+button{color:#fff9e4;background:#173b32;border-color:#173b32;margin-top:24px;border-radius:50px}
+button:hover{background:#285643}
+a{color:#254737;text-underline-offset:3px;font-weight:bold}
+p{font-size:15px;line-height:1.5}
+:focus-visible{outline:3px solid #ab6218;outline-offset:3px}
+[role=alert]:not(:empty){background:#f4d3be;padding:10px;border-radius:10px}
+</style>
+<main><small>✦　PRIVATE WORKSHOP</small><h1>TITLE</h1><p>INTRO</p><p role="alert">MESSAGE</p>
 <form action="ACTION" method="post">
-<label>Username<input name="username" autocomplete="username" required value="DEFAULT"></label>
+<label>Username<input name="username" autocomplete="username" required placeholder="Username or owner"></label>
 <label>Password<input type="password" name="password" required autocomplete="PURPOSE"></label>
 EXTRA<button>TITLE →</button></form><p>SWITCH</p></main></html>"""
 
@@ -32,6 +46,9 @@ def install(app, limiter, local=False):
     cookie = "local-studio" if local else COOKIE
     sessions = {}
 
+    def identifier(secret):
+        return hashlib.sha256(secret.encode()).digest()
+
     @app.middleware("http")
     async def authenticate(request, call_next):
         path = request.url.path
@@ -39,12 +56,13 @@ def install(app, limiter, local=False):
         for token, (expires, _) in list(sessions.items()):
             if expires <= now:
                 sessions.pop(token, None)
-        token = request.cookies.get(cookie, "")
+        token = identifier(request.cookies.get(cookie, ""))
         action = path.removeprefix("/api/account/") if local else path[1:]
         signup = action == "signup"
 
         def page(message="", code=200):
-            headers = {"Cache-Control":"no-store", "Content-Security-Policy":
+            headers = {"Cache-Control":"no-store", "X-Content-Type-Options":"nosniff",
+                       "Referrer-Policy":"no-referrer", "X-Frame-Options":"DENY", "Content-Security-Policy":
                        "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'"}
             if local:
                 return JSONResponse({"detail":message}, code, headers=headers)
@@ -53,8 +71,9 @@ def install(app, limiter, local=False):
                 <p>Use 3–32 letters, numbers, underscores or hyphens for your username.
                 Passwords need 15+ characters and at most 72 bytes.</p>""" if signup else ""
             html = (LOGIN.replace("TITLE", "Sign up" if signup else "Sign in")
+                    .replace("INTRO", "Join with an invitation from the owner." if signup
+                             else "Open your workshop and restore your saved skills.")
                     .replace("ACTION", "/signup" if signup else "/login")
-                    .replace("DEFAULT", "" if signup else "owner")
                     .replace("PURPOSE", "new-password" if signup else "current-password")
                     .replace("EXTRA", extra).replace("SWITCH", switch).replace("MESSAGE", message))
             return HTMLResponse(html, code, headers=headers)
@@ -90,7 +109,7 @@ def install(app, limiter, local=False):
             if len(sessions)>=128:
                 sessions.pop(next(iter(sessions)))
             token = secrets.token_urlsafe(32)
-            sessions[token] = (now + 3600, name)
+            sessions[identifier(token)] = (now + 3600, name)
             response = page() if local else RedirectResponse("/", 303)
             response.set_cookie(cookie, token, max_age=3600, secure=not local, httponly=True, samesite="strict")
             response.headers["Cache-Control"]="no-store"
