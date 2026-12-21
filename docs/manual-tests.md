@@ -1,0 +1,26 @@
+# Two acceptance tests
+
+## 1. Build meeting notes without credentials
+
+Open /find on the local site. Choose Writing and Meeting notes.
+Enter "Turn meeting notes into decisions and actions with owners and due dates."
+Choose Codex, Beginner, Concise, None and Share private data under the actions
+the skill must never take. Review the answers, then find matches.
+
+Select meeting-notes and scan it. Read the verdict and build with the approved
+source. Use the default folder name. Wait for the second scan and download the ZIP.
+
+Expected result: the ZIP contains my-agent-skill/SKILL.md and
+my-agent-skill/SOURCES.md. The skill names the correct task, states what it
+must never do and tells the agent to distinguish decisions from proposals.
+The sources file credits the original workflow. No API key is needed.
+
+## 2. Check the high-risk block
+
+Open /scan in a fresh tab. Upload backend/samples/blocked-example/SKILL.md.
+This is an inert text fixture, not an installable skill. Do not run it in an agent.
+The quoted override phrase is deliberately included to exercise the local rule.
+
+Expected result: high risk, a finding with a line number and no approved source.
+Saving a review request must not enable a build. The Build page must not allow
+a download from that scan.

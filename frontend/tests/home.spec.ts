@@ -17,7 +17,7 @@ for (const width of [375, 1440]) {
     await expect(page.locator("#how-title")).toBeInViewport();
     await page.getByRole("button", { name: "Check" }).click();
     await expect(page.getByText(/private notes/)).toBeVisible();
-    await page.locator("summary").first().click();
+    await page.getByText("What is an agent skill?", { exact: true }).click();
     await expect(page.getByText(/set of reusable instructions/)).toBeVisible();
     await page.getByText("Back to top").click();
     await expect(page.locator("h1")).toBeInViewport();
