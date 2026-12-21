@@ -32,3 +32,32 @@ def test_owner_session(monkeypatch):
     for _ in range(2):
         result = c.post("/login", headers=headers, data={"password":"no"})
     assert result.status_code == 429
+
+
+def test_invited_member(monkeypatch, tmp_path):
+    from fastapi import Request
+    origin = "https://studio.example"
+    monkeypatch.setenv("STUDIO_ORIGIN", origin)
+    monkeypatch.setenv("OWNER_HASH", bcrypt.hashpw(b"test-only", bcrypt.gensalt(4)).decode())
+    monkeypatch.setenv("ACCOUNT_DIR", str(tmp_path))
+    site = FastAPI()
+    install(site, WindowLimit(count=10))
+
+    @site.get("/who")
+    def identity(request: Request):
+        return request.state.username
+
+    c = TestClient(site, base_url=origin, follow_redirects=False, headers={"origin": origin})
+    data = {"username":"reader", "password":"a long test password", "invite":"sample"*6}
+    assert c.post("/signup", data=data).status_code == 401
+    monkeypatch.setenv("STUDIO_INVITE", data["invite"])
+    assert c.post("/signup", data={**data,"username":"owner"}).status_code == 401
+    assert c.post("/signup", data=data).status_code == 303
+    assert c.get("/who").json() == "reader"
+    assert c.post("/logout").status_code == 303
+    assert c.get("/who").status_code == 303
+    assert c.post("/signup", data=data).status_code == 401
+    assert c.post("/login", data={**data,"password":"incorrect password"}).status_code == 401
+    assert c.post("/login", data=data).status_code == 303
+    assert c.get("/who").json() == "reader"
+    assert data["password"].encode() not in (tmp_path / "members.sqlite3").read_bytes()

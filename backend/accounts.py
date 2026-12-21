@@ -1,0 +1,35 @@
+"""Private workshop members. Credentials persist, sessions expire in memory."""
+import os
+import re
+import secrets
+import sqlite3
+from contextlib import closing
+from contextvars import ContextVar
+from pathlib import Path
+
+import bcrypt
+
+principal = ContextVar("session", default="")
+DUMMY = bcrypt.hashpw(secrets.token_bytes(32), bcrypt.gensalt())
+
+
+def authenticate(name, password, signup, invitation, hosted):
+    if not re.fullmatch("[a-z0-9_-]{3,32}", name) or name == "owner":
+        return False
+    if signup and hosted:
+        expected = os.getenv("STUDIO_INVITE", "").encode()
+        if len(expected) < 24 or not secrets.compare_digest(expected, invitation.encode()):
+            return False
+    if not 15 <= len(password.decode()) or len(password) > 72 or b"\0" in password:
+        return False
+    directory = Path(os.getenv("ACCOUNT_DIR", Path.home() / ".shelfwise"))
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with closing(sqlite3.connect(directory / "members.sqlite3")) as db:
+        db.execute("CREATE TABLE IF NOT EXISTS members (name TEXT PRIMARY KEY, password BLOB NOT NULL)")
+        if signup:
+            hashed = bcrypt.hashpw(password, bcrypt.gensalt())
+            with db:
+                return bool(db.execute("INSERT OR IGNORE INTO members VALUES (?, ?)",
+                                       (name, hashed)).rowcount)
+        row = db.execute("SELECT password FROM members WHERE name=?", (name,)).fetchone()
+        return bcrypt.checkpw(password, row[0] if row else DUMMY) and bool(row)

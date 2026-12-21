@@ -1,5 +1,6 @@
 import os
 from routes import api
+from owner import install
 from fastapi.exceptions import RequestValidationError
 
 from collections import deque
@@ -97,13 +98,18 @@ def create_app(limit: WindowLimit | None = None) -> FastAPI:
         return response
 
     @app.get("/api/session")
-    async def session():
-        return {"owner": bool(os.getenv("STUDIO_DEPLOYMENT"))}
+    async def session(request: Request):
+        return {"hosted": bool(os.getenv("STUDIO_DEPLOYMENT")),
+                "username": getattr(request.state, "username", ""),
+                "remaining": getattr(request.state, "remaining", 0),
+                "github": bool(os.getenv("GITHUB_TOKEN")), "vercel": bool(os.getenv("VERCEL_TOKEN"))}
 
     @app.get("/health")
     async def health():
         return {"status": "ok"}
 
+    if not os.getenv("STUDIO_DEPLOYMENT"):
+        install(app, WindowLimit(count=6), local=True)
     return app
 
 

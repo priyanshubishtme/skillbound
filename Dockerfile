@@ -15,6 +15,7 @@ RUN python -m pip install --no-cache-dir -r requirements.txt -r scanner.txt && p
 COPY backend/ ./backend/
 COPY --from=site /site/.release ./public/
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 STUDIO_DEPLOYMENT=1 STUDIO_PUBLIC=/srv/public
+RUN install -d -m 0700 -o studio -g studio /srv/accounts
 USER studio
 RUN python backend/check_sample.py
 EXPOSE 8123

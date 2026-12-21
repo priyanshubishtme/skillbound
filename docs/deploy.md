@@ -1,6 +1,6 @@
 # Private HTTPS deployment
 
-This release targets a single owner on one Linux server with Docker Engine and
+This release targets a private team on one Linux server with Docker Engine and
 Compose v2. One worker holds short-lived scan handles in memory. Run one replica.
 Refreshing the browser clears the editor. Restarting the container clears scan handles.
 Do not use this configuration as an anonymous, multi-user service.
@@ -8,7 +8,7 @@ Do not use this configuration as an anonymous, multi-user service.
 ## Prepare the host
 
 1. Point a domain to the host. Allow inbound TCP 80 and 443. Keep port 8123 private.
-2. Check out codex/skillbound-studio. Run commands from the repository root.
+2. Check out main. Run commands from the repository root.
 3. Generate a password hash interactively, using a unique password from a manager.
 
 ```sh
@@ -27,7 +27,7 @@ OWNER_HASH='replace-with-the-generated-bcrypt-hash'
 Optional GITHUB_TOKEN and VERCEL_TOKEN go in the server environment for Compose.
 Use least-privilege public-only access. Never put these values in the repository
 or Next.js configuration. Keep .env readable only by the deployment operator.
-Caddy terminates HTTPS and requests certificates. The app requires an owner session for all routes except login and health. Sign out in Settings to revoke the one-hour session.
+Caddy terminates HTTPS and requests certificates. The app requires a session except for login, signup, logout and health. Sign out in Settings to revoke the one-hour session.
 The backend is intentionally inaccessible through host ports.
 
 ## Validate and launch
@@ -55,9 +55,15 @@ check out the last tested release and run docker compose up -d --build --wait.
 - Origin checks require the configured HTTPS domain for writes. The private
   gateway strips Basic credentials before proxying, and caps request bodies.
 - Per-minute limits are 60 API requests, 14 expensive operations including up to five model requests and 1800 page or
-  asset requests per peer. Because there is one owner, gateway traffic shares
+  asset requests per peer. All gateway traffic shares
   this budget. There are at most two concurrent static scanner subprocesses.
 - Import only content you can share with the host. Static review is advisory.
   URLs in skill text do not prove a network connection. No location is inferred.
-- For public access, add individual identities, session-scoped data, durable
+- For public access, add self-service recovery, durable
   quotas, isolated scanning workers and abuse monitoring before opening signup.
+
+## Member access
+
+Use the owner login as before. To invite members set STUDIO_INVITE in the private Compose .env to a random 32-byte hex value (generate with `openssl rand -hex 32`). Recreate the app, then share the code privately. The code is reusable. Rotate or unset it after onboarding and recreate the app to close registration. Existing members can still sign in. Keep the members volume private and back it up. It holds usernames and salted bcrypt hashes. Restarting clears all sessions and scan tickets. There is no email recovery.
+
+Local mode permits guest access and local signup in Settings. Its database lives under ~/.shelfwise by default. It is intended for loopback only. Sign-in and sign-out refresh the editor, clearing unsaved work and the in-memory provider key.

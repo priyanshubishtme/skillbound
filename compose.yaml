@@ -7,7 +7,10 @@ services:
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       VERCEL_TOKEN: ${VERCEL_TOKEN:-}
       OWNER_HASH: ${OWNER_HASH:?Set OWNER_HASH}
+      STUDIO_INVITE: ${STUDIO_INVITE:-}
+      ACCOUNT_DIR: /srv/accounts
       HOME: /tmp
+    volumes: [members:/srv/accounts]
     read_only: true
     tmpfs:
       - /tmp:rw,noexec,nosuid,nodev,size=192m,mode=1777
@@ -35,5 +38,6 @@ services:
       - certificates:/data
       - config:/config
 volumes:
+  members:
   certificates:
   config:

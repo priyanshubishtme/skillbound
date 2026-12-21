@@ -3,6 +3,7 @@ import io
 import json
 import re
 import secrets
+from accounts import principal
 import threading
 import time
 import zipfile
@@ -23,7 +24,7 @@ LOCK = threading.Lock()
 def remember(record):
     ticket = secrets.token_urlsafe(24)
     with LOCK:
-        CACHE[ticket] = (time.monotonic(), record)
+        CACHE[ticket] = (time.monotonic(), record, principal.get())
         while len(CACHE) > 256:
             CACHE.popitem(last=False)
     return ticket
@@ -32,7 +33,7 @@ def remember(record):
 def recall(ticket):
     with LOCK:
         item = CACHE.get(ticket)
-    require(item and time.monotonic()-item[0] < 3600, "Scan expired. Scan the source again.", 410)
+    require(item and item[2] == principal.get() and time.monotonic()-item[0] < 3600, "Scan expired. Scan the source again.", 410)
     return item[1]
 
 
