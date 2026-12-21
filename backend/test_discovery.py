@@ -68,7 +68,7 @@ def test_limited_scan_excludes_auxiliary_files(monkeypatch):
 
 def test_research_topics_are_buildable():
     from catalog import ITEMS, TOPICS, browse, original
-    assert len({t["id"] for t in TOPICS}) == len(TOPICS) == 12
+    assert len({t["id"] for t in TOPICS}) == len(TOPICS) == 18
     assert browse("", category="Research")["total"] > 200
     for topic in TOPICS:
         assert ITEMS[topic["id"]]["category"] == "Research"

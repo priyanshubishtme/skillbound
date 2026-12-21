@@ -1,3 +1,9 @@
+import os
+import subprocess
+import sys
+import threading
+import time
+from catalog import ROOT, LEADERS, load_snapshot
 import base64
 import io
 import zipfile
@@ -24,6 +30,42 @@ api = APIRouter(prefix="/api")
 @api.get("/library")
 def library(q: str = Query("", max_length=120)):
     return search(q)
+
+
+snapshot_lock = threading.Lock()
+last_attempt = 0.0
+
+
+def snapshot_status():
+    stamp = int((ROOT / "directory.json").stat().st_mtime)
+    local = not os.getenv("STUDIO_DEPLOYMENT") and (ROOT.parent / "scripts/refresh_directory.py").is_file()
+    return dict(local=local, leaders=len(LEADERS), indexed=browse("")["count"], saved=stamp)
+
+
+@api.get("/snapshot")
+def snapshot():
+    return snapshot_status()
+
+
+@api.post("/snapshot")
+def refresh_snapshot():
+    global last_attempt
+    status = snapshot_status()
+    require(status["local"], "The hosted directory uses the bundled snapshot.", 403)
+    if time.time() - status["saved"] < 3600:
+        return dict(status, cached=True)
+    require(snapshot_lock.acquire(blocking=False), "Refresh already running.", 409)
+    try:
+        require(not last_attempt or time.monotonic() - last_attempt > 300, "Wait before retrying.", 409)
+        last_attempt = time.monotonic()
+        subprocess.run([sys.executable, str(ROOT.parent / "scripts/refresh_directory.py")],
+                       cwd=ROOT.parent, timeout=85, check=True, capture_output=True)
+        load_snapshot()
+        return dict(snapshot_status(), cached=False)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        raise HTTPException(503, "Refresh unavailable. The previous search index is still active.")
+    finally:
+        snapshot_lock.release()
 
 
 @api.get("/research")

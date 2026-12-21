@@ -47,6 +47,12 @@ export function ResearchArt({topic,ink,pop,paper}:{topic:number;ink:string;pop:s
       {times(5).map(i=><rect key={i} x={25+i*33} y="111" width="17" height="79"/>)}</>;
     case 11:return <>{times(4).map(i=><ellipse key={i} cx="100" cy="130" rx="39" ry="94" stroke={i%2?ink:pop} strokeWidth="9" fill="none" transform={"rotate("+i*45+" 100 130)"}/>)}
       <circle cx="100" cy="130" r="20" fill={pale}/></>;
+    case 12:return <><rect x="30" y="32" width="140" height="193" fill={pale}/><path d="M57 78h83M57 106h65M57 134h86" stroke={ink} strokeWidth="7"/><path d="M72 172l19 19 46-48" stroke={pop} strokeWidth="14" fill="none"/></>
+    case 13:return <><circle cx="100" cy="130" r="88" fill={pale}/><circle cx="100" cy="83" r="18"/><path d="M40 110Q100 134 160 110M100 120V149L73 194M100 149L127 194" stroke={ink} fill="none" strokeWidth="16"/></>
+    case 14:return <><path d="M20 48L100 128L180 48V128L100 208L20 128Z"/><circle cx="100" cy="66" r="26" fill={pop}/></>
+    case 15:return <>{times(4).map(i=><rect key={i} x={24+i*40} y={42+i*30} width="31" height={170-i*30} fill={i===2?pop:ink}/>)}</>
+    case 16:return <><circle cx="100" cy="130" r="83"/><path d="M100 130V47A83 83 0 0 1 183 130Z" fill={pop}/><circle cx="100" cy="130" r="34" fill={pale}/></>
+    case 17:return <><path d="M112 142L174 218" stroke={ink} strokeWidth="26"/><circle cx="85" cy="100" r="59" stroke={ink} strokeWidth="16" fill={pale}/><circle cx="85" cy="100" r="29" fill={pop}/></>
     default:return null
   }
 }

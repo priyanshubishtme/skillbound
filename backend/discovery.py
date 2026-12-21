@@ -239,7 +239,6 @@ def discover(query):
         rows = list(clone_matches(query))
         if rows:
             yield event("Found skills via git clone.", rows)
-            return
     except Exception:
         yield event("Clone unavailable.")
     yield event("Index includes public skills.sh sitemaps and a headless leaderboard snapshot.")

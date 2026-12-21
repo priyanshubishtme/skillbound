@@ -59,3 +59,20 @@ def test_external_instruction_bundle_preserves_notices_without_scripts(monkeypat
         assert set(bundle.namelist()) == {"SKILL.md", "SOURCE.txt", "notices/0/LICENSE"}
         assert bundle.read("notices/0/LICENSE") == b"Terms"
         assert item["url"].encode() in bundle.read("SOURCE.txt")
+
+
+def test_snapshot_refresh_is_local_and_cached(monkeypatch):
+    import routes
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("Unexpected subprocess")
+
+    monkeypatch.setattr(routes.subprocess, "run", unexpected)
+    headers = {"X-Workspace": "local"}
+    monkeypatch.setenv("STUDIO_DEPLOYMENT", "1")
+    monkeypatch.setenv("STUDIO_ORIGIN", "https://localhost")
+    assert client().post("/api/snapshot", json={}, headers=headers).status_code == 403
+    monkeypatch.delenv("STUDIO_DEPLOYMENT")
+    monkeypatch.delenv("STUDIO_ORIGIN")
+    monkeypatch.setattr(routes, "snapshot_status", lambda: {"local": True, "saved": routes.time.time()})
+    assert client().post("/api/snapshot", json={}, headers=headers).json()["cached"]

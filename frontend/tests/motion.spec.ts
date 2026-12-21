@@ -6,6 +6,11 @@ test("Only Scan shows regional phishing data. Test switches comparison criteria.
   await page.goto("/scan");
   const map=page.locator(".flight:visible");
   await map.scrollIntoViewIfNeeded();
+  await expect(map.locator("option")).toHaveCount(249);
+  await expect(map.locator("output")).toHaveText("17.46% in Peru");
+  await map.getByLabel("Explore a country").selectOption("IN");
+  await expect(map.locator("output")).toContainText("Unpublished");
+  await map.getByRole("button",{name:"2024"}).click();
   await map.getByLabel("Explore a country").selectOption({label:"Greece"});
   await expect(map.locator("output")).toHaveText("18.21% in Greece");
   await map.locator("svg g").first().click();

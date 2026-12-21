@@ -14,6 +14,7 @@ export function createRoom(canvas:HTMLCanvasElement,prints:SVGSVGElement[],fallb
   scene.add(sun);
   const tiles:T.Mesh[]=[];
   const textures:T.Texture[]=[];
+  const radius=Math.max(6,prints.length*.46);
   const step=Math.PI*2/prints.length;
   let target=0,current=0,frame=0,dead=false,zoom=false;
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
@@ -21,7 +22,7 @@ export function createRoom(canvas:HTMLCanvasElement,prints:SVGSVGElement[],fallb
     frame=0;
     if(dead||!canvas.clientWidth)return;
     const delta=Math.atan2(Math.sin(target-current),Math.cos(target-current));
-    const z=zoom?.7:2.6;
+    const z=(zoom?.7:2.6)-(radius-6);
     current+=delta*(reduced.matches?1:.16);
     camera.position.z+=(z-camera.position.z)*(reduced.matches?1:.16);
     ring.rotation.y=current;
@@ -42,9 +43,9 @@ export function createRoom(canvas:HTMLCanvasElement,prints:SVGSVGElement[],fallb
   prints.forEach((svg,i)=>{
     const bay=new T.Group();
     bay.rotation.y=-i*step;
-    bay.position.set(Math.sin(i*step)*6,0,-Math.cos(i*step)*6);
+    bay.position.set(Math.sin(i*step)*radius,0,-Math.cos(i*step)*radius);
     ring.add(bay);
-    const width=12.6*Math.tan(step/2);
+    const width=(radius*2+.6)*Math.tan(step/2);
     block(bay,width+.04,6,.18,0xfff4dc,0,.98,-.35);
     block(bay,width,.16,.25,0xc89c68,0,-1.91,-.24);
     block(bay,width,.17,.3,0xf5d6aa,0,2.16,-.21);

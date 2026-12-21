@@ -51,17 +51,17 @@ def original(key):
     return f"---\nname: {key}\ndescription: {description}\n---\n\n# {category}\n\n{workflow}\n"
 
 
-def inventory():
+def inventory(leaders=None, directory=None):
     for key, (category, description, _) in ORIGINALS.items():
         yield dict(id=key, name=key, category=category, description=description,
                    source="Original", license="CC0-1.0", route="Local library",
                    tools="No external tools required", hash=digest(original(key).encode()))
     known = set()
-    for filename in ("official.json", "community.json"):
+    for filename in ("official.json", "community.json", "research_github.json"):
         for row in json.loads((ROOT / filename).read_text(encoding="utf8")):
             known.add((row["source"], row["name"]))
             yield row
-    for link in dict.fromkeys(LEADERS + DIRECTORY):
+    for link in dict.fromkeys((LEADERS if leaders is None else leaders) + (DIRECTORY if directory is None else directory)):
         repo, name = link.rsplit("/", 1)
         if (repo, name) in known:
             continue
@@ -83,12 +83,12 @@ def inventory():
                    license="Verify upstream", url="https://skills.sh/"+link)
 
 
-def database():
+def database(items=None):
     db = sqlite3.connect(":memory:", check_same_thread=False)
     db.execute("CREATE VIRTUAL TABLE library USING fts5(id, name, category, description, source)")
     db.executemany("INSERT INTO library VALUES(?,?,?,?,?)", [
         tuple(row[k] for k in ("id", "name", "category", "description", "source"))
-        for row in ITEMS.values()])
+        for row in (ITEMS if items is None else items).values()])
     return db
 
 
@@ -135,3 +135,22 @@ def browse(query, offset=0, category=""):
     rows = INDEX.execute("SELECT id FROM library"+clause+" ORDER BY "+order+" LIMIT 12 OFFSET ?",
                          [*params, offset])
     return dict(total=total, count=len(ITEMS), rows=[ITEMS[key] for key, in rows])
+
+
+def load_snapshot():
+    """Build an index off-thread, keeping old keys usable by existing shortlists until restart."""
+    global INDEX
+    leaders = json.loads((ROOT / "directory.json").read_text(encoding="utf8"))
+    directory = json.loads((ROOT / "sitemap.json").read_text(encoding="utf8"))
+    directory += json.loads((ROOT / "research_links.json").read_text(encoding="utf8"))
+    rows = {r["id"]: r for r in inventory(leaders, directory)}
+    db = database(rows)
+    ITEMS.update(rows)
+    LEADERS[:] = leaders
+    DIRECTORY[:] = directory
+    known = set(leaders)
+    FEATURED[:] = [r for r in rows.values() if not r["id"].startswith("directory-")
+                   or r["source"] in {"wordpress/agent-skills", "nextlevelbuilder/ui-ux-pro-max-skill"}
+                   or r["source"]+"/"+r["name"] in known]
+    INDEX = db
+    return len(rows)

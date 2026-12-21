@@ -1,3 +1,4 @@
+import {Snapshot} from "./Snapshot";
 import {Instructions} from "./Instructions";
 import { useEffect, useRef, useState } from "react";
 import { api, Book, Props, Scan, StudioState } from "./state";
@@ -31,6 +32,7 @@ function color(name:string){
 
 export function Library({s}:Props){
   const [full,expand]=useState(false);
+  const [generation,refresh]=useState(0);
   const [page,turn]=useState(0);
   const [directory,load]=useState<{count:number,total:number,rows:Book[]}>();
   const [notice,notify]=useState("");
@@ -62,7 +64,7 @@ export function Library({s}:Props){
       }catch{if(!abort.signal.aborted)notify("Directory unavailable. The featured shelf is still available.")}
     },300);
     return ()=>{clearTimeout(timer);abort.abort()};
-  },[s.page,page,s.query,category]);
+  },[s.page,page,s.query,category,generation]);
   function lookup(value:string){
     s.setLogs([]);s.setQuery(value);move(0);turn(0);filter("");expand(true)
   }
@@ -117,6 +119,7 @@ export function Library({s}:Props){
         onClick={()=>{move(0);filter("");expand(false);turn(0);setFound([]);s.run("Searching public sources…",()=>live(s,
           matches=>setFound(old=>Array.from(new Map([...old,...matches].map(b=>[b.hash,b])).values()))))}}>Live discovery ↗</button>
     </div>
+    <Snapshot s={s} reload={()=>{refresh(generation+1);turn(0);move(0);expand(true)}}/>
     <p>Live discovery sends your search words to public providers. Browsing the indexed directory stays on this server.</p>
     {notice&&<p>{notice}</p>}
     {directory&&!full&&s.query&&<button className="plain" onClick={()=>{expand(true);move(0)}}>See {directory.total} matching directory entries →</button>}
@@ -125,25 +128,6 @@ export function Library({s}:Props){
       <b>{directory.total?page*12+1:0}–{page*12+rows.length} of {directory.total}</b>
       <button className="chip" disabled={(page+1)*12>=directory.total} onClick={()=>{turn(page+1);move(0)}}>Next 12 →</button>
     </div>}
-    {!full && !terms.length && !category && <section className="recipe">
-      <small>EXAMPLE　/　TWO SOURCES → ONE SKILL</small>
-      <h3>Create a weekly update writer</h3>
-      <div className="duo"><b>01 · Define a goal<small>OpenAI</small></b><strong>+</strong>
-        <b>02 · Internal communications<small>Anthropic</small></b></div>
-      <p>Give it rough project notes. The first skill sets a measurable goal. The second formats a team update.</p>
-      <blockquote>“Checkout is live. Next goal: test with five customers by Friday.”</blockquote>
-      <button className="button" disabled={!!s.busy||pair.length!==2} onClick={()=>{
-        s.setSelected(pair);s.setAnswers({...s.answers,task:"Write a weekly project update and set a clear next goal."});
-        s.go("build");s.run("Scanning both sources…",()=>inspectBooks(s,pair))
-      }}>Scan both and start building →</button>
-      <button className="chip" disabled={!!s.busy||!s.books.length} onClick={()=>{
-        if(pair.length!==2)return s.setError("The example needs both official library entries.");
-        s.setSelected(pair);
-        if(!s.answers.task)s.setAnswers({...s.answers,task:"Write a weekly project update and set a clear next goal."});
-      }}>{["openai-define-goal","anthropics-internal-comms"].every(id=>s.selected.some(x=>x.id===id))?"✓ Pair selected":"Select this pair"}</button>
-      <button className="plain" disabled={!s.selected.length} onClick={()=>document.querySelector(".selection")?.scrollIntoView({block:"center"})}>Review selection ({s.selected.length}) ↓</button>
-      <p>Start building replaces your task and shortlist. Select this pair only changes the shortlist.</p>
-    </section>}
     {s.logs.length>0 && <article className="paper discovery">
       <h3>Search preview · {found.length} matches</h3>
       <p>Check the source before selecting. The local index includes a headless snapshot of the public skills.sh leaderboard. Live results appear as each provider replies.</p>
@@ -217,5 +201,24 @@ export function Library({s}:Props){
         await inspectBooks(s,s.selected);
       })}>Scan selected ({s.selected.length}) →</button>
     </div>
+    {!full && !terms.length && !category && <section className="recipe">
+      <small>EXAMPLE　/　TWO SOURCES → ONE SKILL</small>
+      <h3>Create a weekly update writer</h3>
+      <div className="duo"><b>01 · Define a goal<small>OpenAI</small></b><strong>+</strong>
+        <b>02 · Internal communications<small>Anthropic</small></b></div>
+      <p>Give it rough project notes. The first skill sets a measurable goal. The second formats a team update.</p>
+      <blockquote>“Checkout is live. Next goal: test with five customers by Friday.”</blockquote>
+      <button className="button" disabled={!!s.busy||pair.length!==2} onClick={()=>{
+        s.setSelected(pair);s.setAnswers({...s.answers,task:"Write a weekly project update and set a clear next goal."});
+        s.go("build");s.run("Scanning both sources…",()=>inspectBooks(s,pair))
+      }}>Scan both and start building →</button>
+      <button className="chip" disabled={!!s.busy||!s.books.length} onClick={()=>{
+        if(pair.length!==2)return s.setError("The example needs both official library entries.");
+        s.setSelected(pair);
+        if(!s.answers.task)s.setAnswers({...s.answers,task:"Write a weekly project update and set a clear next goal."});
+      }}>{["openai-define-goal","anthropics-internal-comms"].every(id=>s.selected.some(x=>x.id===id))?"✓ Pair selected":"Select this pair"}</button>
+      <button className="plain" disabled={!s.selected.length} onClick={()=>document.querySelector(".selection")?.scrollIntoView({block:"center"})}>Review selection ({s.selected.length}) ↓</button>
+      <p>Start building replaces your task and shortlist. Select this pair only changes the shortlist.</p>
+    </section>}
   </>;
 }

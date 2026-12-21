@@ -44,7 +44,7 @@ test("Research gallery navigation and related listings",async({page})=>{
   await gallery.locator(".room").press("ArrowRight");
   await expect(gallery.locator("h2")).toHaveText("User interviews");
   await gallery.getByRole("button",{name:/Grid view/}).click();
-  await expect(gallery.locator(".flat-art button")).toHaveCount(12);
+  await expect(gallery.locator(".flat-art button")).toHaveCount(18);
   await gallery.getByRole("button",{name:"Market research"}).click();
   await page.getByLabel("Your question").fill("Where are customers underserved?");
   const json=await download(page,"json","market-landscape");
