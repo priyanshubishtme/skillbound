@@ -261,3 +261,9 @@ h1 svg { position:absolute; left:0; width:100%; bottom:-.065em; fill:var(--gold)
 [data-preview] .quick-links .account-link {display:none}
 [data-preview] .preview-login {display:inline-flex;white-space:nowrap}
 @container(max-width:380px){[data-preview] header .github {display:none}}
+
+.launch .report-feature {display:flex;align-items:center;gap:clamp(14px,2cqw,30px);margin-top:max(15px,1.6cqw);background:#153b36;color:#fffbed}
+.launch .report-feature svg {flex:none}
+.launch .report-feature:hover {background:#21544e}
+.launch .report-feature b {color:#ffda7a;margin:0 0 4px}
+@container(max-width:520px){.launch .report-feature{align-items:start;flex-direction:column}}

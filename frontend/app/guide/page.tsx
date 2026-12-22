@@ -4,7 +4,7 @@ import {Logo} from "../../components/Identity";
 import {brand} from "../../config/brand";
 import "./guide.css";
 
-const tools=[["library","Browse skills"],["scan","Scan a skill"],["build","Create a skill"],
+const tools=[["library","Browse skills"],["scan","Scan a skill"],["reports","Phishing reports"],["build","Create a skill"],
   ["design","Plan a website"],["prompts","Try templates"],["test","Compare answers"],["settings","Manage access"]];
 
 function block(text:string,i:number){

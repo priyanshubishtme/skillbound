@@ -51,6 +51,7 @@ Recreate these screenshots with `node capture.mjs` from frontend while the previ
 | /guide | Matching formula, scanning, building, prompts and WordPress exercise |
 | /find | Questionnaire, ranked matches and selection |
 | /library | Ranked shelf, paginated directory and live discovery |
+| /reports | Explore five phishing and cybersecurity measures, compare 249 locations and download the source CSV |
 | /scan | Inspect a public GitHub folder, ZIP, local folder or SKILL.md |
 | /build | Create from scratch or blend approved sources, rescan and export |
 | /test | Three comparisons with manual or optional AI review |

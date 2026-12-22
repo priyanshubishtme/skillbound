@@ -24,6 +24,14 @@ export default function Home() {
         <a href="/brief"><b>Write a prompt ↗</b>Preview and copy one request.</a>
         <a href="/prompts"><b>Prompt library ↗</b>Explore examples and adapt one.</a>
       </div>
+      <a className="report-feature" href="/reports">
+        <svg width="58" height="58" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+          <circle cx="24" cy="24" r="21"/><ellipse cx="24" cy="24" rx="10" ry="21"/>
+          <path d="M3 24h42M7 12Q24 20 41 12M7 36Q24 28 41 36"/>
+          <circle cx="33" cy="17" r="4" fill="#ffcf69"/>
+        </svg>
+        <span><b>Global phishing reports ↗</b>Explore five measures across 249 countries and territories. Compare locations or download the CSV.</span>
+      </a>
     </section>
     <Questions/>
     <StoryMotion/>

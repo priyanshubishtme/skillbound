@@ -1,9 +1,12 @@
 import {expect,test} from "@playwright/test";
 
-test("Only Scan shows regional phishing data. Test switches comparison criteria.",async({page})=>{
+test("Reports opens from Scan and preserves country data. Test switches comparison criteria.",async({page})=>{
   await page.setViewportSize({width:774,height:782});
   await page.emulateMedia({reducedMotion:"no-preference"});
   await page.goto("/scan");
+  await expect(page.locator(".ocean")).toHaveCount(0);
+  await page.getByRole("button",{name:/Global phishing reports/}).click();
+  await expect(page).toHaveURL(/\/reports$/);
   const map=page.locator(".flight:visible");
   await map.scrollIntoViewIfNeeded();
   await expect(map.locator("option")).toHaveCount(249);
@@ -23,7 +26,17 @@ test("Only Scan shows regional phishing data. Test switches comparison criteria.
   await expect(map.locator("output")).toHaveText("18.21% in Greece");
   await map.locator("svg g").first().click();
   await expect(map.locator("output")).toHaveText("19.06% in Peru");
-  await expect(map.locator(".stat")).toHaveCount(3);
+  await expect(page.locator(".stat:visible")).toHaveCount(3);
+  await page.reload();
+  await expect(map.locator("output")).toHaveText("19.06% in Peru");
+  await page.getByText("Compare locations ↓").click();
+  await page.getByLabel("Filter report").fill("Brazil");
+  await map.locator(".country-list").getByRole("button",{name:/Brazil/}).click();
+  await expect(map.locator("output")).toContainText("Brazil");
+  await expect(map.locator(".country-report a")).toHaveCount(5);
+  const download=page.waitForEvent("download");
+  await map.locator(".report-download").click();
+  expect((await download).suggestedFilename()).toBe("world-report.csv");
   await page.goto("/test");
   await expect(page.locator(".flight:visible")).toHaveCount(0);
   await page.locator(".scenarios").getByText("Boundary").click();

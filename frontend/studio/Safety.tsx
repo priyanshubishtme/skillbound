@@ -1,6 +1,6 @@
 import {Inspector} from "./Inspector";
 import {Drop} from "./Drop";
-import { FlightMap } from "./FlightMap";
+import {ScanActivity} from "./ScanActivity";
 import { useState } from "react";
 import { api, Props, Report, risk, Scan } from "./state";
 
@@ -66,7 +66,10 @@ export function Safety({s}:Props){
     s.addScan(await api<Scan>("scan",{url:link}));
   }
   return <div style={{display:"flex",flexDirection:"column",gap:16}}>
-    <h2>Inspect a skill</h2>
+    <div className="brief-row">
+      <h2>Inspect a skill</h2>
+      <button className="chip" onClick={()=>s.go("reports")}>Global phishing reports ↗</button>
+    </div>
     <Inspector scan={first} busy={s.busy}/>
     <div className="source-grid"><div className="paper"><h3>Public GitHub</h3><p>Paste a repository, folder or file link.</p>
       <input aria-label="Public GitHub folder" placeholder="https://github.com/owner/repo/tree/main/skill" value={url} onChange={e=>{list([]);change(e.target.value)}}/>
@@ -114,7 +117,10 @@ export function Safety({s}:Props){
       </div>
     </div>}
     <section className="network" style={{order:first?2:0}}>
-      <FlightMap scans={s.scans}/>
+      <div className="activity-panel"><ScanActivity scans={s.scans}/>
+        <p>Compare phishing reports for 249 countries and territories. These figures are separate from your file’s risk score.</p>
+        <button className="plain" onClick={()=>s.go("reports")}>Explore the world map →</button>
+      </div>
       <aside className="dark">
         <small>STATIC ANALYSIS</small>
         <h3>{first ? first.name : "No scan yet"}</h3>

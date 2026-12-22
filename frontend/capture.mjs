@@ -32,10 +32,10 @@ try{
   await page.getByRole("button",{name:"Select skill",exact:true}).waitFor();
   await page.locator(".discovery-modes").evaluate(el=>el.scrollIntoView({block:"start",behavior:"instant"}));
   await capture("library");
-  await open("scan");
+  await open("reports");
   await capture("phishing",".flight:visible");
   await open("design");
-  await page.getByText("Fill empty form with an example",{exact:false}).click();
+  await page.getByText("Try an example",{exact:false}).click();
   await capture("design",".design-grid:visible");
   await page.setViewportSize({width:390,height:844});
   await open("find");

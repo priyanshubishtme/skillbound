@@ -40,6 +40,7 @@ export function Questions() {
         <section><b>Resources</b><a href="/guide">Skillbound guide</a>
           <a href="/prompts">Prompt templates</a><a href="/brief">Write a prompt</a>
           <a href="/research">Research gallery</a><a href="/design">Design brief</a>
+          <a href="/reports">Phishing reports</a>
           <a href="/settings">Settings</a><a href={brand.repository}>GitHub ↗</a>
         </section>
       </div>

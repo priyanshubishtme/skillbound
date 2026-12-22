@@ -1,6 +1,7 @@
-import {useState} from "react";
+import {useEffect,useRef,useState} from "react";
 import "./flight.css";
-import type {Scan} from "./state";
+import type {Props} from "./state";
+import {ScanActivity} from "./ScanActivity";
 import coords from "../config/coordinates.json";
 
 import world from "../config/world-report.json";
@@ -51,11 +52,25 @@ function marker(c:Country,i:number){
   return n>=(i===0?50:i===2?1000:17)?"#b54929":"#125958";
 }
 
-export function FlightMap({scans}:{scans:Scan[]}){
-  const totals=[scans.length,scans.reduce((n,r)=>n+r.report.files,0),scans.reduce((n,r)=>n+r.report.count,0)];
+const measures=["Listed hostnames","Cybersecurity readiness","Phishing attacks","User encounters · 2025","User encounters · 2024"];
+
+export default function Reports({s}:Props){
+  const compare=useRef<HTMLDetailsElement>(null);
   const [country,select]=useState<Country>("IN");
   const [layer,choose]=useState(0);
   const [query,search]=useState("");
+  useEffect(()=>{
+    if(s.page!=="reports")return;
+    const params=new URLSearchParams(location.search);
+    const code=params.get("country")?.toUpperCase();
+    const index=layers.findIndex(m=>m.title.toLowerCase()===params.get("measure"));
+    if(code&&codes.includes(code as Country))select(code as Country);
+    if(index>=0)choose(index);
+  },[s.page]);
+  function change(code:Country,i:number){
+    select(code);choose(i);
+    history.replaceState(history.state,"","/reports?country="+code+"&measure="+layers[i].title.toLowerCase());
+  }
   const [x,y]=point(country);
   const active=layers[layer];
   const rows=codes.filter(c=>measure(c,layer)!=null);
@@ -64,30 +79,42 @@ export function FlightMap({scans}:{scans:Scan[]}){
   const list=[...codes].sort(order).filter(c=>(name(c)+" "+c+" "+suffix(c)).toLowerCase().includes(query.trim().toLowerCase()));
   const [,,attacks,domains,managed]=world[country];
   const high=layer===0?50:layer===2?1000:17;
-  return <div className="flight">
-    <div className="flight-head"><b>Global phishing report</b>
+  return <div className="report-page">
+    <div className="toolbar">
+      <button className="chip" onClick={()=>s.go("scan")}>← Scan a skill</button>
+      <button className="chip" onClick={()=>{
+        if(compare.current){
+          compare.current.open=true;
+          compare.current.scrollIntoView({block:"start"});
+          compare.current.querySelector("input")?.focus({preventScroll:true});
+        }
+      }}>Compare locations ↓</button>
+      <button className="plain" onClick={()=>document.getElementById("country-sources")?.scrollIntoView()}>Sources and figures ↓</button>
+    </div>
+    <div className="flight">
+    <div className="flight-head"><b>{measures[layer]}</b>
       <a className="report-download" download href="/world-report.csv">CSV · 249 locations ↓</a></div>
     <div className="flight-head layers" role="group" aria-label="Choose a measure">
-      {layers.map((m,i)=><button key={i} aria-pressed={layer===i} onClick={()=>choose(i)}>{m.title}</button>)}
+      {layers.map((m,i)=><button key={i} aria-pressed={layer===i} onClick={()=>change(country,i)}>{i>2?"Encounters "+m.title:m.title}</button>)}
     </div>
     <div className="phishing">
-      <label>Explore a country<select value={country} onChange={e=>select(e.target.value as Country)}>
+      <label>Explore a country<select value={country} onChange={e=>change(e.target.value as Country,layer)}>
         {codes.map(c=><option key={c} value={c}>{name(c)}</option>)}
       </select></label>
-      <output aria-live="polite"><strong>{label(country,layer)}</strong>{layer>2?" in ":" · "}{name(country)}</output>
+      <output aria-live="polite"><strong>{label(country,layer)}</strong>{layer>2?" in ":""}<span>{name(country)}</span></output>
     </div>
-    <p><b>{active.date} · {rows.length} locations with data</b><br/>{active.note}</p>
+    <p><a href={active.url} target="_blank" rel="noreferrer">{active.source} ↗</a> · <b>{active.date} · {rows.length} locations with data</b><br/>{active.note}</p>
     <div className="ocean">
       <svg viewBox="0 0 900 430" aria-hidden="true">
         <image href="/earth.svg" width="900" height="430"/>
         <image href="/india.svg" width="900" height="430"/>
         {codes.filter(c=>measure(c,layer)==null).map(c=>{
           const [cx,cy]=point(c);
-          return <circle key={c} cx={cx} cy={cy} r="3" fill="#b5b2a4" onClick={()=>select(c)} cursor="pointer"><title>{name(c)}</title></circle>
+          return <circle key={c} cx={cx} cy={cy} r="3" fill="#b5b2a4" onClick={()=>change(c,layer)} cursor="pointer"><title>{name(c)}</title></circle>
         })}
         {rows.slice().sort(order).map(c=>{
           const [cx,cy]=point(c);
-          return <g key={c} transform={"translate("+cx+" "+cy+")"} onClick={()=>select(c)} cursor="pointer">
+          return <g key={c} transform={"translate("+cx+" "+cy+")"} onClick={()=>change(c,layer)} cursor="pointer">
             <title>{name(c)+" · "+label(c,layer)}</title>
             <circle r={layer>2?10:6} fill="transparent"/>
             <circle r={layer>2?7:4.8} fill={marker(c,layer)} stroke="white" strokeWidth="1.2"/>
@@ -105,26 +132,22 @@ export function FlightMap({scans}:{scans:Scan[]}){
         <span><i style={{background:"#b5b2a4"}}/>No data</span>
       </div>
     </div>
-    <section className="country-report">
+    <section className="country-report" id="country-sources">
       <h3>{name(country)} · All measures</h3>
       <dl>{layers.map((m,i)=><div key={i}>
-        <dt><a href={m.url} target="_blank" rel="noreferrer">{m.source} ↗</a> · {m.date}</dt>
+        <dt><b>{measures[i]}</b><br/><a href={m.url} target="_blank" rel="noreferrer">{m.source} ↗</a> · {m.date}</dt>
         <dd>{label(country,i)}</dd>
         {i===2&&attacks!=null&&<dd>{formatted(domains!)} phishing domains among {formatted(managed!)} managed</dd>}
       </div>)}</dl>
     </section>
-    <details className="country-list"><summary>Compare all 249 locations · {active.title}</summary>
+    <details className="country-list" ref={compare}><summary>Compare all 249 locations · {active.title}</summary>
       <input type="search" aria-label="Filter report" value={query} onChange={e=>search(e.target.value)} placeholder="Country, territory or ending"/>
-      <div>{list.map(c=><button key={c} className="line" onClick={e=>{select(c);e.currentTarget.closest(".flight")?.querySelector(".phishing")?.scrollIntoView({block:"center"})}}>
+      <div>{list.map(c=><button key={c} className="line" onClick={e=>{change(c,layer);e.currentTarget.closest(".flight")?.querySelector(".phishing")?.scrollIntoView({block:"center"})}}>
         {name(c)} <b>{label(c,layer)}</b></button>)}
         {!list.length&&<p>No matching locations.</p>}</div>
     </details>
     <p>Markers show approximate country centers. Domain endings do not locate victims or attackers. These reports do not affect your scan score. <a href="https://data.iana.org/TLD/" target="_blank" rel="noreferrer">IANA root zone ↗</a></p>
-    <div className="flight-head"><b>Your scan activity</b><small>THIS TAB</small></div>
-    <div className="waypoints">
-      {["Skills","Files","Findings"].map((entry,i)=><div className="stat" key={entry}>
-        <b>{totals[i]}</b>{entry}
-      </div>)}
     </div>
+    <div className="activity-panel"><ScanActivity scans={s.scans}/></div>
   </div>
 }

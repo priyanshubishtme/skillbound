@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import {Research} from "./Research";
 import {Design} from "./Design";
 
@@ -19,10 +20,12 @@ import "./workshop.css";
 import { Logo } from "../components/Identity";
 import { Brief } from "../components/Brief";
 
-const labels = ["Find a skill","Library","Scan","Build","Test","Prompt templates","Write a prompt","Design brief","Research","Settings"];
-const covers:Record<Page,string>={research:"atlas",design:"skills-960",find:"atlas", library:"skills-960", scan:"night", build:"agent-960", test:"flight", prompts:"skills-960", brief:"atlas", settings:"night"};
+const Reports=dynamic(()=>import("./FlightMap"),{loading:()=> <p role="status">Loading reports…</p>});
 
-const views={research:Research,design:Design,brief:Brief,find:Find, library:Library, scan:Safety, build:Build, test:Testing, prompts:Prompts, settings:Settings};
+const labels = ["Find a skill","Library","Scan","Build","Test","Prompt templates","Write a prompt","Design brief","Research","Reports","Settings"];
+const covers:Record<Page,string>={reports:"night",research:"atlas",design:"skills-960",find:"atlas", library:"skills-960", scan:"night", build:"agent-960", test:"flight", prompts:"skills-960", brief:"atlas", settings:"night"};
+
+const views={reports:Reports,research:Research,design:Design,brief:Brief,find:Find, library:Library, scan:Safety, build:Build, test:Testing, prompts:Prompts, settings:Settings};
 
 export function Studio({initial="find"}:{initial?:Page}){
   const [menu,toggle]=useState(false);
@@ -93,7 +96,7 @@ export function Studio({initial="find"}:{initial?:Page}){
     </div>
     {!(["research","prompts"].includes(page))&&<div className="scene" key={page} ><div className="depth-art" style={{backgroundImage:"linear-gradient(90deg,#16130eef,transparent 75%),url(/"+covers[page]+".webp)"}}/>
       <div><a className="guide-link" href="/guide" target="_blank" rel="noopener">Guide ↗</a><small>✦ &nbsp; {pages.indexOf(page)<5?"SKILL WORKSHOP":"STUDIO"}</small>
-      <h1>{labels[pages.indexOf(page)]}</h1></div>
+      <h1>{page==="reports"?"Phishing reports":labels[pages.indexOf(page)]}</h1></div>
     </div>}
     {["research","prompts"].includes(page)&&<div className="collection-title"><h1>{page==="research"?"Research gallery":"Prompt gallery"}</h1><a href="/guide" target="_blank" rel="noopener">Guide ↗</a></div>}
     {offline && <p role="alert">Library unavailable. Start the local Python service and refresh.</p>}
