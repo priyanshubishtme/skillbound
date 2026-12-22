@@ -7,7 +7,14 @@ test("Search the index from Find and keep a personal rating",async({page})=>{
   await page.getByText("Search index",{exact:true}).click();
   await expect(page).toHaveURL(/library$/);
   await expect(page.locator("article:visible h3")).toHaveText("literature-map");
+  async function downloadSkill(){
+    await page.locator(".skill-detail").getByText(/Use or download · literature-map/).click();
+    await page.locator(".skill-detail").getByText("Preview without scanning").click();
+    await page.locator(".skill-detail").getByText("Download SKILL.md ↓").click();
+  }
+  await downloadSkill();
   await page.getByLabel("Rate 4 of 5").click();
+  await page.getByRole("dialog").getByText("Done",{exact:true}).click();
   await page.getByRole("button",{name:"Select skill",exact:true}).click();
   const pending=page.waitForEvent("download");
   await page.getByText("Save selection JSON ↓").click();
@@ -15,19 +22,23 @@ test("Search the index from Find and keep a personal rating",async({page})=>{
   expect(saved.items[0]).toMatchObject({name:"literature-map",personalRating:4,keywordCoverage:100});
   await page.reload();
   await page.getByLabel("Search skills").fill("literature-map");
+  await downloadSkill();
   await expect(page.getByLabel("Rate 4 of 5")).toHaveAttribute("aria-pressed","true");
-  await page.getByText(/skills.sh · Headless import/).click();
+  await page.keyboard.press("Escape");
+  await page.getByText("Popular searches and index sources").click();
+  await page.getByText(/skills.sh · Directory import/).click();
   await expect(page.getByText(/leaderboard links · Snapshot/)).toBeVisible();
 });
 
 test("Find online streams a public search to the result list",async({page})=>{
   await page.goto("/find");
   await page.getByLabel("Skill keywords").fill("wordpress");
-  const stream=page.waitForRequest(r=>r.url().includes("/api/live?q=wordpress"));
+  const stream=page.context().waitForEvent("page");
   await page.getByText("Find online ↗").click();
-  await stream;
-  await expect(page.locator(".discovery:visible")).toContainText("wordpress",{ignoreCase:true,timeout:40000});
-  await expect(page.getByText("Save results JSON ↓")).toBeEnabled();
+  const tab=await stream;
+  await expect(tab.locator(".search-cards section").first()).toBeVisible({timeout:15000});
+  await expect(tab.locator(".search-cards")).toContainText("wordpress",{ignoreCase:true});
+  await expect(tab.getByText("Save results JSON ↓")).toBeEnabled();
 });
 
 test("Select a research template and open GitHub sources",async({page})=>{

@@ -9,7 +9,7 @@ export const metadata={title:"Guide · "+brand.name};
 const diagrams=[
   [["Search index","Saved catalog"],["Find matches","Ranked in this tab"],["Find online","Public providers"]],
   [["0–29","Read before use"],["30–69","Review and confirm"],["70–100","Build blocked"]],
-  [["01 · Draft","Task and boundaries"],["02 · Import","Optional sources"],["03 · Build","Scan and export ZIP"]],
+  [["01 · Draft","Task and boundaries"],["02 · Import","Optional sources"],["03 · Review","Select passages"],["04 · Result","Scan and export ZIP"]],
   [["Brief","Describe pages"],["Skill","Package the brief"],["Test","Compare 3 scenarios"]],
   [["Input","Bakery menu"],["Output","Editable blocks"],["Check","375, 774, 1440 px"]],
   [["Public","Demo and guide"],["Member","Tools and saved skills"],["Owner","Invites and publishing"]]
@@ -56,7 +56,7 @@ export default function Guide(){
       </aside>
       <div>{chapters.map(({title,blocks},i)=>
         <section key={title} id={"chapter-"+i}><small>CHAPTER　0{i+1}</small><h2>{title}</h2>
-          <figure className="guide-figure" aria-label={title}>{diagrams[i].map(([step,info])=>
+          <figure className="guide-figure" data-count={diagrams[i].length} aria-label={title}>{diagrams[i].map(([step,info])=>
             <div key={step}><b>{step}</b>{info}</div>)}</figure>
           {blocks.map(block)}
           <a className="button" href={"/"+tools[i][0]}>{tools[i][1]} →</a>

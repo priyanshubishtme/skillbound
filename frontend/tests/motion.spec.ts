@@ -26,7 +26,7 @@ test("Reports opens from Scan and preserves country data. Test switches comparis
   await expect(map.locator("output")).toHaveText("18.21% in Greece");
   await map.locator("svg g").first().click();
   await expect(map.locator("output")).toHaveText("19.06% in Peru");
-  await expect(page.locator(".stat:visible")).toHaveCount(3);
+  await expect(page.locator(".stat:visible")).toHaveCount(0);
   await page.reload();
   await expect(map.locator("output")).toHaveText("19.06% in Peru");
   await page.getByText("Compare locations ↓").click();
@@ -39,6 +39,7 @@ test("Reports opens from Scan and preserves country data. Test switches comparis
   expect((await download).suggestedFilename()).toBe("world-report.csv");
   await page.goto("/test");
   await expect(page.locator(".flight:visible")).toHaveCount(0);
+  await page.getByText("Try a meeting notes test →").click();
   await page.locator(".scenarios").getByText("Boundary").click();
   await expect(page.getByText(/Set a limit/)).toBeVisible();
 });

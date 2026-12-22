@@ -1,3 +1,4 @@
+import {GitHubImport} from "./GitHubImport";
 import {Inspector} from "./Inspector";
 import {Drop} from "./Drop";
 import {ScanActivity} from "./ScanActivity";
@@ -49,8 +50,6 @@ export function Verdict({report:r}:{report:Report}){
 }
 
 export function Safety({s}:Props){
-  const [choices,list]=useState<{name:string;url:string}[]>([]);
-  const [url,change]=useState("");
   const [note,setNote]=useState("");
   const first=s.scans[0];
   function upload(file:File){
@@ -61,10 +60,6 @@ export function Safety({s}:Props){
           s.addScan(await api<Scan>("upload",data));setNote("");
         });
   }
-  async function scan(link:string){
-    list([]);setNote("");
-    s.addScan(await api<Scan>("scan",{url:link}));
-  }
   return <div style={{display:"flex",flexDirection:"column",gap:16}}>
     <div className="brief-row">
       <h2>Inspect a skill</h2>
@@ -72,11 +67,7 @@ export function Safety({s}:Props){
     </div>
     <Inspector scan={first} busy={s.busy}/>
     <div className="source-grid"><div className="paper"><h3>Public GitHub</h3><p>Paste a repository, folder or file link.</p>
-      <input aria-label="Public GitHub folder" placeholder="https://github.com/owner/repo/tree/main/skill" value={url} onChange={e=>{list([]);change(e.target.value)}}/>
-      <button className="button" disabled={!url.trim()||!!s.busy} onClick={()=>s.run("Inspecting repository…",async()=>{
-        const options=await api<typeof choices>("locate",{url});
-        if(options.length)list(options);else await scan(url);
-      })}>Scan link</button>
+      <GitHubImport s={s} onScan={()=>setNote("")}/>
     </div>
     <Drop receive={upload} disabled={!!s.busy}><h3>Drop Markdown or ZIP</h3>
       <p>UTF-8 · 128 KB per file · 40 files · 512 KB total</p>
@@ -86,10 +77,6 @@ export function Safety({s}:Props){
         upload(file);
       }}/>
     </Drop></div>
-    {choices.length>0 && <article className="paper"><h3>Choose a folder to scan</h3>
-      <div className="passages">{choices.map(c=><button key={c.url} className="line" disabled={!!s.busy}
-        onClick={()=>s.run("Scanning "+c.name+"…",()=>scan(c.url))}>{c.name} ↗</button>)}</div>
-    </article>}
     <details>
       <summary>Choose a local skill folder</summary>
       <p>Choose just the skill folder. All files in that folder will be sent to the Skillbound server for scanning.</p>

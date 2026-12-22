@@ -69,5 +69,5 @@ export function useStudio() {
     run,query,setQuery,logs,setLogs,step,setStep};
 }
 
-export type StudioState = ReturnType<typeof useStudio> & {page:Page;go:(page:Page)=>void};
+export type StudioState = ReturnType<typeof useStudio> & {download:(books:Book[],query:string)=>void;page:Page;go:(page:Page)=>void};
 export type Props = {s:StudioState};

@@ -77,7 +77,7 @@ export default function Admin(){
   if(!dashboard||!draft)return <main className="console gate">
     <section className="trail" aria-label="A hiker and a library robot exploring an alpine lake at sunset"/>
     <section className="gate-form">
-      <Logo/><div><small>PRIVATE WORKSPACE</small><h2>Welcome back.</h2><p>Sign in to manage skills and prompts.</p></div>
+      <Logo/><div><small>SKILLBOUND ADMIN</small><h2>Welcome back.</h2><p>Sign in to manage skills and prompts.</p></div>
       {hosted?<><p>Sign out of your member account and use the site owner login.</p>{logout}</>:
       <form onSubmit={e=>{
         e.preventDefault();
@@ -183,27 +183,7 @@ export default function Admin(){
             catch{warn("Select the link above and copy it manually.")}
           }}>Copy invite link</button></div>}
       </section>}
-      <div className="summary">
-        <div className="board">
-          <small>SKILLS.SH</small><h3>What changed?</h3>
-          {recent?<><p>{new Date(recent.saved*1000).toLocaleString()}</p>
-            <strong>+{recent.added} added　−{recent.removed} removed</strong>
-            <p>{Object.entries(recent.categories).map(([name,n])=>name+" +"+n).join(" · ")}</p>
-            {recent.examples.map((r,i)=><div className="entry" key={i}><b>{r.name}</b>
-              <span>{r.source}</span><button disabled={pending||draft.templates.length>=6} onClick={()=>suggest(r.name)}>Draft prompt →</button></div>)}
-          </>:<p>No update report yet. The first fresh directory check will show changes here.</p>}
-          <p>{snapshot.local?"Update skills now checks the public directory, adds new links to search, removes outdated listings and reapplies your published filters. It reuses results for one hour.":"This hosted site uses a bundled directory. Rebuild to refresh skills.sh or add links below."}</p>
-          <a href="/library" target="_blank" rel="noreferrer">View library ↗</a>
-        </div>
-        <div className="board">
-          <small>LIVE INVENTORY</small><h3>Skills by category</h3>
-          {Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([name,n])=><div className="meter" key={name}>
-            <div className="bar"><b>{name}</b><span>{n.toLocaleString("en-US")}</span></div>
-            <progress max={Math.max(...Object.values(counts))} value={n}/>
-          </div>)}
-        </div>
-      </div>
-      <section className="board" id="customize"><small>MANUAL UPDATES</small><h3>Make a change</h3>
+      <section className="board" id="customize"><small>OWNER ONLY</small><h3>Edit the site</h3>
         <div className="actions">
           {["Add skills or technologies","Edit prompt templates","Edit homepage"].map((action,i)=>
             <button className="outline" key={action} disabled={pending} onClick={()=>navigate(i)}>{action} →</button>)}
@@ -223,6 +203,28 @@ export default function Admin(){
           {dashboard.previous&&<button disabled={pending} onClick={()=>{edit(dashboard.previous!);navigate(0);say("Previous settings loaded as a draft.")}}>Restore previous draft</button>}
         </details>
       </section>
+      <div className="summary">
+        <div className="board">
+          <small>SKILLS.SH</small><h3>Latest directory changes</h3>
+          {recent?<><p>{new Date(recent.saved*1000).toLocaleString()}</p>
+            <strong>+{recent.added} added　−{recent.removed} removed</strong>
+            <p>{Object.entries(recent.categories).map(([name,n])=>name+" +"+n).join(" · ")}</p>
+            {recent.examples.map((r,i)=><div className="entry" key={i}><b>{r.name}</b>
+              <span>{r.source}</span><button disabled={pending||draft.templates.length>=6} onClick={()=>suggest(r.name)}>Draft prompt →</button></div>)}
+          </>:<p>No update report yet. The first fresh directory check will show changes here.</p>}
+          <p>{snapshot.local?"Update skills now checks the public directory, adds new links to search, removes outdated listings and reapplies your published filters. It reuses results for one hour.":"This hosted site uses a bundled directory. Rebuild to refresh skills.sh or add links below."}</p>
+          <a href="/library" target="_blank" rel="noreferrer">View library ↗</a>
+        </div>
+        <div className="board">
+          <details><summary>Skills by category · {Object.keys(counts).length} categories</summary>
+          {Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([name,n])=><div className="meter" key={name}>
+            <div className="bar"><b>{name}</b><span>{n.toLocaleString("en-US")}</span></div>
+            <progress max={Math.max(...Object.values(counts))} value={n}/>
+          </div>)}
+          </details>
+        </div>
+      </div>
+
     </div>:<div className="admin-grid">
       <aside>
         <button disabled={pending} onClick={()=>navigate(-1)}>← Overview</button>

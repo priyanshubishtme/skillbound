@@ -10,6 +10,8 @@ type Session={username:string;remaining:number;hosted:boolean;github:boolean;ver
 export function Settings({s}:Props){
   const modal=useRef<HTMLDialogElement>(null);
   const [notice,message]=useState("");
+  const [counts,inventory]=useState<{featured:number;indexed:number}>();
+  useEffect(()=>{if(s.page==="settings")api<{featured:number;indexed:number}>("snapshot").then(inventory).catch(()=>inventory(undefined))},[s.page]);
   const [session,update]=useState<Session>();
   const [visible,revealPassword]=useState(false);
   const [signup,switchMode]=useState(false);
@@ -28,14 +30,14 @@ export function Settings({s}:Props){
       if(form)new FormData(form).forEach((v,k)=>body.set(k,String(v)));
       const response=await fetch("/api/account/"+action,{method:"POST",body,signal:AbortSignal.timeout(15000)});
       if(!response.ok){warn((await response.json()).detail);return}
-      s.setKey("");location.replace("/settings");
+      s.setKey("");location.replace(action==="logout"?"/settings":"/dashboard");
     }catch{warn("Unable to reach the account service.")}
     finally{wait(false)}
   }
   const [draft,type]=useState("");
   const [show,reveal]=useState(false);
   return <><div className="tool-shortcuts">
-    <small>SETTINGS</small><a className="chip" href="/admin">Administration ↗</a>
+    <small>SETTINGS</small>{session&&(!session.hosted||session.username==="owner")&&<a className="chip" href="/admin">Administration ↗</a>}
     {["Account","AI key","Discovery"].map((title,i)=><button key={title}
       onClick={()=>document.querySelectorAll(".connections .paper:not(dialog)")[i]?.scrollIntoView()}>{title} ↓</button>)}
   </div><section className="status-strip" aria-label="Workspace status">
@@ -48,7 +50,7 @@ export function Settings({s}:Props){
       <small>01　ACCOUNT</small><h3>{session?.username||"Your session"}</h3>
       {error&&!session && <p role="alert">{error}</p>}
       {session && (session.username?<><p>Signed in · {Math.ceil(session.remaining/60)} min left</p>
-        <h3>Saved shortlist</h3>
+        <details><summary>Keep library selections between visits</summary>
         <p>Save up to five indexed skills to your account. Restoring replaces the current selection. Drafts, files and API keys aren’t saved.</p>
         <button className="chip" disabled={!s.selected.length} onClick={()=>s.run("Saving selection…",async()=>{
           const ids=await api<string[]>("shortlist",{ids:s.selected.map(b=>b.id)});
@@ -62,7 +64,7 @@ export function Settings({s}:Props){
         <button className="plain" onClick={()=>s.run("Removing saved skills…",async()=>{
           await api("shortlist",{ids:[]});message("Saved shortlist cleared.")
         })}>Clear saved</button>
-        <p aria-live="polite">{notice}</p>
+        <p aria-live="polite">{notice}</p><button className="plain" onClick={()=>s.go("library")}>View selection in Library →</button></details>
         {session.hosted?<form method="post" action="/logout"><button className="button">Sign out</button></form>:
           <button className="button" disabled={pending} onClick={()=>account("logout")}>Sign out</button>}</>:
         <><p>You’re browsing as a guest on this PC. Search, scan, build and download without signing in. Refreshing clears the workspace.</p>
@@ -71,7 +73,7 @@ export function Settings({s}:Props){
           <button key={label} className={i?"chip":"button"} onClick={()=>{warn("");revealPassword(false);switchMode(!!i);modal.current?.showModal()}}>{label}</button>)}</div>
         <dialog ref={modal} className="paper auth-popup" aria-labelledby="account-title" onClose={()=>modal.current?.querySelector("form")?.reset()}>
         <button className="chip" onClick={()=>modal.current?.close()}>Close ×</button>
-        <div className="auth-art"><small>✦　YOUR WORKSHOP</small></div>
+        <div className="auth-art"><small>✦　SKILLBOUND</small></div>
         <h3 id="account-title">{signup?"Create an account":"Welcome back"}</h3>
         {error && <p role="alert">{error}</p>}
         <form key={String(signup)} onSubmit={e=>{e.preventDefault();account(signup?"signup":"login",e.currentTarget)}}>
@@ -88,13 +90,13 @@ export function Settings({s}:Props){
           <p>This PC stores your username, an Argon2id password hash and any shortlist you choose to save.</p>
         </form></dialog></>)}
       <p>Changing sessions clears unsaved work. Download your files first.</p>
-      <button className="plain" onClick={()=>s.go("prompts")}>Try a template →</button>
+
     </aside>
     <div>
       <section className="paper">
         <small>02　OPTIONAL AI</small><h3>OpenAI</h3>
         <b className="signal">{s.key?"Key loaded · unverified":"Key-free mode"}</b>
-        <p>15 minutes in this tab · 5 requests/min · Provider fees may apply</p>
+        <p>Leave blank to build locally on the server. Add a key for model-assisted drafts, scan explanations and test comparisons.</p><p>15 minutes in this tab · 5 requests/min · Provider fees may apply</p>
         <label>Session key<input type={show?"text":"password"} autoComplete="off" placeholder="Paste your API key"
           value={draft} onChange={e=>type(e.target.value.trim())}/></label>
         <div className="toolbar">
@@ -107,8 +109,8 @@ export function Settings({s}:Props){
         </details>
       </section>
       <section className="paper"><small>03　DISCOVERY</small><h3>Public search</h3>
-        <p>Search online shares your query. Provider tokens stay on the server.</p>
-        {session && <dl>{[["Featured shelf",s.books.length+" skills"],["GitHub",session.github?"Token configured":"Public access"],
+        <p>The featured shelf is a subset of the saved directory. Find online sends keywords to public providers. A server token enables GitHub code search. The optional Vercel token adds skills.sh API results. Neither is required to browse saved skills.</p>
+        {session && <dl>{[["Featured shelf",counts?counts.featured.toLocaleString():"—"],["Full directory",counts?counts.indexed.toLocaleString():"—"],["GitHub",session.github?"Token configured":"Public access"],
           ["Vercel API",session.vercel?"Token configured":"Off"]].map(([name,value])=>
           <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>}
         <button className="chip" onClick={()=>s.go("library")}>Search skills →</button>
@@ -200,7 +202,7 @@ export function Testing({s}:Props){
       <p>Use the same request with and without a skill. Score accuracy, limits and format. Try a sample if you haven’t built one.</p>
       <button className="button" disabled={!!s.busy} onClick={()=>s.run("Preparing a scanned sample…",async()=>{
         s.setResult(await api<import("./state").Result>("build",{name:"meeting-summary",task:"Summarize meeting notes with owners and deadlines.",workflow:"Extract decisions and actions separately. Mark missing details unknown.",rule:"Never invent an owner or date.",style:"Checklist",tickets:[]}))
-      })}>Try a meeting notes test →</button></div>{matrix}
+      })}>Try a meeting notes test →</button></div>
     <div className="pair"><article className="paper"><h3>1. Prepare a skill</h3><p>Create a skill with your own task and rules, then test the latest scanned version.</p>
     <button className="button" onClick={()=>s.go("build")}>Open builder →</button></article>
     <aside className="dark"><h3>2. Compare three tasks</h3><p>Try a typical request, missing inputs and an important boundary. Compare answers with and without the skill, then review the differences.</p></aside></div></>;
@@ -210,10 +212,10 @@ export function Testing({s}:Props){
       <button onClick={()=>document.getElementById("compare-inputs")?.scrollIntoView()}>Enter answers ↓</button>
       <button onClick={exportReport}>Save test report ↓</button>
     </div>
-    <p>Try the same request in two fresh chats. Grade both outputs against the same three checks. The report includes your answers and notes.</p>{matrix}
+    <ol className="test-path"><li>Choose a scenario and copy its request.</li><li>Run two fresh chats, adding the skill to the second only.</li><li>Paste both answers, grade them and export the report.</li></ol>{matrix}
 
     <article className="paper">
-      <h3 id="compare-inputs">{tests[index]}</h3>
+      <h3 id="compare-inputs">Compare answers · {tests[index]}</h3>
       <details><summary>Customize this test</summary>
         <p>Changing the request clears this case’s answers and grades.</p>
         <textarea aria-label="Scenario request" maxLength={900} rows={4} value={tests[index]} onChange={e=>{
@@ -363,7 +365,7 @@ export function Prompts({s}:Props){
           set((await api<{text:string}>("model",{ticket:"",mode:"rewrite",text:draft},s.key)).text);
         })}>Rewrite with OpenAI</button>}
       </div>
-      <div className="prompt-sheet"><small>✦　{technique.name} · {technique.layout}</small><h3>Template preview</h3>
+      <div className="prompt-sheet"><h3>{templates[index][0]}</h3><small>✦　{technique.name} · {technique.layout}</small><h3>Template preview</h3>
         <pre>{output||(technique.layout!=="Brief"?draft:draft.split("\n\n").map((line,i)=>{
           const end=line.indexOf(":")+1;
           return <span key={i}><b>{line.slice(0,end)}</b>{line.slice(end)}{"\n\n"}</span>

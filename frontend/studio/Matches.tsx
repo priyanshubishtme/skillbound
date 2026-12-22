@@ -1,3 +1,4 @@
+import {GitHubImport} from "./GitHubImport";
 import {Drop} from "./Drop";
 import {Instructions} from "./Instructions";
 import {useEffect,useMemo,useState} from "react";
@@ -119,7 +120,7 @@ export function Matches({s,edit}:{s:StudioState;edit:()=>void}){
 
 export function SourcePicker({s}:Props){
   const [text,search]=useState("");
-  const [url,link]=useState("");
+
   const rows=s.books.map(b=>rank(b,s)).filter(({book:b})=>text.toLowerCase().trim().split(/\s+/)
     .every(t=>(b.name+" "+b.category+" "+b.description).toLowerCase().includes(t)))
     .sort((a,b)=>b.score-a.score).slice(0,5);
@@ -140,10 +141,7 @@ export function SourcePicker({s}:Props){
       onClick={()=>s.run("Checking "+b.name+"…",()=>inspectBooks(s,[b]))}>
       <span><b>{b.name}</b><small>{b.source}</small></span><b>+ Scan</b></button>)}
     {!rows.length&&<p>Try fewer words or paste a GitHub folder.</p>}
-    <label>GitHub skill folder<input value={url} onChange={e=>link(e.target.value)}/></label>
-    <button className="chip" disabled={!!s.busy||!url.trim()} onClick={()=>s.run("Scanning link…",async()=>{
-      s.addScan(await api<Scan>("scan",{url}));link("")
-    })}>Scan and add</button>
+    <GitHubImport s={s}/>
     <Drop disabled={!!s.busy} receive={upload}>
     <label>Upload Markdown or ZIP<input type="file" accept=".md,.markdown,.zip" disabled={!!s.busy}
       onChange={e=>{const file=e.target.files?.[0];e.target.value="";if(file)upload(file)}}/></label>

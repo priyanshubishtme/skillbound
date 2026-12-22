@@ -56,6 +56,7 @@ export function Research({s}:Props){
       <button onClick={()=>directory("")}>Browse {data.total} skills ↗</button>
       <button onClick={()=>ref.current?.nextElementSibling?.scrollIntoView()}>Export plan ↓</button>
     </div>
+    <p>Choose a method, add your question and list the studies or links you trust. Export the plan for an agent to carry out. This tool does not retrieve or verify papers.</p>
     <Gallery title="Research collection" labels={data.topics.map(t=>t.title)} active={index}
       select={choose} open={()=>ref.current?.scrollIntoView({block:"start"})} offset={3}/>
     <div className="design-grid" ref={ref}>
@@ -83,6 +84,7 @@ export function Research({s}:Props){
         <div className="toolbar"><button className="chip" aria-pressed={!github} onClick={()=>onlyGithub(false)}>Topic matches</button>
           <button className="chip" aria-pressed={github} onClick={()=>onlyGithub(true)}>GitHub collection</button></div>
         <h3>{github?"Pinned research workflows":matches?matches.total+" directory matches":"Explore skills"}</h3>
+        <p>{github?"These are curated GitHub workflows across topics.":"Searching the saved Research category for “"+topic.query+"”. Your question stays here."} Skills supply methods, not research evidence.</p>
         <p>Check the source, license and scan before reuse. These listings haven’t been verified for your project.</p>
         {failed&&<p>Directory unavailable. Try again in the library.</p>}
         <div className="connections-scroll" data-lenis-prevent>

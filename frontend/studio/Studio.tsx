@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import {Dashboard} from "./Dashboard";
-import "./workspace.css";
+import {useRatings} from "./Discovery";
 import {Research} from "./Research";
 import {Design} from "./Design";
 
@@ -21,6 +21,7 @@ import "./studio.css";
 import "./shelf.css";
 import "./atelier.css";
 import "./workshop.css";
+import "./workspace.css";
 import { Logo } from "../components/Identity";
 import { Brief } from "../components/Brief";
 
@@ -96,8 +97,9 @@ export function Studio({initial="find"}:{initial?:Page}){
     window.addEventListener("scroll",scroll,{passive:true});
     return ()=>window.removeEventListener("scroll",scroll);
   },[page]);
-  const s={...state,go,page};
-  return <section data-page={page} className="studio" id="studio" aria-label="Skill workspace">
+  const {popup,download}=useRatings();
+  const s={...state,go,page,download};
+  return <section data-page={page} className="studio" id="studio" aria-label="Skill workspace">{popup}
     <div className="studio-head"><Logo/>{page==="dashboard"?<a className="desk-link" href="/">Website ↗</a>:<button className="desk-link" onClick={()=>go("dashboard")}>Dashboard</button>}
       <button className="chip" aria-expanded={menu} onClick={()=>toggle(!menu)}>{menu?"Close ×":"All tools ☰"}</button></div>
     <div data-visible={menu} className="tabs" role="navigation" aria-label="Workspace">

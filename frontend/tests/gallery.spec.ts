@@ -88,6 +88,7 @@ test("Carry the research question and approved workflow into a scanned skill",as
   await page.getByLabel("Sources and scope").fill("Only studies since 2020");
   await page.getByText("Scan and use in builder →").click();
   await expect(page.getByPlaceholder("Describe what the skill should accomplish.")).toHaveValue(question,{timeout:30000});
+  await page.getByText("3 · Review").click();
   await expect(page.locator(".extract:visible")).toHaveCount(1);
   await page.getByText("Build and scan",{exact:true}).click();
   await expect(page.getByText("Download ZIP ↓")).toBeEnabled({timeout:35000});

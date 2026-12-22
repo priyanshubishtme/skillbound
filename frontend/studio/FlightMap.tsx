@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from "react";
 import "./flight.css";
 import type {Props} from "./state";
-import {ScanActivity} from "./ScanActivity";
+
 import coords from "../config/coordinates.json";
 
 import world from "../config/world-report.json";
@@ -11,6 +11,11 @@ import regions from "../config/regions.json";
 type Country=keyof typeof coords;
 const name=(code:Country)=>regions[code];
 const codes=Object.keys(regions) as Country[];
+function listCountries(filter:string){
+  const term=filter.trim().toLowerCase();
+  return codes.filter(c=>name(c).toLowerCase().includes(term)||c.toLowerCase()===term)
+    .sort((a,b)=>Number(b.toLowerCase()===term)-Number(a.toLowerCase()===term)||name(a).localeCompare(name(b)))
+}
 const reports:Record<number,Partial<Record<Country,number>>>={
   2025:{PE:17.46,BD:16.98,MW:16.65,TN:16.19,CO:15.67,BR:15.48,EC:15.27,MG:15.23,KE:15.23,VN:15.05},
   2024:{PE:19.06,GR:18.21,VN:17.53,MG:17.17,EC:16.90,LS:16.87,SO:16.70,BN:16.55,TN:16.51,KE:16.38}
@@ -56,6 +61,7 @@ const measures=["Listed hostnames","Cybersecurity readiness","Phishing attacks",
 
 export default function Reports({s}:Props){
   const compare=useRef<HTMLDetailsElement>(null);
+  const [filter,narrow]=useState("");
   const [country,select]=useState<Country>("IN");
   const [layer,choose]=useState(0);
   const [query,search]=useState("");
@@ -97,9 +103,16 @@ export default function Reports({s}:Props){
     <div className="flight-head layers" role="group" aria-label="Choose a measure">
       {layers.map((m,i)=><button key={i} aria-pressed={layer===i} onClick={()=>change(country,i)}>{i>2?"Encounters "+m.title:m.title}</button>)}
     </div>
+    <div className="country-picker">
+      <label>Find a location<input type="search" value={filter} placeholder="Name or country code" onChange={e=>narrow(e.target.value)}/></label>
+      {filter.trim()&&<div className="toolbar">
+        {listCountries(filter).slice(0,6).map(c=><button key={c} className="chip" onClick={()=>{change(c,layer);narrow("")}}>{name(c)}</button>)}
+        {!listCountries(filter).length&&<span role="status">No matching locations. Try a two-letter code.</span>}
+      </div>}
+    </div>
     <div className="phishing">
       <label>Explore a country<select value={country} onChange={e=>change(e.target.value as Country,layer)}>
-        {codes.map(c=><option key={c} value={c}>{name(c)}</option>)}
+        {[...codes].sort((a,b)=>name(a).localeCompare(name(b))).map(c=><option key={c} value={c}>{name(c)}</option>)}
       </select></label>
       <output aria-live="polite"><strong>{label(country,layer)}</strong>{layer>2?" in ":""}<span>{name(country)}</span></output>
     </div>
@@ -148,6 +161,6 @@ export default function Reports({s}:Props){
     </details>
     <p>Markers show approximate country centers. Domain endings do not locate victims or attackers. These reports do not affect your scan score. <a href="https://data.iana.org/TLD/" target="_blank" rel="noreferrer">IANA root zone ↗</a></p>
     </div>
-    <div className="activity-panel"><ScanActivity scans={s.scans}/></div>
+
   </div>
 }

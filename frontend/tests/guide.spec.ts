@@ -7,6 +7,7 @@ test("Read the field guide and open the full directory",async({page})=>{
   await expect(page.getByText("32 or 12")).toBeVisible();
   expect(await page.evaluate(()=>document.body.scrollWidth)).toBe(375);
   await page.getByText("Browse skills →").click();
+  await page.getByText(/Popular searches/).click();
   await page.getByRole("button",{name:"WordPress",exact:true}).click();
   await expect(page.getByText(/1–12 of/)).toBeVisible();
   await page.getByText("Next 12 →").click();

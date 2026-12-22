@@ -5,6 +5,7 @@ import {Print} from "./Print";
 import {Props} from "./state";
 import "./design.css";
 
+const layouts=["Split hero","Stacked poster","Image first","Text only"];
 const styles=[
   {name:"Editorial",accent:"#244894",background:"#fff2d9",art:0,type:"Georgia",layout:"Split hero"},
   {name:"Garden",accent:"#18533d",background:"#eff0d7",art:5,type:"Figtree",layout:"Stacked poster"},
@@ -49,7 +50,7 @@ export function Design({s}:Props){
       };
       if(doc.schemaVersion!==1||preset<0||!/^#[0-9a-f]{6}$/i.test(text(accent))||
          !Number.isInteger(spacingPx)||spacingPx<4||spacingPx>20||spacingPx%2||
-         !styles.some(v=>v.layout===doc.layout)||!Array.isArray(doc.checks)||
+         !layouts.includes(doc.layout)||!Array.isArray(doc.checks)||
          !doc.checks.every((c:string)=>rules.includes(c)))throw Error();
       const raw=doc.pages??[{name:"Home",copy:doc.copy,sections:[]}];
       if(!Array.isArray(raw)||!raw.length||raw.length>100)throw Error();
@@ -103,7 +104,7 @@ export function Design({s}:Props){
       <button onClick={()=>jump("site-preview")}>View layout ↓</button>
       <button onClick={()=>document.getElementById("design-file")?.scrollIntoView()}>Preview & export ↓</button>
     </div>
-    <p>Plan the site page by page. Set the design once, then write each page’s opening and add sections in reading order.</p>
+    <p>Create a specification for your developer or coding agent. Map pages and links, preview your copy, then export JSON or Markdown or attach the plan to a skill. The preview does not publish a website.</p>
     <details className="resume-brief">
       <summary>Continue from a saved brief</summary>
       <p>Choose a design-brief.json exported here. The file opens in this tab. Download a fresh JSON copy before leaving to keep your changes.</p>
@@ -158,14 +159,14 @@ export function Design({s}:Props){
           <div className="swatches">{styles.map((v,i)=><button key={v.name} aria-pressed={style===i}
             onClick={()=>{select(i);color(v.accent);arrange(v.layout)}}><span style={{background:v.accent}}/>{v.name}</button>)}</div>
           <div className="brief-controls">
-          <label>Layout<select value={layout} onChange={e=>arrange(e.target.value)}><option>Split hero</option><option>Stacked poster</option></select></label>
+          <label>Layout<select value={layout} onChange={e=>arrange(e.target.value)}>{layouts.map(l=><option key={l}>{l}</option>)}</select></label>
           <label>Accent · {accent}<input type="color" value={accent} onChange={e=>color(e.target.value)}/></label>
           </div>
           <label>Spacing unit · {space}px<input type="range" min={4} max={20} step={2} value={space} onChange={e=>scale(+e.target.value)}/></label>
           <div className="brief-stage" data-phone={phone}>
           <div className="site-sheet" style={{background:tokens.background,"--sheet-accent":accent,"--sheet-space":space+"px","--sheet-type":style===0?"Georgia":style===1?"inherit":"var(--display)"} as React.CSSProperties}>
           {pages.length>1&&<div className="page-links">{pages.map((p,i)=><button key={p.id} aria-current={i===active?"page":undefined} onClick={()=>openPage(i)}>{p.name||"Untitled"}</button>)}</div>}
-          <div className="mock" data-stack={layout==="Stacked poster"||phone} key={style} style={{background:tokens.background,gap:space*2}}>
+          <div className="mock" data-image-first={layout==="Image first"} data-stack={layout==="Stacked poster"||layout==="Text only"||phone} key={style} style={{background:tokens.background,gap:space*2}}>
             <div>
               <strong style={{fontFamily:style?style===1?"inherit":"var(--display)":"Georgia"}}>{headline||(!body?"Your headline":"")}</strong>
               <p style={{marginBlock:space*2}}>{body||(!headline?"Your opening paragraph will appear here.":"")}</p>
@@ -173,7 +174,7 @@ export function Design({s}:Props){
                 {destinationIndex>=0?<button style={{color:"inherit",overflowWrap:"anywhere"}} onClick={()=>{openPage(destinationIndex);jump("site-preview")}}>{cta}</button>:cta}
               </b>}
             </div>
-            <Print index={current.art}/>
+            {layout!=="Text only"&&<Print index={current.art}/>}
           </div>
           {page.artNote&&<p className="art-direction"><b>Artwork</b>　{page.artNote}</p>}
           <PageBody rows={page.sections} art={current.art}/>

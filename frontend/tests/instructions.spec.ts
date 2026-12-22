@@ -17,6 +17,7 @@ test("Download a selected original without scanning or starting a build",async({
   expect(download.suggestedFilename()).toBe("SKILL.md");
   expect(await readFile(await download.path(),"utf8")).toContain("name: literature-map");
   expect(events).toEqual(["/api/instructions"]);
+  await page.getByText("Skip rating").click();
   await list.getByText("Use in prompt editor →").click();
   await expect(page.locator(".preview p")).toContainText("Group studies");
 });

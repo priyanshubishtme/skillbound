@@ -52,6 +52,7 @@ export function Gallery({labels,active,select,open,title,offset=0}:Props){
   const [rolling,roll]=useState(false);
   const [hover,pause]=useState(false);
   const total=labels.length;
+  useEffect(()=>{if(!room.current?.clientWidth)roll(false)},[active]);
   useEffect(()=>{
     if(!rolling||hover||flat||drag||focus||!room.current?.clientWidth)return;
     const timer=window.setTimeout(()=>{
@@ -117,6 +118,6 @@ export function Gallery({labels,active,select,open,title,offset=0}:Props){
         <button onClick={enter}>Open print ↗</button>
       </div>
     </div>
-    {!flat&&<p>Drag, swipe or use arrow keys. Play tour rotates the room and pauses on hover.</p>}
+    {!flat&&<p>{rolling?(hover||focus||drag?"Tour paused while you inspect the artwork. Move away to resume.":"Tour playing · Next in 3.6 seconds — "+labels[wrap(active+1)]):"Drag or use the arrows to choose. Play tour cycles through the collection every 3.6 seconds."}</p>}
   </section>
 }

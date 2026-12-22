@@ -2,11 +2,16 @@ import {useState,useEffect} from "react";
 import {Book,Props} from "./state";
 import {saveDocument} from "./DocumentExport";
 
+export function openOnline(query:string){
+  window.open("/library#online="+encodeURIComponent(query.trim()),"_blank","noopener")
+}
+
 export function QuickSearch({s}:Props){
   const [term,change]=useState("");
   const query=term.trim();
   function go(online:boolean){
     if(s.busy||query.length<2)return;
+    if(online)return openOnline(query);
     s.setDirectoryIntent({query,category:"",online});
     s.go("library")
   }
@@ -16,7 +21,7 @@ export function QuickSearch({s}:Props){
       onChange={e=>change(e.target.value)} value={term}/>
     <button className="chip" disabled={!!s.busy||query.length<2}>Search index</button>
     <button className="button" type="button" disabled={!!s.busy||query.length<2} onClick={()=>go(true)}>Find online ↗</button>
-    <small>Online shares only these keywords with public search providers.</small>
+    <small>Search index uses saved listings. Find online opens a new tab and shares only these keywords with public providers.</small>
   </form>
 }
 
@@ -64,5 +69,17 @@ export function useRatings(){
     });
     saveDocument("skill-collection.json",JSON.stringify({items},null,2),"application/json")
   }
-  return {controls,download,ratings}
+  const [book,prompt]=useState<Book>();
+  useEffect(()=>{
+    function ask(event:Event){prompt((event as CustomEvent<Book>).detail)}
+    window.addEventListener("skill-download",ask);
+    return ()=>window.removeEventListener("skill-download",ask)
+  },[]);
+  const popup=book&&<dialog className="paper book-preview" aria-label="Rate downloaded skill"
+    ref={node=>{if(node&&!node.open)node.showModal()}} onClose={()=>prompt(undefined)}>
+    <small>DOWNLOAD STARTED</small><h3>{book.name}</h3>
+    {controls(book)}
+    <form method="dialog"><button className="chip">{ratings[book.id]?"Done":"Skip rating"}</button></form>
+  </dialog>
+  return {popup,download}
 }

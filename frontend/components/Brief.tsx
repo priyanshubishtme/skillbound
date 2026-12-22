@@ -36,6 +36,7 @@ function Progress({ items }: { items: boolean[] }) {
 }
 
 export function Brief({s}:Props) {
+  const [full,enlarge]=useState(false);
   const [details,update]=useState<Record<string,string>>({});
   const modal=useRef<HTMLDialogElement>(null);
   const [custom,edit]=useState<string|null>(null);
@@ -76,12 +77,12 @@ export function Brief({s}:Props) {
   return <section id="brief" className="brief" aria-labelledby="brief-title">
     <div className="tool-shortcuts">
       <small id="brief-title">PROMPT EDITOR</small>
-      <button onClick={()=>document.querySelector(".preview")?.scrollIntoView()}>Preview & save ↓</button>
+      <button aria-pressed={full} onClick={()=>{enlarge(!full);document.getElementById("brief")?.scrollIntoView()}}>{full?"← Return to editor":"Full width preview"}</button>
       <button disabled={!ready} onClick={copy}>Copy final text</button>
     </div>
     <p>Start from a task or <button className="plain" onClick={()=>s.go("prompts")}>browse templates</button>. Edit the exact text your agent will receive before copying.</p>
     <button className="plain" onClick={()=>s.go("design")}>Design principles + copy → JSON or Markdown</button>
-    <div className="workspace">
+    <div className="workspace" data-full={full}>
       <Progress items={[ready, Boolean(agent), Boolean(rule.trim()),...fields.map(k=>Boolean(details[k]?.trim()))]}/>
       <div className="editor" onChange={() => {setMessage("");edit(null)}} onClick={e=>{if(e.target instanceof Element && e.target.closest("button"))edit(null)}}>
         {s.template && <div><b>Template loaded</b> <button className="chip" onClick={()=>s.setTemplate("")}>Remove ×</button></div>}
@@ -123,7 +124,7 @@ export function Brief({s}:Props) {
           placeholder="For example, ask before editing files."/>
       </div>
       <div className="preview">
-        <h3>Live preview</h3>
+        <h3>Live preview</h3>{full&&<button className="chip" onClick={()=>enlarge(false)}>Edit inputs</button>}
         <p>{ready ? prompt : "Choose an example or type a task to see your instructions here."}</p>
         <small>{ready?prompt.trim().split(/\s+/).length:0} words</small>
         <button className="save" disabled={!task.trim()&&!s.template} onClick={()=>modal.current?.showModal()}>Edit full preview ↗</button>

@@ -23,6 +23,7 @@ test("Complete a questionnaire and verify the scanned ZIP", async ({page})=>{
   await click("Scan selected (1) →");
   await expect(workspace.getByText("Risk score · Low")).toBeVisible({timeout:30000});
   await click("Build with 1 →");
+  await click("3 · Review");
   await click("Build and scan");
   const button=workspace.getByRole("button",{name:"Download ZIP ↓"});
   await expect(button).toBeEnabled({timeout:30000});

@@ -27,7 +27,7 @@ export function Instructions({book,s}:{book:Book;s:StudioState}){
           <pre tabIndex={0} data-expanded={expanded} aria-label="Skill instructions">{copy.text}</pre>
         </div>
         <div className="toolbar">
-          <a className="chip" download={copy.archive?"instructions.zip":"SKILL.md"}
+          <a className="chip" onClick={()=>window.dispatchEvent(new CustomEvent("skill-download",{detail:book}))} download={copy.archive?"instructions.zip":"SKILL.md"}
             href={copy.archive?"data:application/zip;base64,"+copy.archive:"data:text/markdown;charset=utf-8,"+encodeURIComponent(copy.text)}>
             {copy.archive?"Download with notices ↓":"Download SKILL.md ↓"}</a>
           {!copy.archive&&<button className="plain" onClick={e=>{e.currentTarget.closest("dialog")?.close();s.setTemplate(copy.text);s.go("brief")}}>Use in prompt editor →</button>}

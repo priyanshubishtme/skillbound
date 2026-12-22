@@ -14,8 +14,10 @@ test("Reuse two pinned licensed sources with original evidence",async({page})=>{
   const build=page.getByText("Build with 2 →");
   await expect(build).toBeEnabled({timeout:45000});
   await build.click();
-  await expect(page.locator(".extract")).toHaveCount(2);
+
   await page.getByPlaceholder("Describe what the skill should accomplish.").fill("Share a weekly status update and define the next goal.");
+  await page.getByText("3 · Review").click();
+  await expect(page.locator(".extract")).toHaveCount(2);
   await page.getByPlaceholder("Prioritize the first workflow",{exact:false}).fill("Prioritize the project goal.");
   await page.getByText("Build and scan",{exact:true}).click();
   const zip=page.getByText("Download ZIP ↓");

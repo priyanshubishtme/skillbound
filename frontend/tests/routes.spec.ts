@@ -19,6 +19,7 @@ for(const width of [375,1440]){
         await page.getByText("Read more").click();
         await expect(page.getByRole("dialog")).toBeVisible();
         await page.keyboard.press("Escape");
+        await page.getByText(/Optional example/).click();
         await page.getByRole("button",{name:"Select this pair"}).click();
         await expect(page.getByText("Scan selected (2)",{exact:false})).toBeEnabled();
         await page.getByLabel("Search skills").fill("simplified english");
