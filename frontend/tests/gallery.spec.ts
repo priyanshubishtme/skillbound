@@ -23,7 +23,12 @@ for(const width of [320,774,1440]){
     await page.getByLabel("Headline",{exact:true}).fill("Two cups");
     await page.getByLabel("Call to action",{exact:true}).fill("Visit");
     await page.getByRole("button",{name:"Garden",exact:true}).click();
+    await page.getByRole("button",{name:"Phone",exact:true}).click();
+    await expect(page.locator(".brief-stage")).toHaveAttribute("data-phone","true");
+    await page.getByLabel("Who is it for?").fill("Readers");
+    await page.locator(".brief-controls select").selectOption("Split hero");
     const json=await download(page,"json","design-brief");
+    expect(JSON.parse(json)).toMatchObject({audience:"Readers",layout:"Split hero"});
     expect(JSON.parse(json)).toMatchObject({copy:{body:copy,headline:"Two cups",cta:"Visit"},
       style:"Garden",tokens:{accent:"#18533d",spacingPx:8}});
     expect(json).toBe(await doc.locator("pre").textContent());

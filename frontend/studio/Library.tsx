@@ -177,8 +177,9 @@ export function Library({s}:Props){
         {current+1} / {rows.length}
         <button className="chip" disabled={current===rows.length-1} onClick={()=>shift(list?10:1)}>Next →</button>
       </div>
-      <article className="paper">
-        <small>{item.why} · {item.badge}</small>
+      <article className="paper skill-detail" data-selected={checked(book)}>
+        <div className="brief-row"><small>{item.why} · {item.badge}</small>
+          <b className="skill-label" style={{background:color(book.category)}}>{checked(book)?"✓ Selected · ":""}{book.category}</b></div>
         <p>{ratings[book.id]?ratings[book.id]+" / 5 ★ · ":""}{book.source} · {s.scans.find(r=>r.name===book.name && r.source===book.source)?.license || book.license}</p>
         <h3>{book.name}</h3><p>{book.description}</p>
         <div className="toolbar">
@@ -196,19 +197,28 @@ export function Library({s}:Props){
           })}>Check SKILL.md only</button>
         </details>}
       </article>
-      <dialog ref={dialog} className="paper">
-        <button className="chip" onClick={()=>dialog.current?.close()}>Close ×</button>
-        <h3>{book.name}</h3><p>{book.description}</p>
-        <p>{book.source} · {book.route} · {book.license}</p>
-        <p>{book.updated && book.stars!==undefined ? book.stars.toLocaleString()+" repo stars · Last push "+book.updated:"No repository metrics"}</p>
-        <p>{book.tools || "Check upstream requirements before use."}</p>
-        <p>{book.source==="Original"?"Markdown for Claude Code, Codex or Cursor":"Eligible passages can be reused after scanning the source and checking its license."}</p>
-        {book.url && <a className="plain" href={book.url} target="_blank" rel="noreferrer">View source ↗</a>}
+      <dialog ref={dialog} className="paper book-preview" aria-labelledby="skill-title">
+        <div className="brief-row"><small>{book.category}　/　SKILL PREVIEW</small>
+          <button className="chip" onClick={()=>dialog.current?.close()}>Close ×</button></div>
+        <h3 id="skill-title">{book.name}</h3><p>{book.description}</p>
+        <dl>{[["Source",book.source],["License",book.license],["Requirements",book.tools||(book.source==="Original"?"Codex, Claude Code or Cursor":"See publisher documentation")]].map(([label,value])=>
+          <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+        {book.updated && book.stars!==undefined && <p>{book.stars.toLocaleString()} repo stars · Last push {book.updated}</p>}
+        <div className="toolbar">
+          <button className="button" disabled={!checked(book)&&s.selected.length>=5} onClick={()=>select(book)}>{checked(book)?"Remove from selection":"Add to selection"}</button>
+          <span>{s.selected.length} of 5 selected</span>
+        </div>
+        <Instructions key={book.hash} book={book} s={s}/>
       </dialog>
     </> : <p>No matches here. Clear filters or try Live discovery.</p>}
     {!!s.selected.length&&<section className="paper">
-      <h3>Your selected skills</h3>
-      {s.selected.map(b=><Instructions key={b.hash} book={b} s={s}/>)}
+      <div className="brief-row"><h3>Your selected skills</h3><b>{s.selected.length} / 5</b></div>
+      <p>Open a skill to read or download it. To combine skills, scan your selection first.</p>
+      {s.selected.map(b=><article className="picked-book" key={b.hash}>
+        <span style={{background:color(b.category)}} aria-hidden="true"/>
+        <div><small>{b.category} · {b.source}</small><h4>{b.name}</h4><p>{b.description}</p>
+        <Instructions book={b} s={s}/></div>
+      </article>)}
     </section>}
     <div className="toolbar selection">
       {s.selected.map(b=><button className="chip" key={b.id} onClick={()=>select(b)}>{b.name} ×</button>)}

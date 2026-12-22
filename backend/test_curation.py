@@ -78,3 +78,13 @@ def test_update_report():
     assert result["categories"] == {"Coding": 10}
     assert len(result["examples"]) == 8
     assert curation.directory_changes(after, after)["examples"] == []
+
+
+def test_shared_library_reads():
+    from concurrent.futures import ThreadPoolExecutor
+
+    def read(i):
+        return catalog.browse("")["rows"] if i % 2 else catalog.search("review")
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        assert all(pool.map(read, range(48)))

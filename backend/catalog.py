@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 import sqlite3
+import threading
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -144,15 +145,18 @@ def match_index(rows):
 
 MATCH_INDEX = match_index(ITEMS)
 INDEX = database()
+# FastAPI workers share this single in-memory SQLite connection.
+_index_lock = threading.Lock()
 
 
 def search(query):
     words = re.findall(r"[\w]+", query)[:24]
     if not words:
         return FEATURED
-    rows = INDEX.execute("SELECT id FROM library WHERE library MATCH ? ORDER BY rank LIMIT 40",
-                         (" OR ".join('"' + term + '"*' for term in words),))
-    return [ITEMS[key] for key, in rows]
+    with _index_lock:
+        rows = INDEX.execute("SELECT id FROM library WHERE library MATCH ? ORDER BY rank LIMIT 40",
+                             (" OR ".join('"' + term + '"*' for term in words),))
+        return [ITEMS[key] for key, in rows]
 
 
 def browse(query, offset=0, category=""):
@@ -165,11 +169,12 @@ def browse(query, offset=0, category=""):
         where.append("category = ?")
         params.append(category)
     clause = " WHERE "+" AND ".join(where) if where else ""
-    total = INDEX.execute("SELECT count(*) FROM library"+clause, params).fetchone()[0]
-    order = "rank, rowid" if terms else "rowid"
-    rows = INDEX.execute("SELECT id FROM library"+clause+" ORDER BY "+order+" LIMIT 12 OFFSET ?",
-                         [*params, offset])
-    return dict(total=total, count=len(ITEMS), rows=[ITEMS[key] for key, in rows])
+    with _index_lock:
+        total = INDEX.execute("SELECT count(*) FROM library"+clause, params).fetchone()[0]
+        order = "rank, rowid" if terms else "rowid"
+        rows = INDEX.execute("SELECT id FROM library"+clause+" ORDER BY "+order+" LIMIT 12 OFFSET ?",
+                             [*params, offset])
+        return dict(total=total, count=len(ITEMS), rows=[ITEMS[key] for key, in rows])
 
 
 def load_snapshot(data=None):
@@ -200,21 +205,22 @@ def publish_index(settings, base=None, leaders=None, publication=None, data=None
         postgres.save("directory", data)
     if publication is not None:
         curation.persist(publication)
-    ITEMS.update(rows)
-    for key in ITEMS.keys() - rows.keys():
-        del ITEMS[key]
-    if leaders is None:
-        leaders = LEADERS
-    LEADERS[:] = leaders
+    with _index_lock:
+        ITEMS.update(rows)
+        for key in ITEMS.keys() - rows.keys():
+            del ITEMS[key]
+        if leaders is None:
+            leaders = LEADERS
+        LEADERS[:] = leaders
 
-    known = set(leaders)
-    pinned = set(picks)
-    FEATURED[:] = [rows[k] for k in picks] + [r for r in rows.values() if r["id"] not in pinned and (not r["id"].startswith("directory-")
-                   or r["source"] in {"wordpress/agent-skills", "nextlevelbuilder/ui-ux-pro-max-skill"}
-                   or r["source"]+"/"+r["name"] in known)]
-    INDEX = db
-    MATCH_INDEX = payload
-    FEATURED_GZIP = featured_payload()
-    if publication is not None:
-        APPEARANCE = appearance(settings, publication["version"])
-    return len(rows)
+        known = set(leaders)
+        pinned = set(picks)
+        FEATURED[:] = [rows[k] for k in picks] + [r for r in rows.values() if r["id"] not in pinned and (not r["id"].startswith("directory-")
+                       or r["source"] in {"wordpress/agent-skills", "nextlevelbuilder/ui-ux-pro-max-skill"}
+                       or r["source"]+"/"+r["name"] in known)]
+        INDEX = db
+        MATCH_INDEX = payload
+        FEATURED_GZIP = featured_payload()
+        if publication is not None:
+            APPEARANCE = appearance(settings, publication["version"])
+        return len(rows)
