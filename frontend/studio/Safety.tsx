@@ -1,3 +1,4 @@
+import {Inspector} from "./Inspector";
 import {Drop} from "./Drop";
 import { FlightMap } from "./FlightMap";
 import { useState } from "react";
@@ -66,7 +67,7 @@ export function Safety({s}:Props){
   }
   return <div style={{display:"flex",flexDirection:"column",gap:16}}>
     <h2>Inspect a skill</h2>
-    <p>SkillSpector and local checks read files without running them. They flag hidden instructions, risky commands, credential access and network calls.</p>
+    <Inspector scan={first} busy={s.busy}/>
     <div className="source-grid"><div className="paper"><h3>Public GitHub</h3><p>Paste a repository, folder or file link.</p>
       <input aria-label="Public GitHub folder" placeholder="https://github.com/owner/repo/tree/main/skill" value={url} onChange={e=>{list([]);change(e.target.value)}}/>
       <button className="button" disabled={!url.trim()||!!s.busy} onClick={()=>s.run("Inspecting repository…",async()=>{
@@ -88,7 +89,7 @@ export function Safety({s}:Props){
     </article>}
     <details>
       <summary>Choose a local skill folder</summary>
-      <p>Choose just the skill folder. All files inside it will be sent to the local scanner.</p>
+      <p>Choose just the skill folder. All files in that folder will be sent to the Skillbound server for scanning.</p>
       <input aria-label="Skill folder" type="file" multiple {...{webkitdirectory:""}} disabled={!!s.busy}
         onChange={e=>{
           const files=Array.from(e.target.files || []);
@@ -107,7 +108,10 @@ export function Safety({s}:Props){
       <b>Scan complete · {risk(first.report.score)} risk · {first.report.count} findings</b>
       <p>{first.importNote}</p>
       {!!first.omitted&&<p>Instructions only · {first.omitted} other files excluded. This score does not cover the full package.</p>}
-      <button className="plain" onClick={()=>document.getElementById("report")?.scrollIntoView()}>Read inspection report ↓</button>
+      <div className="toolbar">
+        {s.approved.includes(first)&&<button className="button" onClick={()=>s.go("build")}>Open builder with approved sources →</button>}
+        <button className="chip" onClick={()=>document.getElementById("report")?.scrollIntoView()}>Review findings ↓</button>
+      </div>
     </div>}
     <section className="network" style={{order:first?2:0}}>
       <FlightMap scans={s.scans}/>

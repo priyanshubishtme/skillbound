@@ -1,6 +1,7 @@
 import {SourcePicker} from "./Matches";
 import { useState } from "react";
 import { Props, api, Result, Scan, Answers } from "./state";
+import { Inspector } from "./Inspector";
 import { Verdict } from "./Safety";
 
 function ranked(row:Scan,a:Answers){
@@ -28,14 +29,14 @@ export function Build({s}:Props){
     chosen[row.ticket]??ranked(row,a).slice(0,3).map(p=>p.id)]));
 
   const disabled=!!s.busy||active.length>5||!a.task.trim()||(active.length>1&&!decision.trim());
-  const signature=JSON.stringify([a,name,includeTests,decision,picks,active.map(r=>r.ticket)]);
+  const signature=JSON.stringify([s.attachment,a,name,includeTests,decision,picks,active.map(r=>r.ticket)]);
   const [last,remember]=useState("");
   const fresh=!!result&&last===signature;
   function assemble(){
     s.run("Building and scanning the final folder…",async()=>{
       if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name))throw Error("Use lowercase letters, digits and single hyphens.");
       confirm(false);s.setResult(undefined);
-      s.setResult(await api<Result>("build",{...a,name,includeTests,resolution:decision,chosen:picks,
+      s.setResult(await api<Result>("build",{...a,...(s.attachment?{[s.attachment.kind]:s.attachment.text}:{}),name,includeTests,resolution:decision,chosen:picks,
         tickets:active.map(x=>x.ticket),confirmed:s.accepted},s.key));
       remember(signature);
       requestAnimationFrame(()=>document.getElementById("output")?.scrollIntoView());
@@ -43,9 +44,19 @@ export function Build({s}:Props){
   }
   return <>
     <h2>Build an installable skill</h2>
+    {s.attachment&&<section className="paper attached-document">
+      <small>INCLUDED IN THE ZIP</small>
+      <h3>{s.attachment.kind==="designBrief"?"Design brief":"Prompt template"}</h3>
+      <p>This copy travels with the skill and goes through the final scan. To update it, send a new copy from the editor.</p>
+      <details><summary>Read attached file</summary><pre>{s.attachment.text}</pre></details>
+      <div className="toolbar">
+        <button className="chip" onClick={()=>s.go(s.attachment!.kind==="designBrief"?"design":"prompts")}>Return to editor</button>
+        <button className="plain" onClick={()=>s.attach(undefined)}>Remove file</button>
+      </div>
+    </section>}
     <div className="toolbar">
       <button className="button" disabled={disabled} onClick={assemble}>{s.key?"Refine draft and check →":"Generate checked ZIP →"}</button>
-      <button className="chip" onClick={()=>document.querySelector(".picker")?.scrollIntoView()}>Add inputs ↓</button>
+      <button className="chip" onClick={()=>document.querySelector(".picker")?.scrollIntoView()}>Import a skill ↓</button>
       {result&&<button className="chip" onClick={()=>document.getElementById("output")?.scrollIntoView()}>Review last output ↓</button>}
       <details><summary>What gets built?</summary><p>Your task, rules and selected steps become SKILL.md. The builder records credits, checks the resulting folder and offers the ZIP after review.</p></details>
     </div>
@@ -58,6 +69,7 @@ export function Build({s}:Props){
     {disabled&&!s.busy&&<p role="note">{!a.task.trim()?"Describe your task to enable generation.":active.length>5?"Deselect sources until five remain.":"Choose which workflow takes priority."}</p>}
     {!a.task&&<div className="toolbar">
       <button className="chip" onClick={()=>{rename("bakery-block-theme");addTests(true);s.setAnswers({...a,task:"Create a responsive WordPress bakery block theme with editable core blocks.",workflow:"Include style.css, theme.json and templates/index.html. Add the hero, three products and contact block.",checks:"Check keyboard controls and widths of 375, 774 and 1440 pixels.",output:"Block theme files"})}}>Start WordPress example</button>
+      <button className="chip" onClick={()=>s.go("design")}>Plan a website →</button>
       <button className="chip" onClick={()=>s.go("research")}>Start from a research plan →</button>
     </div>}
     <div className="split reverse">
@@ -69,14 +81,19 @@ export function Build({s}:Props){
         </div>}
         <h3>{active.length?"Combine "+active.length+" source"+(active.length===1?"":"s"):"Start from scratch"}</h3>
         <label>Folder name<input value={name} maxLength={60} onChange={e=>rename(e.target.value)}/></label>
-        <label>Task<textarea value={a.task} onChange={e=>s.setAnswers({...a,task:e.target.value})}
+        <label>Task<textarea maxLength={900} value={a.task} onChange={e=>s.setAnswers({...a,task:e.target.value})}
           placeholder="Describe what the skill should accomplish."/></label>
-        <label>What should it never do?<textarea value={a.rule} onChange={e=>s.setAnswers({...a,rule:e.target.value})}/></label>
+        <label>What should it never do?<textarea maxLength={900} value={a.rule} onChange={e=>s.setAnswers({...a,rule:e.target.value})}/></label>
         <label>Expected output<input maxLength={500} value={a.output} placeholder="A checklist with priorities"
           onChange={e=>s.setAnswers({...a,output:e.target.value})}/></label>
         <label>How should the agent work?<textarea rows={4} maxLength={900}
           placeholder="List any steps you want the agent to follow." value={a.workflow}
           onChange={e=>s.setAnswers({...a,workflow:e.target.value})}/></label>
+        <details className="build-criteria" open={!!s.attachment}>
+          <summary>Audience and acceptance checks</summary>
+          <label>Audience<input maxLength={900} value={a.audience} onChange={e=>s.setAnswers({...a,audience:e.target.value})}/></label>
+          <label>What counts as done?<textarea maxLength={900} value={a.checks} onChange={e=>s.setAnswers({...a,checks:e.target.value})}/></label>
+        </details>
         <div className="draft-note"><small>LIVE OUTLINE</small><h3>{name}/SKILL.md</h3>
           <p>{a.task||"Describe a task to start your draft."}</p>
           <p>{a.workflow||"Confirm inputs → complete task → verify result"}</p>
@@ -114,6 +131,7 @@ export function Build({s}:Props){
         <button className="button" disabled={disabled} onClick={assemble}>{s.key?"Refine with OpenAI and scan":"Build and scan"}</button>
       </div>
       <div><SourcePicker s={s}/>
+      {(s.busy||s.scans.length>0)&&<Inspector busy={s.busy} scan={s.scans[0]} review={()=>s.go("scan")}/>}
       <aside className="dark">
         <h3>Included sources</h3>
         {s.scans.filter(r=>!s.approved.includes(r)).map(r=><p key={r.ticket}>{r.name} · {r.report.score>=70?"Blocked":"Review required"}</p>)}
@@ -122,7 +140,7 @@ export function Build({s}:Props){
             onChange={e=>skip(e.target.checked?skipped.filter(t=>t!==row.ticket):[...skipped,row.ticket])}/>
           {row.name}</label>)}
         <button className="plain" onClick={()=>s.go("scan")}>Review findings or add another →</button>
-        <p>For safety, we keep a scan available for one hour. After that, scan the source again before building. Your downloaded ZIP stays yours.</p>
+        {s.scans.length>0?<p>Scan results expire after one hour. Rescan expired files to include them in a new build.</p>:<p>No imports yet. You can build from your own instructions.</p>}
         <p>Unverified terms or empty selections result in a citation only. If no workflows remain, the local task planner provides the base.</p>
       </aside></div>
     </div>

@@ -63,6 +63,8 @@ test("Research gallery navigation and related listings",async({page})=>{
 test("Drag around the prompt gallery then export the selected prompt",async({page})=>{
   await page.goto("/prompts");
   const gallery=page.locator(".rotunda:visible");
+  await gallery.locator(".room").scrollIntoViewIfNeeded();
+  await page.evaluate(()=>document.fonts.ready);
   const box=(await gallery.locator(".room").boundingBox())!;
   const x=box.x+box.width*.5,y=box.y+box.height*.45;
   await page.mouse.move(x,y);await page.mouse.down();
@@ -110,5 +112,7 @@ test("A site brief preserves page content and reading order",async({page})=>{
   await page.locator(".document").getByText("Markdown",{exact:true}).click();
   const md=await download(page,"md","design-brief");
   expect(md).toContain("River Street Print Room");
-  expect(md.indexOf("From press to post")).toBeLessThan(md.indexOf("Sunday stems"));
+  expect(md).toContain("### 1. Steps\n\n> From press to post");
+  expect(md).toContain("### 2. Feature\n\n> Sunday stems");
+  expect(md.indexOf("### 1. Steps")).toBeLessThan(md.indexOf("### 2. Feature"));
 });

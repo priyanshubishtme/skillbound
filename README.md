@@ -54,7 +54,7 @@ Recreate these screenshots with `node capture.mjs` from frontend while the previ
 | /scan | Inspect a public GitHub folder, ZIP, local folder or SKILL.md |
 | /build | Create from scratch or blend approved sources, rescan and export |
 | /test | Three comparisons with manual or optional AI review |
-| /design | Live design brief with copy, visual settings and JSON or Markdown download |
+| /design | Plan multiple pages, reorder sections, preview phone layouts, restore JSON or build a skill with the complete Markdown brief |
 | /research | Eighteen illustrated topics and 34 pinned GitHub workflows, plan exports and skill generation |
 | /prompts | Curved gallery with thirteen templates, sixteen techniques and four prompt layouts |
 | /brief | Prompt editor with full preview and ten fields |

@@ -87,3 +87,5 @@
  .site-sheet .mock,.page-part[data-kind=Feature] {grid-template-columns:1fr;gap:14px}
  .site-sheet svg {max-width:145px;margin:auto}
 }
+
+.studio .site-sheet .art-direction {margin:0;padding:14px 6%;background:#ffffff80;font-size:14px;white-space:pre-wrap}

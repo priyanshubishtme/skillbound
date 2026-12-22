@@ -3,10 +3,10 @@ import {Print} from "./Print";
 const types=["Text","Feature","Steps","Question","Contact"] as const;
 type Kind=typeof types[number];
 type Block={id:number;kind:Kind;heading:string;text:string};
-export type SitePage={id:number;name:string;headline:string;body:string;cta:string;sections:Block[]};
-export const blank=(id:number):SitePage=>({id,name:id?"Page "+(id+1):"Home",headline:"",body:"",cta:"",sections:[]});
+export type SitePage={id:number;name:string;headline:string;body:string;cta:string;artNote:string;destination:string;sections:Block[]};
+export const blank=(id:number):SitePage=>({id,name:id?"Page "+(id+1):"Home",headline:"",body:"",cta:"",artNote:"",destination:"",sections:[]});
 export const sample:SitePage[]=[
-  {...blank(0),headline:"A season of color",body:"Three prints from the windowsill of a south-facing studio. Each one is printed by hand in two inks.",cta:"Browse prints",
+  {...blank(0),headline:"A season of color",body:"Three prints from the windowsill of a south-facing studio. Each one is printed by hand in two inks.",cta:"Visit the studio",destination:"Studio visits",artNote:"Use a tall crop of Sunday stems against warm paper.",
     sections:[
       {id:1,kind:"Feature",heading:"Sunday stems",text:"The blue vase came first. The flowers took six tries.\n\nA3 · 30 signed copies · £38"},
       {id:2,kind:"Steps",heading:"From press to post",text:"Choose a print and paper size.\nWe sign and number your copy.\nYour print ships flat in a recycled sleeve."},

@@ -1,3 +1,4 @@
+import {Drop} from "./Drop";
 import {Instructions} from "./Instructions";
 import {useEffect,useMemo,useState} from "react";
 import {Book, Props, StudioState, Scan, api, risk} from "./state";
@@ -122,6 +123,13 @@ export function SourcePicker({s}:Props){
   const rows=s.books.map(b=>rank(b,s)).filter(({book:b})=>text.toLowerCase().trim().split(/\s+/)
     .every(t=>(b.name+" "+b.category+" "+b.description).toLowerCase().includes(t)))
     .sort((a,b)=>b.score-a.score).slice(0,5);
+  function upload(file:File){
+    if(file.size>512000)return s.setError("Upload exceeds 512 KB.");
+    s.run("Scanning upload…",async()=>{
+      const form=new FormData();form.append("file",file);
+      s.addScan(await api<Scan>("upload",form))
+    });
+  }
   return <section className="paper picker">
     <h3>Add source instructions</h3>
     <p>Optional. Pick a workflow to scan and blend into your draft.</p>
@@ -136,10 +144,9 @@ export function SourcePicker({s}:Props){
     <button className="chip" disabled={!!s.busy||!url.trim()} onClick={()=>s.run("Scanning link…",async()=>{
       s.addScan(await api<Scan>("scan",{url}));link("")
     })}>Scan and add</button>
+    <Drop disabled={!!s.busy} receive={upload}>
     <label>Upload Markdown or ZIP<input type="file" accept=".md,.markdown,.zip" disabled={!!s.busy}
-      onChange={e=>{const file=e.target.files?.[0];e.target.value="";if(file)s.run("Scanning upload…",async()=>{
-        const form=new FormData();form.append("file",file);
-        s.addScan(await api<Scan>("upload",form))
-      })}}/></label>
+      onChange={e=>{const file=e.target.files?.[0];e.target.value="";if(file)upload(file)}}/></label>
+    <p>Drop a SKILL.md or ZIP here. We scan it first and check which instructions can be reused.</p></Drop>
   </section>;
 }

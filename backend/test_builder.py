@@ -34,3 +34,17 @@ def test_origins_and_limits():
     assert api.post("/api/upload", content=b"x"*550001, headers=headers).status_code == 413
     assert len(api.get("/api/library").json()) >= 30
     assert api.get("/api/library?q=marketing").json()[0]["category"] == "Marketing"
+
+
+@pytest.mark.parametrize("key,path", [("designBrief", "design-brief.md"), ("promptDraft", "prompt.txt")])
+def test_packaged_reference(key, path):
+    import base64
+    import io
+    import zipfile
+    from builder import build
+    text = "Review all pages. Preserve the café label.\n"
+    result = build(Build(name="site", task="Review pages", **{key:text}))
+    ref = "references/" + path
+    assert ref in result["report"]["inventory"] and ref in result["body"]
+    with zipfile.ZipFile(io.BytesIO(base64.b64decode(export(result["ticket"], True)))) as archive:
+        assert archive.read("site/" + ref).decode() == text

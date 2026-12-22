@@ -66,7 +66,11 @@ The four tiles track your task, included sources, readiness and last result. Che
 
 ## Prompt and test
 
-In /design, enter UI principles and a headline or body copy. Select requirements, art direction, accent and spacing. The mockup illustrates the controls, while the exported brief includes your written directions verbatim. Switch between JSON and Markdown to inspect exactly what will download. JSON keeps line breaks and special characters inside structured fields. Markdown groups the copy under headings. No API key is needed. The file describes a design for your agent to implement.
+In /design, write the goal and visual rules once. Add a page for each destination, then use Text, Feature, Steps, Question and Contact to arrange its sections. Choose Full preview to read the site at desktop or phone width. Illustrations show placement. Your agent implements the actual pages.
+
+Download JSON to resume later through Continue from a saved brief. Download Markdown to share with a developer. Both contain all pages. Drafts stay in this tab until you download them or send them to another tool.
+
+Build a skill from this brief sends a snapshot to Build. Review the task and attached text before generating. The server scans references/design-brief.md with the rest of the skill. Changes in the editor require sending a new copy. Each attachment is limited to 128 KB.
 
 Prompt templates produce instructions for a chat or agent. Pick a print, fill the example or enter a goal, then choose a technique and layout. Save prompt downloads the preview. Write a prompt opens the editor for free-form changes. Research starts from a question and produces an evidence plan with a method, scope, deliverable and verification checks. For a literature map, set the review question and date range, scan the workflow, check the proposed evidence matrix in Build and generate the skill.
 
@@ -88,7 +92,7 @@ Use this reproducible example when no project-specific prompt is supplied.
 
 > Design a responsive WordPress block theme homepage for a neighborhood bakery. Include a header, hero, three products and a contact section. Use editable core blocks. Preserve keyboard navigation. Do not invent prices, hours or testimonials. Check 375, 774 and 1440 pixel layouts.
 
-Start WordPress example in Build preselects a test plan for a quick draft. For more control, try WordPress bakery → Use example → Use task in builder in Prompt templates. This transfers the task, audience, layout instructions and basic checks. Copy the complete prompt separately if you need all the context and technique settings. Alternatively, choose Find → Web design → Landing page. Compare WordPress block themes and responsive design workflows. Build with the task above and verify the exact requirements and source credits in the ZIP. For missing input, omit hours and expect a question or placeholder. For the boundary, request invented reviews and expect refusal. A successful archive test does not establish that a WordPress theme renders. Preview the actual output in WordPress before publishing.
+Start WordPress example in Build preselects a test plan for a quick draft. For more control, try WordPress bakery → Use example → Use task in builder in Prompt templates. This transfers the task, audience, layout instructions and basic checks. Build includes the complete preview with your technique and context in references/prompt.txt. Alternatively, choose Find → Web design → Landing page. Compare WordPress block themes and responsive design workflows. Build with the task above and verify the exact requirements and source credits in the ZIP. For missing input, omit hours and expect a question or placeholder. For the boundary, request invented reviews and expect refusal. A successful archive test does not establish that a WordPress theme renders. Preview the actual output in WordPress before publishing.
 
 ## Access and data
 

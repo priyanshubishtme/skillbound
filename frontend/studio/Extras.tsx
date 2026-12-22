@@ -303,17 +303,31 @@ export function Prompts({s}:Props){
   const [audience,target]=useState("");
   const [references,reference]=useState("");
   const [output,set]=useState("");
+  const [filter,searchTemplates]=useState("");
+  const [copied,copyStatus]=useState("");
+  const [format,setFormat]=useState("");
+  const [limits,restrict]=useState("");
   const technique=useTechnique(()=>set(""));
   const draft=technique.render([
-    "Goal: "+(idea||"[What should visitors accomplish?]"),
+    "Goal: "+(idea||"[Describe the task and intended outcome.]"),
     "Audience: "+(audience||"[Who will use it?]"),
     "Context and references: "+(references||"[Supply approved content and asset URLs.]"),
+    ...(format.trim()?["Deliverable: "+format]:[]),
+    ...(limits.trim()?["Constraints: "+limits]:[]),
     (index<10?"Layout and motion: ":"Method: ")+templates[index][2],
-    ...(index<10?["Suggested tokens: paper #ECE6C8, ink #0B0B0B, accent #D9B45B. Figtree 18px body, Bricolage Grotesque 800 titles. Use an 8px spacing scale.",
+    ...(index<10?["Visual direction: follow the supplied brand and type scale. If either is missing, explain your choices in terms of the content and audience.",
     "Content: confirm headlines and calls to action. Ask for missing facts. Avoid fabricated claims.",
     "Responsive: stack on phones below 768px. Disable pinning and replace motion with a static layout when reduced motion is requested.",
     "Acceptance: test 375px and 1440px, keyboard navigation, visible focus, AA contrast, loading, empty and failure states."]:["Acceptance: flag missing information, check every claim and respect source permissions."])
   ]);
+  const visible=templates.map(([name,tags],i)=>({name,tags,i}))
+    .filter(({i})=>filter.toLowerCase().trim().split(/\s+/).every(word=>
+      (templates[i].join(" ")+" "+samples[i]).toLowerCase().includes(word)));
+  function changeTemplate(i:number){
+    if(idea===samples[index])write(samples[i]);
+    choose(i);set("");copyStatus("");
+  }
+  useEffect(()=>{copyStatus("")},[draft,output]);
   return <>
     <div className="tool-shortcuts">
       <small>START WITH A TASK</small>
@@ -321,15 +335,17 @@ export function Prompts({s}:Props){
       <button onClick={()=>document.querySelector(".prompt-sheet")?.scrollIntoView()}>Jump to preview ↓</button>
     </div>
     <Gallery labels={templates.map(t=>t[0])} active={index} title="Prompt collection"
-      select={i=>{choose(i);set("")}} open={()=>editor.current?.scrollIntoView({block:"start"})}/>
+      select={changeTemplate} open={()=>editor.current?.scrollIntoView({block:"start"})}/>
     <div ref={editor}><h2>Prompt library.</h2></div>
     <button className="chip" onClick={()=>s.go("design")}>Create a UI design brief ↗</button>
     <button className="chip" onClick={()=>s.go("research")}>Explore research topics ↗</button>
-    <p>Choose a technique, layout and task. Preview the instructions before copying. Agent and tool workflows run in the agent you give the prompt to.</p>
+    <p>Choose a method for your agent, then pick a starting task. Try the example or supply your own text.</p>
     {technique.controls}
-    <p>Fill in the example or write your own task. Download the preview in your chosen layout, or send the task to Build to create a reusable skill.</p>
-    <div className="templates">{templates.map(([name,tags],i)=>
-      <button key={name} aria-pressed={index===i} onClick={()=>{choose(i);set("")}}><small>{tags}</small>{name}</button>)}</div>
+    <label>Search templates<input type="search" placeholder="Try WordPress, review or interview" value={filter} onChange={e=>searchTemplates(e.target.value)}/></label>
+    {filter&&<button className="plain" onClick={()=>searchTemplates("")}>Show all {templates.length} templates</button>}
+    {!visible.length&&<p>No matches. Try a shorter search or describe your own task below.</p>}
+    <div className="templates">{visible.map(({name,tags,i})=>
+      <button key={i} aria-pressed={index===i} onClick={()=>changeTemplate(i)}><small>{tags}</small>{name}</button>)}</div>
     {index===9&&<button className="chip" onClick={()=>{s.setDirectoryIntent({category:"",query:"wordpress"});s.go("library")}}>Browse WordPress skills →</button>}
     <div className="sample">
       <small>EXAMPLE · {templates[index][0]}</small>
@@ -341,6 +357,8 @@ export function Prompts({s}:Props){
         <label>What do you want to make?<textarea maxLength={900} value={idea} onChange={e=>write(e.target.value)}/></label>
         <label>Who is it for?<input maxLength={500} value={audience} onChange={e=>target(e.target.value)}/></label>
         <label>Context and references<textarea value={references} onChange={e=>reference(e.target.value)}/></label>
+        <label>Desired deliverable<input maxLength={500} placeholder="A working prototype and a list of open questions" value={format} onChange={e=>setFormat(e.target.value)}/></label>
+        <label>Constraints<textarea maxLength={900} placeholder="Use only supplied sources. Leave unknown dates blank." value={limits} onChange={e=>restrict(e.target.value)}/></label>
         {s.key && technique.layout==="Brief" && <button className="button" disabled={!!s.busy} onClick={()=>s.run("Rewriting…",async()=>{
           set((await api<{text:string}>("model",{ticket:"",mode:"rewrite",text:draft},s.key)).text);
         })}>Rewrite with OpenAI</button>}
@@ -350,9 +368,16 @@ export function Prompts({s}:Props){
           const end=line.indexOf(":")+1;
           return <span key={i}><b>{line.slice(0,end)}</b>{line.slice(end)}{"\n\n"}</span>
         }))}</pre>
+        <div className="toolbar"><button className="chip" onClick={async()=>{
+          try{await navigator.clipboard.writeText(output||draft);copyStatus("Copied")}
+          catch{copyStatus("Select the preview to copy it manually.")}
+        }}>Copy prompt</button><span role="status">{copied}</span></div>
         <button className="button" disabled={!idea.trim()} onClick={()=>{
+          if(new Blob([output||draft]).size>128000)return s.setError("Shorten the prompt to 128 KB before attaching it.");
+          if((s.answers.task||s.attachment)&&!confirm("Replace the builder task and attached file with this prompt?"))return;
+          s.attach({kind:"promptDraft",text:output||draft});
           s.setAnswers({...s.answers,task:idea.slice(0,900),goal:index<10?"Web design":s.answers.goal,
-            audience:audience.slice(0,500),workflow:templates[index][2],checks:index<10?"Verify mobile and desktop layouts, keyboard support and visible focus.":"Check claims against supplied sources."});
+            audience:audience.slice(0,500),output:format,rule:limits,workflow:templates[index][2],checks:index<10?"Verify mobile and desktop layouts, keyboard support and visible focus.":"Check claims against supplied sources."});
           s.go("build")
         }}>Use task in builder →</button>
         <button className="button" onClick={()=>{s.setTemplate(output||draft);s.go("brief")}}>Open in prompt editor →</button><a className="plain" download={"design-prompt."+({JSON:"json",Markdown:"md",XML:"xml",Brief:"txt"}[technique.layout])}

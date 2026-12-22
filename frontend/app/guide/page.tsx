@@ -5,7 +5,7 @@ import {brand} from "../../config/brand";
 import "./guide.css";
 
 const tools=[["library","Browse skills"],["scan","Scan a skill"],["build","Create a skill"],
-  ["prompts","Try templates"],["test","Compare answers"],["settings","Manage access"]];
+  ["design","Plan a website"],["prompts","Try templates"],["test","Compare answers"],["settings","Manage access"]];
 
 function block(text:string,i:number){
   if(text.startsWith("|")){
