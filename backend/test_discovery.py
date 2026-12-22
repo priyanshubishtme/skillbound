@@ -22,6 +22,7 @@ def test_directory_fallback(monkeypatch):
     monkeypatch.delenv("VERCEL_TOKEN", raising=False)
     monkeypatch.setattr("discovery.clone_matches", lambda q: [])
     monkeypatch.setattr("discovery.public_matches", lambda q: [])
+    monkeypatch.setattr("discovery.leaderboard_preview", lambda q: [])
     messages = list(discover("unmatched"))
     assert "cached" in messages[0]
     assert "upload" in messages[-1]
@@ -74,3 +75,21 @@ def test_research_topics_are_buildable():
         assert ITEMS[topic["id"]]["category"] == "Research"
         assert topic["workflow"] in original(topic["id"])
         assert browse(topic["query"], category="Research")["total"], topic["query"]
+
+
+def test_leaderboard_preview(monkeypatch):
+    import discovery
+    import json
+    from types import SimpleNamespace
+    calls = []
+    def run(command, **kwargs):
+        calls.append(command)
+        return SimpleNamespace(stdout=b'["a/repo/weekly-report"]')
+    monkeypatch.setattr(discovery.subprocess, "run", run)
+    monkeypatch.setattr(discovery, "ITEMS", {"one": dict(source="a/repo", name="weekly-report")})
+    monkeypatch.setattr(discovery, "_preview_until", 0)
+    monkeypatch.setattr(discovery, "_preview_links", None)
+    events = list(discovery.leaderboard_preview("weekly report"))
+    assert json.loads(events[-1])["rows"][0]["name"] == "weekly-report"
+    assert "recent snapshot" in next(discovery.leaderboard_preview("another"))
+    assert len(calls) == 1 and "weekly report" not in calls[0]

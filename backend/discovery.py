@@ -3,6 +3,9 @@ import os
 import re
 import subprocess
 import tempfile
+import sys
+import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from urllib.parse import quote, unquote
@@ -211,11 +214,56 @@ def public_matches(query):
         return [row for rows in pool.map(inspect_repo,response["items"]) for row in rows]
 
 
+_preview_lock = threading.Lock()
+_preview_until = 0
+_preview_links = None
+
+
+def leaderboard_preview(query):
+    """Share the public page between searches. No user text goes to the crawler."""
+    global _preview_until, _preview_links
+    hosted = bool(os.getenv("STUDIO_DEPLOYMENT"))
+    mode = "HTML reader" if hosted else "headless browser"
+    if not _preview_lock.acquire(blocking=False):
+        yield event("skills.sh refresh in progress. Saved matches remain available.")
+        return
+    try:
+        cached = time.monotonic() < _preview_until
+        if not cached:
+            yield event(f"Reading the skills.sh leaderboard with the {mode}…")
+            command = [sys.executable, str(ROOT.parent / "scripts/refresh_directory.py"), "--preview"]
+            if hosted:
+                command.append("--json")
+            try:
+                raw = subprocess.run(command, capture_output=True, timeout=24, check=True)
+                _preview_links = json.loads(raw.stdout)
+                _preview_until = time.monotonic() + 900
+            except (OSError, subprocess.SubprocessError, ValueError):
+                _preview_links = None
+                _preview_until = time.monotonic() + 90
+        if _preview_links is None:
+            yield event("skills.sh leaderboard unavailable. Using saved directory and other providers.")
+            return
+        links = set(_preview_links)
+    finally:
+        _preview_lock.release()
+    terms = re.findall(r"[a-z0-9]+", query.lower())
+    matches = []
+    for item in list(ITEMS.values()):
+        link = item["source"] + "/" + item["name"]
+        if link in links and terms and all(t in link.lower() for t in terms):
+            matches.append(dict(item, route="skills.sh leaderboard"))
+    origin = "recent snapshot" if cached else mode
+    yield event(f"skills.sh · {origin} · {len(links)} links checked · {len(matches)} matching indexed skills", matches)
+
+
 def discover(query):
     cached = search(query)
     yield event(f"{len(cached)} cached matches", cached)
+    yield from leaderboard_preview(query)
     found = []
     if os.getenv("GITHUB_TOKEN"):
+        yield event("Searching public GitHub code for SKILL.md…")
         try:
             result = github("search/code", {"q": query + " filename:SKILL.md is:public", "per_page": 12})
             rows = [entry(i["repository"]["full_name"], "HEAD", i["path"][:-9],
@@ -237,12 +285,12 @@ def discover(query):
     yield event("Checking the Vercel Labs repository…")
     try:
         rows = list(clone_matches(query))
-        if rows:
-            yield event("Found skills via git clone.", rows)
+        yield event(f"Vercel Labs · {len(rows)} matches via git clone", rows)
     except Exception:
         yield event("Clone unavailable.")
-    yield event("Index includes public skills.sh sitemaps and a headless leaderboard snapshot.")
+
     if token := os.getenv("VERCEL_OIDC_TOKEN") or os.getenv("VERCEL_TOKEN"):
+        yield event("Checking the skills.sh API…")
         try:
             data = json.loads(read("https://skills.sh/api/v1/skills/search", 300000,
                                    token, {"q": query, "limit": 5}))

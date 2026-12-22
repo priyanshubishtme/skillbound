@@ -16,12 +16,12 @@ export function QuickSearch({s}:Props){
     s.go("library")
   }
   return <form className="quick-find" onSubmit={e=>{e.preventDefault();go(false)}}>
-    <div><b>Know what you need?</b><span>Or use the guided questions below.</span></div>
+    <div><b>Search by keyword</b><span>Or answer the questions below.</span></div>
     <input type="search" aria-label="Skill keywords" maxLength={72} placeholder="Try WordPress or market research"
       onChange={e=>change(e.target.value)} value={term}/>
     <button className="chip" disabled={!!s.busy||query.length<2}>Search index</button>
     <button className="button" type="button" disabled={!!s.busy||query.length<2} onClick={()=>go(true)}>Find online ↗</button>
-    <small>Search index uses saved listings. Find online opens a new tab and shares only these keywords with public providers.</small>
+    <small>Search index checks saved listings. Find online opens a live source log in a new tab. Only keywords are shared.</small>
   </form>
 }
 

@@ -46,7 +46,7 @@ test("Select a research template and open GitHub sources",async({page})=>{
   await page.locator(".rotunda:visible").getByLabel("Select a print").selectOption({label:"Accessibility audit"});
   await expect(page.getByLabel("Your question")).toHaveValue(/keyboard/);
   await page.getByRole("button",{name:"GitHub collection"}).click();
-  await expect(page.locator(".connections-scroll .related")).toHaveCount(34);
+  await expect(page.locator(".connections-scroll .related")).toHaveCount(4);
   await page.locator(".rotunda:visible").getByText("Play tour ▷").click();
   await page.mouse.move(0,0);
   await expect(page.locator(".rotunda:visible h2")).toHaveText("Win and loss analysis",{timeout:8000});

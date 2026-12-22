@@ -49,7 +49,7 @@ export function Build({s}:Props){
     });
   }
   return <>
-    <h2 className="build-title">Build an installable skill</h2>
+
     <nav className="build-steps" id="build-steps" tabIndex={-1} aria-label="Build steps">
       {["Task","Import","Review","Result"].map((label,i)=><button key={label} className="chip"
         aria-current={i===step?"step":undefined} disabled={i===3&&!result} onClick={()=>jump(i)}>{i+1} · {label}</button>)}
@@ -70,18 +70,18 @@ export function Build({s}:Props){
         <button className="plain" onClick={()=>s.attach(undefined)}>Remove file</button>
       </div>
     </section>}
-    {!a.task&&<div className="toolbar">
+    {!a.task&&<details className="starter-tools"><summary>Start from an example or an existing plan</summary><div className="toolbar">
       <button className="chip" onClick={()=>{rename("bakery-block-theme");addTests(true);s.setAnswers({...a,task:"Create a responsive WordPress bakery block theme with editable core blocks.",workflow:"Include style.css, theme.json and templates/index.html. Add the hero, three products and contact block.",checks:"Check keyboard controls and widths of 375, 774 and 1440 pixels.",output:"Block theme files"})}}>Start WordPress example</button>
       <button className="chip" onClick={()=>s.go("design")}>Plan a website →</button>
       <button className="chip" onClick={()=>s.go("research")}>Start from a research plan →</button>
-    </div>}
+    </div></details>}
 
       <div className="toolbar">
         <button className="chip" onClick={()=>jump(1)}>Import a skill →</button>
-        <button className="chip" onClick={()=>jump(2)}>Review {active.length} sources →</button>
+        <button className="button" onClick={()=>jump(2)}>{active.length?"Review "+active.length+" sources":"Preview draft"} →</button>
       </div>
       {active.length>0&&<p>Included from Scan · {active.map(row=>row.name).join(", ")}. Review passages before building.</p>}
-      <p>Start with your instructions or import a skill. The ZIP contains SKILL.md, source credits and any extras you choose.</p>
+      <p>Only the task is required. Add limits below or preview the draft before generating a scanned ZIP.</p>
       <div className="paper draft-fields">
         <label>What should it never do?<textarea maxLength={900} value={a.rule} onChange={e=>s.setAnswers({...a,rule:e.target.value})}/></label>
         <label>Expected output<input maxLength={500} value={a.output} placeholder="A checklist with priorities"
@@ -119,6 +119,7 @@ export function Build({s}:Props){
       <button className="button" onClick={()=>jump(2)} disabled={!!s.busy}>{active.length?"Review sources":"Continue without sources"} →</button></div>
     </>}
     {step===2&&<section className="paper">
+      <button className="plain" onClick={()=>jump(0)}>← Edit task</button>
         {s.approved.length>0&&<div className="toolbar">
           <button className="chip" aria-pressed={!active.length} onClick={()=>skip(s.approved.map(r=>r.ticket))}>Use my instructions only</button>
           <button className="chip" aria-pressed={active.length===s.approved.length} onClick={()=>skip([])}>Include all approved</button>
@@ -168,7 +169,7 @@ export function Build({s}:Props){
       </>}
     </>}
     {step===3 && result && <div id="output">
-      <h3>{fresh?"Last scanned build":"Previous build · changes excluded"}</h3>
+      <button className="plain" onClick={()=>jump(2)}>← Review inputs</button><h3>{fresh?"Last scanned build":"Previous build · changes excluded"}</h3>
       <p>Edits require a new build. The ZIP contains this preview and the files listed below.</p>
       <pre>{result.body}{"\n\n"}{result.sources}</pre>
       {result.attachments.map(path=><p key={path}>{path}</p>)}

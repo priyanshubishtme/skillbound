@@ -71,7 +71,7 @@ export function Matches({s,edit}:{s:StudioState;edit:()=>void}){
     .sort((a,b)=>mode==="Highest fit"?b.fit-a.fit:b.score-a.score);
   const a=s.answers;
   return <section className="match-results">
-    <small>YOUR SHORTLIST　·　{a.agent||"Any agent"}</small>
+    <small>TASK MATCHES　·　{a.agent||"Any agent"}</small>
     <p role="status">{failed?"Directory unavailable. Showing shelf matches only.":index?
       "Checked "+index.length.toLocaleString("en-US")+" indexed skills.":"Checking the full directory…"}</p>
     <h2>{rows.length?rows.length+" matching skills":s.books.length?"Explore available skills":"Loading skills…"}</h2>
@@ -91,7 +91,7 @@ export function Matches({s,edit}:{s:StudioState;edit:()=>void}){
     <button className="plain" onClick={()=>{s.setDirectoryIntent({category:"",query:(a.focus||a.goal).slice(0,72)});s.go("library")}}>Search full directory →</button>
     {!rows.length&&mode!=="Recommended"&&<p>No matches in this filter. Try Recommended.</p>}
     <div className="match-grid">
-      {(rows.length||mode!=="Recommended"?rows:s.books.map(b=>rank(b,s))).slice(0,count).map(({book:b,why,badge,fit},i)=>{
+      {(rows.length||mode!=="Recommended"?rows:s.books.map(b=>rank(b,s))).slice(count-6,count).map(({book:b,why,badge,fit},i)=>{
         const picked=s.selected.some(x=>x.hash===b.hash);
         return <section key={b.id} className="match-card" style={{animationDelay:i*35+"ms"}}>
           <small>{i===0&&rows.length?"TOP MATCH":b.category} · {badge}</small>
@@ -108,7 +108,11 @@ export function Matches({s,edit}:{s:StudioState;edit:()=>void}){
         </section>
       })}
     </div>
-    {count<rows.length&&<button className="plain" onClick={()=>more(count+6)}>More matches ↓</button>}
+    {rows.length>6&&<div className="actions">
+      <button className="chip" disabled={count===6} onClick={()=>more(count-6)}>← Previous</button>
+      Page {count/6} of {Math.ceil(rows.length/6)}
+      <button className="chip" disabled={count>=rows.length} onClick={()=>more(count+6)}>Next matches →</button>
+    </div>}
     <div className="selection toolbar">
       <button className="button" disabled={!!s.busy||!s.selected.length} onClick={()=>{
         s.go("scan");s.run("Scanning selection…",()=>inspectBooks(s,s.selected))
@@ -135,7 +139,7 @@ export function SourcePicker({s}:Props){
     <h3>Add source instructions</h3>
     <p>Optional. Pick a workflow to scan and blend into your draft.</p>
     {s.selected.length>0&&<button className="chip" disabled={!!s.busy} onClick={()=>
-      s.run("Checking your shortlist…",()=>inspectBooks(s,s.selected))}>Scan shortlist ({s.selected.length})</button>}
+      s.run("Checking your shortlist…",()=>inspectBooks(s,s.selected))}>Scan selection ({s.selected.length})</button>}
     <label>Search {s.books.length} skills<input type="search" placeholder="Try accessibility" value={text} onChange={e=>search(e.target.value)}/></label>
     {rows.map(({book:b})=><button key={b.id} className="source-option" disabled={!!s.busy}
       onClick={()=>s.run("Checking "+b.name+"…",()=>inspectBooks(s,[b]))}>

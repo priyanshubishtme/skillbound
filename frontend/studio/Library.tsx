@@ -6,9 +6,11 @@ import { api, Book, Props, Scan, StudioState } from "./state";
 
 import {rank, inspectBooks} from "./Matches";
 
-async function live(s:StudioState, collect:(rows:Book[])=>void){
+async function live(s:StudioState, signal:AbortSignal, collect:(rows:Book[])=>void){
   s.setLogs([]);
-  const response = await fetch("/api/live?q="+encodeURIComponent(s.query.trim()),{signal:AbortSignal.timeout(90000)});
+  const response = await fetch("/api/live?q="+encodeURIComponent(s.query.trim()),{signal:AbortSignal.any([signal,AbortSignal.timeout(90000)])});
+  if(response.status===429)throw Error("Search limit reached. Retry in "+(response.headers.get("Retry-After")||60)+" seconds.");
+  if(response.status===401)throw Error("Sign in again to search online.");
   if(!response.ok || !response.body) throw Error("Search unavailable. Use 2–72 simple characters or retry later.");
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer="",cached=true;
@@ -35,13 +37,14 @@ function color(name:string){
 export function Library({s}:Props){
   const {download}=s;
   const started=useRef(false);
+  const activeSearch=useRef<AbortController|null>(null);
   const [online,preview]=useState(false);
   useEffect(()=>{
     if(started.current||s.page!=="library")return;
     started.current=true;
     const q=new URLSearchParams(location.hash.slice(1)).get("online");
     if(!q)return;
-    history.replaceState(null,"",location.pathname);
+    history.replaceState(history.state,"",location.pathname);
     s.setQuery(q);
     if(document.referrer.startsWith(location.origin+"/"))startLive(q);
     else s.setError("Select Live discovery to send these keywords to public providers.")
@@ -51,7 +54,11 @@ export function Library({s}:Props){
   const [page,turn]=useState(0);
   const [directory,load]=useState<{count:number,total:number,rows:Book[]}>();
   const [notice,notify]=useState("");
-  const pair=s.books.filter(b=>["openai-define-goal","anthropics-internal-comms"].includes(b.id));
+  const [noticeSaved,message]=useState("");
+  const [member,identify]=useState(false);
+  const [resultsPage,browse]=useState(0);
+  useEffect(()=>{api<{username:string}>("session").then(data=>identify(!!data.username)).catch(()=>{})},[]);
+
   const [index,move]=useState(0);
   const [list,toggle]=useState(false);
   const [category,filter]=useState("");
@@ -84,9 +91,18 @@ export function Library({s}:Props){
     return ()=>{clearTimeout(timer);abort.abort()};
   },[s.page,page,s.query,category,generation,online]);
   function startLive(query:string){
-    preview(true);move(0);filter("");expand(false);turn(0);setFound([]);
-    s.run("Searching public sources…",()=>live({...s,query},
-      matches=>setFound(old=>Array.from(new Map([...old,...matches].map(b=>[b.hash,b])).values()))))
+    browse(0);preview(true);move(0);filter("");expand(false);turn(0);setFound([]);
+    if(s.busy)return;
+    const controller=new AbortController();
+    activeSearch.current=controller;
+    s.run("Searching public sources…",async()=>{
+      try{await live({...s,query},controller.signal,
+      matches=>setFound(old=>Array.from(new Map([...old,...matches].map(b=>[b.hash,b])).values())))}
+      catch(error){
+        if(controller.signal.aborted)s.setLogs(old=>[...old,"Stopped. Matches already received are still available."]);
+        else throw error
+      }finally{activeSearch.current=null}
+    })
   }
   function lookup(value:string){
     preview(false);s.setLogs([]);s.setQuery(value);move(0);turn(0);filter("");expand(true)
@@ -139,6 +155,21 @@ export function Library({s}:Props){
         <button className="chip" onClick={()=>{s.go("build");s.run("Scanning selection…",()=>inspectBooks(s,s.selected))}} disabled={!!s.busy}>Scan and build →</button>
       </>}
     </div>
+    {member&&<details><summary>Saved skills</summary>
+        <p>Save up to five indexed skills to your account. Restoring replaces the current selection. Drafts, files and API keys aren’t saved.</p>
+        <button className="chip" disabled={!s.selected.length} onClick={()=>s.run("Saving selection…",async()=>{
+          const ids=await api<string[]>("shortlist",{ids:s.selected.map(b=>b.id)});
+          message(ids.length+" saved to your account.")
+        })}>Save selection ({s.selected.length})</button>
+        <button className="chip" disabled={!s.books.length} onClick={()=>s.run("Restoring selection…",async()=>{
+          const rows=await api<import("./state").Book[]>("shortlist/books");
+          if(!rows.length)return message("No saved skills available.");
+          s.setSelected(rows);message("Restored "+rows.map(b=>b.name).join(", "))
+        })}>Restore</button>
+        <button className="plain" onClick={()=>s.run("Removing saved skills…",async()=>{
+          await api("shortlist",{ids:[]});message("Saved shortlist cleared.")
+        })}>Clear saved</button>
+        <p aria-live="polite">{noticeSaved}</p></details>}
     <details><summary>Popular searches and index sources</summary>
     <Snapshot s={s} reload={()=>{refresh(generation+1);turn(0);move(0);expand(true)}}/>
     <div className="toolbar">
@@ -156,21 +187,36 @@ export function Library({s}:Props){
       <button className="chip" disabled={(page+1)*12>=directory.total} onClick={()=>{turn(page+1);move(0)}}>Next 12 →</button>
     </div>}
     {online && <article className="paper discovery">
-      <button className="chip" onClick={()=>lookup(s.query)}>← Search saved directory</button>
+      <button className="chip" onClick={()=>{activeSearch.current?.abort();lookup(s.query)}}>← Search saved directory</button>
       <h3>“{s.query}” · {found.length} matches</h3>
-      <p>Saved matches appear first. Check search activity for GitHub and skills.sh availability.</p>
+      <div className="provider-log" aria-label="Search activity">
+        <b>{activeSearch.current?"Searching…":s.error?"Search interrupted":s.logs.at(-1)?.startsWith("Stopped")?"Search stopped":"Search complete"}</b>
+        {activeSearch.current&&<button className="chip" onClick={()=>activeSearch.current?.abort()}>Stop search</button>}
+        <ol>{s.logs.slice(-3).map((log,i)=><li key={i}>{log}</li>)}</ol>
+        <details><summary>All source checks ({s.logs.length})</summary>{s.logs.map((log,i)=><p key={i}>{log}</p>)}</details>
+      </div>
+      <div className="toolbar">
+        <a className="plain" href={"https://github.com/search?type=code&q="+encodeURIComponent(s.query+" filename:SKILL.md")} target="_blank" rel="noreferrer">Open GitHub search ↗</a>
+        <a className="plain" href="https://skills.sh/" target="_blank" rel="noreferrer">skills.sh leaderboard ↗</a>
+        <button className="chip" disabled={!!s.busy} onClick={()=>startLive(s.query)}>Search again</button>
+      </div>
       {!s.busy&&!found.length&&<p>No results returned. Try a shorter keyword or browse saved listings.</p>}
-      <p role="status">{s.logs[s.logs.length-1]}</p>
+
       <button className="chip" disabled={!found.length} onClick={()=>download(found,s.query)}>Save results JSON ↓</button>
       <p>Keyword coverage counts query terms found in each listing. Verify contents separately.</p>
-      <div className="search-cards">{[...found].sort((a,b)=>(overlap(b,s.query)||0)-(overlap(a,s.query)||0)).map(b=><section key={b.hash}>
+      {found.length>6&&<div className="actions">
+        <button className="chip" disabled={!resultsPage} onClick={()=>browse(resultsPage-1)}>← Previous</button>
+        Page {resultsPage+1} of {Math.ceil(found.length/6)}
+        <button className="chip" disabled={(resultsPage+1)*6>=found.length} onClick={()=>browse(resultsPage+1)}>Next →</button>
+      </div>}
+      <div className="search-cards">{[...found].sort((a,b)=>(overlap(b,s.query)||0)-(overlap(a,s.query)||0)).slice(resultsPage*6,resultsPage*6+6).map(b=><section key={b.hash}>
         <b>{b.name}</b> · {b.source} <small>{b.route} · {overlap(b,s.query)??"—"}% coverage</small>
-        <p>{b.description}</p>
+        <p className="synopsis">{b.description}</p>
         <button className="chip" onClick={()=>select(b)}>{checked(b)?"Remove":"Select"} {b.name}</button>
         <button className="chip" disabled={!!s.busy} onClick={()=>{s.go("scan");s.run("Checking source…",()=>inspectBooks(s,[b]))}}>Scan source →</button>
         {b.url && <a className="plain" href={b.url} target="_blank" rel="noreferrer">View source ↗</a>}
       </section>)}</div>
-      <details><summary>Search activity</summary>{s.logs.map((log,i)=><p key={i}>{log}</p>)}</details>
+
     </article>}
     {!online&&(full&&!directory&&!notice?<p>Loading directory…</p>:book ? <>
       {!list ? <div className="shelf" tabIndex={0} aria-label="Bookshelf. Use left and right arrows"
@@ -200,7 +246,7 @@ export function Library({s}:Props){
         <div className="brief-row"><small>{item.why} · {item.badge}</small>
           <b className="skill-label" style={{background:color(book.category)}}>{checked(book)?"✓ Selected · ":""}{book.category}</b></div>
         <p>{book.source} · {s.scans.find(r=>r.name===book.name && r.source===book.source)?.license || book.license}</p>
-        <h3>{book.name}</h3><p>{book.description}</p>
+        <h3>{book.name}</h3><p className="synopsis">{book.description}</p>
         <div className="toolbar">
           <button className="chip" aria-pressed={checked(book)} onClick={()=>select(book)}>{checked(book)?"Remove skill":"Select skill"}</button>
           <button className="plain" onClick={()=>dialog.current?.showModal()}>Read more</button>
@@ -245,24 +291,6 @@ export function Library({s}:Props){
         await inspectBooks(s,s.selected);
       })}>Scan selected ({s.selected.length}) →</button>
     </div>}
-    {!online && !full && !terms.length && !category && <details className="recipe"><summary>Optional example · Turn project notes into a weekly update</summary>
-      <small>EXAMPLE　/　TWO SOURCES → ONE SKILL</small>
-      <h3>Create a weekly update writer</h3>
-      <div className="duo"><b>01 · Define a goal<small>OpenAI</small></b><strong>+</strong>
-        <b>02 · Internal communications<small>Anthropic</small></b></div>
-      <p>Give it rough project notes. The first skill sets a measurable goal. The second formats a team update.</p>
-      <blockquote>“Checkout is live. Next goal: test with five customers by Friday.”</blockquote>
-      <button className="button" disabled={!!s.busy||pair.length!==2} onClick={()=>{
-        s.setSelected(pair);s.setAnswers({...s.answers,task:"Write a weekly project update and set a clear next goal."});
-        s.go("build");s.run("Scanning both sources…",()=>inspectBooks(s,pair))
-      }}>Scan both and start building →</button>
-      <button className="chip" disabled={!!s.busy||!s.books.length} onClick={()=>{
-        if(pair.length!==2)return s.setError("The example needs both official library entries.");
-        s.setSelected(pair);
-        if(!s.answers.task)s.setAnswers({...s.answers,task:"Write a weekly project update and set a clear next goal."});
-      }}>{["openai-define-goal","anthropics-internal-comms"].every(id=>s.selected.some(x=>x.id===id))?"✓ Pair selected":"Select this pair"}</button>
-      <button className="plain" disabled={!s.selected.length} onClick={()=>document.querySelector(".selection")?.scrollIntoView({block:"center"})}>Review selection ({s.selected.length}) ↓</button>
-      <p>Start building replaces your task and shortlist. Select this pair only changes the shortlist.</p>
-    </details>}
+
   </>;
 }

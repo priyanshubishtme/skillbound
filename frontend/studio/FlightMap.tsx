@@ -64,6 +64,7 @@ export default function Reports({s}:Props){
   const [filter,narrow]=useState("");
   const [country,select]=useState<Country>("IN");
   const [layer,choose]=useState(0);
+  const [offset,turn]=useState(0);
   const [query,search]=useState("");
   useEffect(()=>{
     if(s.page!=="reports")return;
@@ -74,7 +75,7 @@ export default function Reports({s}:Props){
     if(index>=0)choose(index);
   },[s.page]);
   function change(code:Country,i:number){
-    select(code);choose(i);
+    select(code);choose(i);turn(0);
     history.replaceState(history.state,"","/reports?country="+code+"&measure="+layers[i].title.toLowerCase());
   }
   const [x,y]=point(country);
@@ -97,6 +98,7 @@ export default function Reports({s}:Props){
       }}>Compare locations ↓</button>
       <button className="plain" onClick={()=>document.getElementById("country-sources")?.scrollIntoView()}>Sources and figures ↓</button>
     </div>
+    <p>Pick a measure, then choose a location. Compare locations ranks the same measure across the dataset. Unpublished means the source gave no figure.</p>
     <div className="flight">
     <div className="flight-head"><b>{measures[layer]}</b>
       <a className="report-download" download href="/world-report.csv">CSV · 249 locations ↓</a></div>
@@ -153,9 +155,14 @@ export default function Reports({s}:Props){
         {i===2&&attacks!=null&&<dd>{formatted(domains!)} phishing domains among {formatted(managed!)} managed</dd>}
       </div>)}</dl>
     </section>
-    <details className="country-list" ref={compare}><summary>Compare all 249 locations · {active.title}</summary>
-      <input type="search" aria-label="Filter report" value={query} onChange={e=>search(e.target.value)} placeholder="Country, territory or ending"/>
-      <div>{list.map(c=><button key={c} className="line" onClick={e=>{change(c,layer);e.currentTarget.closest(".flight")?.querySelector(".phishing")?.scrollIntoView({block:"center"})}}>
+    <details className="country-list" ref={compare}><summary>Compare locations · {measures[layer]}</summary>
+      <input type="search" aria-label="Filter report" value={query} onChange={e=>{search(e.target.value);turn(0)}} placeholder="Country, territory or ending"/>
+      <div className="actions">
+        <button className="chip" disabled={!offset} onClick={()=>turn(offset-8)}>← Previous</button>
+        <b>{list.length?offset+1:0}–{Math.min(offset+8,list.length)} of {list.length}</b>
+        <button className="chip" disabled={offset+8>=list.length} onClick={()=>turn(offset+8)}>Next →</button>
+      </div>
+      <div>{list.slice(offset,offset+8).map(c=><button key={c} className="line" aria-pressed={country===c} onClick={e=>{change(c,layer);e.currentTarget.closest(".flight")?.querySelector(".phishing")?.scrollIntoView({block:"center"})}}>
         {name(c)} <b>{label(c,layer)}</b></button>)}
         {!list.length&&<p>No matching locations.</p>}</div>
     </details>

@@ -14,6 +14,7 @@ export function Research({s}:Props){
   const [edits,update]=useState<Record<string,string>>({});
   const [scopes,change]=useState<Record<string,string>>({});
   const [matches,results]=useState<{total:number;rows:Book[]}>();
+  const [page,turn]=useState(0);
   const [github,onlyGithub]=useState(false);
   const [failed,fail]=useState(false);
   const ref=useRef<HTMLDivElement>(null);
@@ -67,8 +68,7 @@ export function Research({s}:Props){
         <label>Sources and scope<textarea rows={3} maxLength={450} value={sources}
           placeholder="Add the date range, population and approved references." onChange={e=>change({...scopes,[topic.id]:e.target.value})}/></label>
         <p><b>{topic.deliverable}</b></p>
-        <p>{topic.workflow}</p>
-        <p>{checks}</p>
+        <details><summary>Method and quality checks</summary><p>{topic.workflow}</p><p>{checks}</p></details>
         <button className="button" disabled={!ready||!!s.busy} onClick={()=>s.run("Checking the research workflow…",async()=>{
           const row=await api<Scan>("scan",{key:topic.id});
           s.addScan(row);
@@ -85,10 +85,14 @@ export function Research({s}:Props){
           <button className="chip" aria-pressed={github} onClick={()=>onlyGithub(true)}>GitHub collection</button></div>
         <h3>{github?"Pinned research workflows":matches?matches.total+" directory matches":"Explore skills"}</h3>
         <p>{github?"These are curated GitHub workflows across topics.":"Searching the saved Research category for “"+topic.query+"”. Your question stays here."} Skills supply methods, not research evidence.</p>
-        <p>Check the source, license and scan before reuse. These listings haven’t been verified for your project.</p>
+        {github&&<div className="actions">
+          <button className="chip" disabled={!page} onClick={()=>turn(page-1)}>← Previous</button>
+          {page+1} / {Math.ceil(data.skills.length/4)}
+          <button className="chip" disabled={(page+1)*4>=data.skills.length} onClick={()=>turn(page+1)}>Next →</button>
+        </div>}
         {failed&&<p>Directory unavailable. Try again in the library.</p>}
         <div className="connections-scroll" data-lenis-prevent>
-        {(github?data.skills:matches?.rows.slice(0,4))?.map((b,i)=><div key={b.id} className="related">
+        {(github?data.skills.slice(page*4,page*4+4):matches?.rows.slice(0,4))?.map((b,i)=><div key={b.id} className="related">
           <Print index={index+i+3} topic={index}/>
           <div><b>{b.name}</b><small>{b.source}</small>
             {b.url&&<a href={b.url} target="_blank" rel="noreferrer">Source ↗</a>}

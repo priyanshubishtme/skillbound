@@ -50,7 +50,7 @@ export function useTechnique(clear:()=>void){
     <label>Choose a technique<select value={method} onChange={e=>{select(+e.target.value);clear()}}>
       {methods.map(([label],i)=><option key={label} value={i}>{i+1}. {label}</option>)}
     </select></label>
-    <div className="methods">{methods.map(([label,flow],i)=>
+    <div className="methods">{methods.slice(0,3).map(([label,flow],i)=>
       <button key={label} aria-pressed={method===i} onClick={()=>{select(i);clear()}}>
         <b>{label}</b><small>{flow}</small>
       </button>)}</div>

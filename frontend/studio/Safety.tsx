@@ -65,7 +65,8 @@ export function Safety({s}:Props){
       <h2>Inspect a skill</h2>
       <button className="chip" onClick={()=>s.go("reports")}>Global phishing reports ↗</button>
     </div>
-    <Inspector scan={first} busy={s.busy}/>
+    {(first||s.busy)&&<Inspector scan={first} busy={s.busy}/>}
+    {!first&&!s.busy&&<p>Choose one source. The scanner reads files without running them and flags suspicious instructions, commands and network references.</p>}
     <div className="source-grid"><div className="paper"><h3>Public GitHub</h3><p>Paste a repository, folder or file link.</p>
       <GitHubImport s={s} onScan={()=>setNote("")}/>
     </div>

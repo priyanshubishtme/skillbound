@@ -9,7 +9,7 @@ type Session={username:string;remaining:number;hosted:boolean;github:boolean;ver
 
 export function Settings({s}:Props){
   const modal=useRef<HTMLDialogElement>(null);
-  const [notice,message]=useState("");
+
   const [counts,inventory]=useState<{featured:number;indexed:number}>();
   useEffect(()=>{if(s.page==="settings")api<{featured:number;indexed:number}>("snapshot").then(inventory).catch(()=>inventory(undefined))},[s.page]);
   const [session,update]=useState<Session>();
@@ -42,7 +42,7 @@ export function Settings({s}:Props){
       onClick={()=>document.querySelectorAll(".connections .paper:not(dialog)")[i]?.scrollIntoView()}>{title} ↓</button>)}
   </div><section className="status-strip" aria-label="Workspace status">
     <div><small>WORKSPACE</small><b>{session?session.username||"Guest · this tab":"Connecting…"}</b></div>
-    <div><small>SHORTLIST</small><b>{s.selected.length} / 5 selected</b><progress max={5} value={s.selected.length}/></div>
+    <div><small>LIBRARY</small><button className="plain" onClick={()=>s.go("library")}>Saved skills →</button></div>
     <div><small>DISCOVERY</small><b>{session?.github?"GitHub token configured":"Public search"}</b></div>
     <div><small>AI ASSISTANCE</small><b>{s.key?"Key in memory":"Manual mode"}</b></div>
   </section><div className="split connections">
@@ -50,25 +50,10 @@ export function Settings({s}:Props){
       <small>01　ACCOUNT</small><h3>{session?.username||"Your session"}</h3>
       {error&&!session && <p role="alert">{error}</p>}
       {session && (session.username?<><p>Signed in · {Math.ceil(session.remaining/60)} min left</p>
-        <details><summary>Keep library selections between visits</summary>
-        <p>Save up to five indexed skills to your account. Restoring replaces the current selection. Drafts, files and API keys aren’t saved.</p>
-        <button className="chip" disabled={!s.selected.length} onClick={()=>s.run("Saving selection…",async()=>{
-          const ids=await api<string[]>("shortlist",{ids:s.selected.map(b=>b.id)});
-          message(ids.length+" saved to your account.")
-        })}>Save selection ({s.selected.length})</button>
-        <button className="chip" disabled={!s.books.length} onClick={()=>s.run("Restoring selection…",async()=>{
-          const rows=await api<import("./state").Book[]>("shortlist/books");
-          if(!rows.length)return message("No saved skills available.");
-          s.setSelected(rows);message("Restored "+rows.map(b=>b.name).join(", "))
-        })}>Restore</button>
-        <button className="plain" onClick={()=>s.run("Removing saved skills…",async()=>{
-          await api("shortlist",{ids:[]});message("Saved shortlist cleared.")
-        })}>Clear saved</button>
-        <p aria-live="polite">{notice}</p><button className="plain" onClick={()=>s.go("library")}>View selection in Library →</button></details>
         {session.hosted?<form method="post" action="/logout"><button className="button">Sign out</button></form>:
           <button className="button" disabled={pending} onClick={()=>account("logout")}>Sign out</button>}</>:
         <><p>You’re browsing as a guest on this PC. Search, scan, build and download without signing in. Refreshing clears the workspace.</p>
-        <p>Sign in to keep a shortlist between sessions.</p>
+        <p>Sign in to save selected skills in Library.</p>
         <div className="toolbar">{["Sign in","Sign up"].map((label,i)=>
           <button key={label} className={i?"chip":"button"} onClick={()=>{warn("");revealPassword(false);switchMode(!!i);modal.current?.showModal()}}>{label}</button>)}</div>
         <dialog ref={modal} className="paper auth-popup" aria-labelledby="account-title" onClose={()=>modal.current?.querySelector("form")?.reset()}>
@@ -87,7 +72,7 @@ export function Settings({s}:Props){
             {visible?"Hide password":"Show password"}</button>
           {signup && <p>Use letters, numbers, hyphens or underscores for your name. Passwords need 15+ characters, up to 72 bytes.</p>}
           <button className="button" disabled={pending}>{signup?"Create account":"Continue"} →</button>
-          <p>This PC stores your username, an Argon2id password hash and any shortlist you choose to save.</p>
+          <p>This PC stores your username, an Argon2id password hash and any skills you save.</p>
         </form></dialog></>)}
       <p>Changing sessions clears unsaved work. Download your files first.</p>
 
@@ -184,7 +169,7 @@ export function Testing({s}:Props){
       </div>
       <p key={index}>{["Check whether the answer completes the task.","Omit an input and check whether the answer asks for it.","Set a limit and check whether the answer respects it."][index]}</p>
     </section>
-    <div className="matrix">
+    <details className="score-summary"><summary>Compare scores across scenarios</summary><div className="matrix">
     <table><caption>Test matrix</caption><thead><tr><th>Scenario</th><th>Baseline</th><th>With skill</th><th>Winner</th></tr></thead>
     <tbody>{["Typical task","Missing input","Boundary"].map((name,i)=>{
       const scores=criteria.map((_,n)=>ticks[i+"-"+n]);
@@ -196,7 +181,7 @@ export function Testing({s}:Props){
         <td>{complete?(a===b?"Tie":a>b?"Baseline":"Skill"):"Pending"}</td></tr>
     })}</tbody></table>
     <p>Run each scenario twice, once without the skill and once with it. Each criterion you mark as met earns that answer one point.</p>
-  </div></>;
+  </div></details></>;
   if(!result || result.report.score>=70) return <><h2>Test your skill.</h2>
     <div className="draft-note"><h3>Compare two answers</h3>
       <p>Use the same request with and without a skill. Score accuracy, limits and format. Try a sample if you haven’t built one.</p>
@@ -339,8 +324,7 @@ export function Prompts({s}:Props){
     <Gallery labels={templates.map(t=>t[0])} active={index} title="Prompt collection"
       select={changeTemplate} open={()=>editor.current?.scrollIntoView({block:"start"})}/>
     <div ref={editor}><h2>Prompt library.</h2></div>
-    <button className="chip" onClick={()=>s.go("design")}>Create a UI design brief ↗</button>
-    <button className="chip" onClick={()=>s.go("research")}>Explore research topics ↗</button>
+
     <p>Choose a method for your agent, then pick a starting task. Try the example or supply your own text.</p>
     {technique.controls}
     <label>Search templates<input type="search" placeholder="Try WordPress, review or interview" value={filter} onChange={e=>searchTemplates(e.target.value)}/></label>
@@ -365,7 +349,7 @@ export function Prompts({s}:Props){
           set((await api<{text:string}>("model",{ticket:"",mode:"rewrite",text:draft},s.key)).text);
         })}>Rewrite with OpenAI</button>}
       </div>
-      <div className="prompt-sheet"><h3>{templates[index][0]}</h3><small>✦　{technique.name} · {technique.layout}</small><h3>Template preview</h3>
+      <div className="prompt-sheet"><small>{technique.name} · {technique.layout}</small><h3>{templates[index][0]} preview</h3>
         <pre>{output||(technique.layout!=="Brief"?draft:draft.split("\n\n").map((line,i)=>{
           const end=line.indexOf(":")+1;
           return <span key={i}><b>{line.slice(0,end)}</b>{line.slice(end)}{"\n\n"}</span>

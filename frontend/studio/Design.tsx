@@ -104,7 +104,14 @@ export function Design({s}:Props){
       <button onClick={()=>jump("site-preview")}>View layout ↓</button>
       <button onClick={()=>document.getElementById("design-file")?.scrollIntoView()}>Preview & export ↓</button>
     </div>
-    <p>Create a specification for your developer or coding agent. Map pages and links, preview your copy, then export JSON or Markdown or attach the plan to a skill. The preview does not publish a website.</p>
+    <div className="brief-purpose"><div><b>Plan a website for a developer or AI agent</b>
+      <p>Describe your pages and style. Preview the layout, then hand off a specification. Your site stays unpublished.</p></div>
+      <button className="chip" onClick={()=>{
+        if(ready)return jump("design-file");
+        if(missing)openPage(pages.indexOf(missing));
+        expand(false);
+        requestAnimationFrame(()=>document.getElementById(!principles.trim()?"principles":!missing?.name.trim()||duplicate?"page-name":!missing.headline.trim()&&!missing.body.trim()?"page-headline":"page-editor")?.focus())
+      }}>{ready?"Export JSON or Markdown ↓":!principles.trim()?"1 · Set design rules →":"2 · Complete page copy →"}</button></div>
     <details className="resume-brief">
       <summary>Continue from a saved brief</summary>
       <p>Choose a design-brief.json exported here. The file opens in this tab. Download a fresh JSON copy before leaving to keep your changes.</p>
@@ -113,7 +120,7 @@ export function Design({s}:Props){
       }}/>
       <p role="status">{fileNotice}</p>
     </details>
-    <div id="page-editor" className="brief-rules page-tabs">
+    <div id="page-editor" tabIndex={-1} className="brief-rules page-tabs">
       {pages.map((p,i)=><button className="chip" key={p.id} aria-pressed={i===active} onClick={()=>openPage(i)}>{p.name||"Untitled"}</button>)}
       <button className="plain" onClick={addPage}>+ Add page</button>
     </div>
@@ -127,7 +134,7 @@ export function Design({s}:Props){
         }}>Try an example ↗</button></div>
         <label>Who is it for?<input value={audience} maxLength={250} placeholder="First-time visitors" onChange={e=>identify(e.target.value)}/></label>
         <label>What should they do?<input value={goal} maxLength={400} placeholder="Explore the collection" onChange={e=>define(e.target.value)}/></label>
-        <label>UI design principles<textarea rows={4} value={principles} maxLength={12000}
+        <label>UI design principles<textarea id="principles" rows={4} value={principles} maxLength={12000}
           placeholder="Use an editorial grid, large type and one clear action. Keep navigation quiet."
           onChange={e=>describe(e.target.value)}/></label>
         <div className="brief-rules">{rules.map(rule=><button key={rule} className="chip" aria-pressed={checks.includes(rule)}
@@ -140,8 +147,8 @@ export function Design({s}:Props){
             }
           }}>Remove page</button>}
         </div>
-        <label>Page name<input maxLength={80} value={page.name} onChange={e=>patch({name:e.target.value})}/></label>
-        <label>Headline<input maxLength={250} value={headline} placeholder="A season of color" onChange={e=>patch({headline:e.target.value})}/></label>
+        <label>Page name<input id="page-name" maxLength={80} value={page.name} onChange={e=>patch({name:e.target.value})}/></label>
+        <label>Headline<input id="page-headline" maxLength={250} value={headline} placeholder="A season of color" onChange={e=>patch({headline:e.target.value})}/></label>
         <label>Body text<textarea rows={4} maxLength={30000} value={body} placeholder="Paste your website text here." onChange={e=>patch({body:e.target.value})}/></label>
         <label>Call to action<input maxLength={150} value={cta} placeholder="View the collection" onChange={e=>patch({cta:e.target.value,destination:e.target.value?page.destination:""})}/></label>
 
@@ -198,7 +205,7 @@ export function Design({s}:Props){
           checks:[...checks,"Check every navigation link, exact copy and widths of 320, 774 and 1440 pixels."].join(". ")});
         s.go("build")
       }}>Build a skill from this brief →</button>
-      <span>The full Markdown brief will be included in the scanned ZIP.</span>
+      <span>Give the ZIP to your coding agent to implement the site. Use JSON to reopen this draft or Markdown to share it with a developer.</span>
     </div>
     <DocumentExport name="design-brief" data={data} markdown={markdown} ready={ready}/>
   </>

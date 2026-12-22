@@ -47,11 +47,7 @@ def sitemap_links(robots):
     return sorted(links)
 
 
-def refresh():
-    hosted = "--json" in sys.argv
-    if not hosted and OUTPUT.exists() and time.time() - OUTPUT.stat().st_mtime < 3600:
-        print("Using recent directory snapshot.")
-        return
+def leaderboard(hosted):
     robots = RobotFileParser()
     robots.parse(get("robots.txt", 100000).splitlines())
     if not robots.can_fetch(AGENT, URL):
@@ -92,6 +88,19 @@ def refresh():
                     and not href.startswith("/site/") and href.split("/")[2] not in (".", "..")})
     if not links:
         raise ValueError("No directory links detected. Keeping previous snapshot.")
+    return links, robots
+
+
+def refresh():
+    hosted = "--json" in sys.argv
+    if "--preview" in sys.argv:
+        links, _ = leaderboard(hosted)
+        print(json.dumps(links))
+        return
+    if not hosted and OUTPUT.exists() and time.time() - OUTPUT.stat().st_mtime < 3600:
+        print("Using recent directory snapshot.")
+        return
+    links, robots = leaderboard(hosted)
     full = sitemap_links(robots)
     if not full:
         raise ValueError("Missing skills sitemap. Keeping previous snapshot.")
