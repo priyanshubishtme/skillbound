@@ -17,3 +17,7 @@ CREATE TABLE IF NOT EXISTS skillbound.invitation (
     digest text NOT NULL,
     expires bigint NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS skillbound.disabled_members (
+    name text PRIMARY KEY REFERENCES skillbound.members(name) ON DELETE CASCADE
+);

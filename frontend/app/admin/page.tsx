@@ -24,6 +24,50 @@ async function request<T>(path:string,body?:object):Promise<T>{
   return data
 }
 
+type Member={name:string;enabled:boolean};
+function Members(){
+  const [rows,set]=useState<Member[]>([]);
+  const [query,filter]=useState("");
+  const [pending,wait]=useState(false);
+  const [notice,say]=useState("");
+  const [loaded,ready]=useState(false);
+  const [offset,turn]=useState(0);
+  async function load(){
+    wait(true);
+    try{set(await request<Member[]>("admin/members"));ready(true);say("")}
+    catch{say("Could not load members. Retry or check database permissions.")}
+    finally{wait(false)}
+  }
+  async function change(row:Member){
+    if(row.enabled&&!confirm("Disable "+row.name+" and sign them out? Their saved skills will remain."))return;
+    wait(true);
+    try{
+      const next=await request<Member>("admin/members",{name:row.name,enabled:!row.enabled});
+      set(old=>old.map(m=>m.name===next.name?next:m));
+      say(next.name+(next.enabled?" can sign in again.":" has been signed out and disabled."))
+    }catch{say("Could not confirm the change. Refresh the list before trying again.")}
+    finally{wait(false)}
+  }
+  const matches=rows.filter(m=>m.name.includes(query.toLowerCase().trim()));
+  return <details className="board member-access" onToggle={e=>{if(e.currentTarget.open&&!loaded&&!pending)void load()}}>
+    <summary>Member access {loaded&&" · "+rows.length}</summary>
+    <p>Manage existing accounts. Disabling a member ends their sessions and keeps their saved skills. The owner is excluded.</p>
+    <div className="actions">
+      <input type="search" aria-label="Search members" placeholder="Search by username" value={query} onChange={e=>{filter(e.target.value);turn(0)}}/>
+      <button className="outline" disabled={pending} onClick={()=>{turn(0);void load()}}>Refresh members</button>
+    </div>
+    <p role="status">{pending?"Updating members…":notice}</p>
+    {loaded&&!matches.length&&<p>{rows.length?"No matching usernames.":"No member accounts yet."}</p>}
+    {matches.slice(offset,offset+8).map(m=><div key={m.name} className="entry">
+      <b>{m.name}</b><span>{m.enabled?"Active":"Disabled"}</span>
+      <button className="outline" disabled={pending} onClick={()=>change(m)}>{m.enabled?"Disable":"Enable"}</button>
+    </div>)}
+    {matches.length>8&&<div className="actions"><button disabled={!offset} onClick={()=>turn(offset-8)}>Previous</button>
+      {offset+1}–{Math.min(offset+8,matches.length)} of {matches.length}
+      <button disabled={offset+8>=matches.length} onClick={()=>turn(offset+8)}>Next</button></div>}
+  </details>
+}
+
 export default function Admin(){
   const [dashboard,setDashboard]=useState<Dashboard>();
   const [draft,setDraft]=useState<Config>();
@@ -70,7 +114,8 @@ export default function Admin(){
     })}>Sign out ↗</button>;
   if(!dashboard&&(access==="checking"||access==="owner"))return <main className="console admin-loading">
     <Logo/>
-    <h1>Library updates</h1>
+    <h1>Owner dashboard</h1>
+    {!error&&<progress aria-label="Loading dashboard"/>}
     {error?<><p role="alert">{error}</p><button className="solid" onClick={()=>location.reload()}>Retry</button></>
       :<p role="status">{access==="checking"?"Checking access…":"Loading your dashboard…"}</p>}
   </main>;
@@ -95,7 +140,7 @@ export default function Admin(){
         <button type="button" aria-pressed={visible} onClick={()=>show(!visible)}>{visible?"Hide":"Show"} password</button>
         <button className="solid" disabled={pending}>Open dashboard →</button>
       </form>}
-      {notice}<a href="/">← Return to Skillbound</a>
+      {notice}<footer className="topbar"><a href="/dashboard">Dashboard</a><a href="/guide">Guide ↗</a></footer>
     </section>
   </main>;
   const {snapshot,counts,version}=dashboard;
@@ -153,8 +198,8 @@ export default function Admin(){
     const result=await request<Preview>("admin/preview",{version,settings});
     setDraft(result.settings);setPreview(result);go(3)
   }
-  return <main className="console panel">
-    <div className="topbar"><Logo/><a href="/dashboard">Dashboard</a><a href="/" target="_blank" rel="noreferrer">View site ↗</a>{logout}</div>
+  return <main id="top" className="console panel">
+    <div className="topbar"><Logo/><a href="/dashboard">Dashboard</a><a href="/account">Account</a><a href="/guide">Guide</a>{logout}</div>
     {step===-1?<div className="overview">
       <section className="vista"><div>
         <small>CATALOG OVERVIEW　 /　 REVISION {version}</small>
@@ -169,6 +214,7 @@ export default function Admin(){
           [dashboard.settings.batches.length,"Live collections"],[dashboard.settings.templates.length,"Custom prompts"]].map(([v,k])=>
           <div key={k}><strong>{v}</strong><span>{k}</span></div>)}
       </div>
+      <Members/>
       {dashboard.invitation&&<section className="board invite-tools">
         <div className="bar"><h3>Member invitations</h3>
           <b>{dashboard.invitation.open?(dashboard.invitation.expires?"Open until "+new Date(dashboard.invitation.expires*1000).toLocaleString():"Open via Render"):"Registration closed"}</b></div>
@@ -208,18 +254,19 @@ export default function Admin(){
           <small>SKILLS.SH</small><h3>Latest directory changes</h3>
           {recent?<><p>{new Date(recent.saved*1000).toLocaleString()}</p>
             <strong>+{recent.added} added　−{recent.removed} removed</strong>
-            <p>{Object.entries(recent.categories).map(([name,n])=>name+" +"+n).join(" · ")}</p>
+            <div className="changes">{Object.entries(recent.categories).map(([name,n])=><span key={name}>{name} +{n}</span>)}</div>
+            <details><summary>Sample of new listings ({recent.examples.length})</summary>
             {recent.examples.map((r,i)=><div className="entry" key={i}><b>{r.name}</b>
-              <span>{r.source}</span><button disabled={pending||draft.templates.length>=6} onClick={()=>suggest(r.name)}>Draft prompt →</button></div>)}
+              <span>{r.source}</span><button disabled={pending||draft.templates.length>=6} onClick={()=>suggest(r.name)}>Draft prompt →</button></div>)}</details>
           </>:<p>No update report yet. The first fresh directory check will show changes here.</p>}
           <p>{snapshot.local?"Update skills now checks the public directory, adds new links to search, removes outdated listings and reapplies your published filters. It reuses results for one hour.":"This hosted site uses a bundled directory. Rebuild to refresh skills.sh or add links below."}</p>
           <a href="/library" target="_blank" rel="noreferrer">View library ↗</a>
         </div>
         <div className="board">
-          <details><summary>Skills by category · {Object.keys(counts).length} categories</summary>
+          <details open><summary>Skills by category · {Object.keys(counts).length} categories</summary>
           {Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([name,n])=><div className="meter" key={name}>
             <div className="bar"><b>{name}</b><span>{n.toLocaleString("en-US")}</span></div>
-            <progress max={Math.max(...Object.values(counts))} value={n}/>
+            <progress aria-label={name} max={snapshot.indexed||1} value={n}/> <small>{(100*n/(snapshot.indexed||1)).toFixed(1)}% of directory</small>
           </div>)}
           </details>
         </div>
@@ -280,5 +327,6 @@ export default function Admin(){
         </fieldset>
       </div>
     </div>}
+    <footer className="topbar"><a href="/dashboard">Dashboard</a><a href="/guide">Guide</a><a href="#top">Back to top ↑</a></footer>
   </main>
 }

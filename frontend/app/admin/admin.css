@@ -136,3 +136,17 @@
 }
 
 .console.admin-loading {display:grid;align-content:center;justify-items:center;gap:24px;text-align:center}
+
+.console.admin-loading{min-height:75svh;background:radial-gradient(ellipse at top,#ffe6a7,transparent 68%),#fcf8ef;color:#163a32}
+.admin-loading progress{accent-color:#216951;width:min(320px,80%)}
+.console .overview .vista{background:linear-gradient(115deg,#113831,#265c51);min-height:0}
+.console .overview .vista:before{background:repeating-linear-gradient(115deg,transparent 0 23px,#f5cd7450 24px 26px);mask-image:linear-gradient(90deg,transparent,#000)}
+.console .overview .vista:after{display:none}
+.console .member-access summary,.console .summary summary{font-size:20px;cursor:pointer}
+.console .member-access .entry{align-items:center;overflow-wrap:anywhere;font-size:16px}
+.console .changes{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.console .changes span{background:#e2f0e7;padding:5px 12px;border-radius:12px}
+.console .meter{padding-block:6px}
+.console .meter progress{height:12px}
+.console .meter:nth-child(even) progress{accent-color:#b67b24}
+.console footer{padding-top:28px;border-top:1px solid #bdb8a7}

@@ -88,3 +88,32 @@ def test_shared_library_reads():
 
     with ThreadPoolExecutor(max_workers=6) as pool:
         assert all(pool.map(read, range(48)))
+
+
+def test_owner_member_controls(monkeypatch, tmp_path):
+    monkeypatch.setenv("ACCOUNT_DIR", str(tmp_path))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    folder = tmp_path / "SkillboundPrivate"
+    folder.mkdir()
+    (folder / "admin.hash").write_bytes(bcrypt.hashpw(b"test-only", bcrypt.gensalt(4)))
+    app = create_app()
+    origin = "http://localhost:3091"
+    headers = {"origin": origin, "x-workspace": "local"}
+    owner = TestClient(app, base_url=origin, headers=headers)
+    reader = TestClient(app, base_url=origin, headers=headers)
+    path = "/api/admin/members"
+    login = "/api/account/login"
+    account = dict(username="reader", password="test password for member")
+    change = dict(name="reader", enabled=False)
+    assert reader.post("/api/account/signup", data=account).status_code == 200
+    assert reader.get(path).status_code == 403
+    assert reader.post(path, json=change).status_code == 403
+    assert owner.post(login, data={"password":"test-only"}).status_code == 200
+    assert owner.get(path).json() == [dict(name="reader", enabled=True)]
+    assert owner.post(path, json=dict(name="owner", enabled=False)).status_code == 400
+    assert owner.post(path, json=change).status_code == 200
+    assert reader.get("/api/session").json()["username"] == ""
+    assert reader.post(login, data=account).status_code == 403
+    assert owner.get(path).json() == [change]
+    assert owner.post(path, json=dict(name="reader", enabled=True)).status_code == 200
+    assert reader.post(login, data=account).status_code == 200

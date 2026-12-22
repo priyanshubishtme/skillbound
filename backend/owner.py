@@ -25,6 +25,15 @@ def install(app, limiter, local=False):
         raise RuntimeError("Supply an owner bcrypt hash.")
     cookie = "local-studio" if local else COOKIE
     sessions = {}
+    revoked = {}
+
+    def revoke(name):
+        revoked[name] = monotonic()
+        for key, (_, user) in list(sessions.items()):
+            if user == name:
+                sessions.pop(key, None)
+
+    app.state.revoke_member = revoke
 
     def identifier(secret):
         return hashlib.sha256(secret.encode()).digest()
@@ -97,6 +106,8 @@ def install(app, limiter, local=False):
                 valid = 1 <= len(password) <= 72 and await run_in_threadpool(bcrypt.checkpw, password, owner)
             else:
                 valid = await run_in_threadpool(member, name, password, signup, str(form.get("invite","")), not local)
+                if revoked.get(name, 0) >= now:
+                    valid = False
             if not valid:
                 return page("Check your invitation code, password and username. If your link expired, ask the owner for a new one." if signup
                             else "Unable to sign in.", 403 if local else 401)

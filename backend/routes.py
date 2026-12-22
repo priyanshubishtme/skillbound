@@ -1,3 +1,4 @@
+import accounts
 import curation
 import invitations
 import postgres
@@ -20,7 +21,7 @@ from typing import Literal
 import httpx
 from fastapi import Request, APIRouter, File, Header, HTTPException, Query, UploadFile
 from fastapi.responses import Response, StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, StrictBool
 
 from builder import Build, Text, authorize, build, export, record_scan
 from catalog import search, browse, TOPICS, ITEMS
@@ -62,6 +63,30 @@ def owner_only(request):
 @api.get("/appearance")
 def appearance():
     return catalog.APPEARANCE
+
+
+@api.get("/admin/members")
+def member_list(request: Request):
+    owner_only(request)
+    return accounts.members()
+
+
+class MemberChange(BaseModel):
+    name: str
+    enabled: StrictBool
+
+
+@api.post("/admin/members")
+async def change_access(request: Request, change: MemberChange):
+    from starlette.concurrency import run_in_threadpool
+    owner_only(request)
+    require(change.name != "owner" and bool(re.fullmatch("[a-z0-9_-]{3,32}", change.name)),
+            "Choose an existing member.", 400)
+    updated = await run_in_threadpool(accounts.set_access, change.name, change.enabled)
+    require(updated, "Member not found.", 404)
+    if not change.enabled:
+        request.app.state.revoke_member(change.name)
+    return change
 
 
 @api.get("/admin")
