@@ -28,6 +28,7 @@ export default function Admin(){
   const [dashboard,setDashboard]=useState<Dashboard>();
   const [draft,setDraft]=useState<Config>();
   const [preview,setPreview]=useState<Preview>();
+  const [access,setAccess]=useState<"checking"|"owner"|"member"|"local">("checking");
   const [hosted,host]=useState(false);
   const [step,go]=useState(-1);
   const [syncing,sync]=useState(false);
@@ -50,7 +51,10 @@ export default function Admin(){
     run(async()=>{
       const session=await request<{username:string;hosted:boolean}>("session");
       host(session.hosted);
-      if(session.username==="owner")await load()
+      if(session.username==="owner"){
+        setAccess("owner");
+        await load();
+      }else setAccess(session.hosted?"member":"local");
     })
     function restore(e:PageTransitionEvent){if(e.persisted)location.reload()}
     window.addEventListener("pageshow",restore);
@@ -64,6 +68,12 @@ export default function Admin(){
       if(!result.ok)throw Error("Sign out failed.");
       location.replace("/admin")
     })}>Sign out ↗</button>;
+  if(!dashboard&&(access==="checking"||access==="owner"))return <main className="console admin-loading">
+    <Logo/>
+    <h1>Library updates</h1>
+    {error?<><p role="alert">{error}</p><button className="solid" onClick={()=>location.reload()}>Retry</button></>
+      :<p role="status">{access==="checking"?"Checking access…":"Loading your dashboard…"}</p>}
+  </main>;
   if(!dashboard||!draft)return <main className="console gate">
     <section className="trail" aria-label="A hiker and a library robot exploring an alpine lake at sunset"/>
     <section className="gate-form">
@@ -77,6 +87,7 @@ export default function Admin(){
         run(async()=>{
           const r=await fetch("/api/account/login",{method:"POST",body:data});
           if(!r.ok)throw Error(r.status===429?"Too many attempts. Try again in a minute.":"Unable to sign in. Check your password.");
+          setAccess("owner");
           await load()
         })
       }}>

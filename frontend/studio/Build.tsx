@@ -43,7 +43,12 @@ export function Build({s}:Props){
     });
   }
   return <>
-    <h2>Build an installable skill</h2>
+    <h2 className="build-title">Build an installable skill</h2>
+    <div className="paper build-start">
+        <label>Task<textarea maxLength={900} value={a.task} onChange={e=>s.setAnswers({...a,task:e.target.value})}
+          placeholder="Describe what the skill should accomplish."/></label>
+        <label>Folder name<input value={name} maxLength={60} onChange={e=>rename(e.target.value)}/></label>
+    </div>
     {s.attachment&&<section className="paper attached-document">
       <small>INCLUDED IN THE ZIP</small>
       <h3>{s.attachment.kind==="designBrief"?"Design brief":"Prompt template"}</h3>
@@ -56,7 +61,11 @@ export function Build({s}:Props){
     </section>}
     <div className="toolbar">
       <button className="button" disabled={disabled} onClick={assemble}>{s.key?"Refine draft and check →":"Generate checked ZIP →"}</button>
-      <button className="chip" onClick={()=>document.querySelector(".picker")?.scrollIntoView()}>Import a skill ↓</button>
+      <button className="chip" onClick={()=>{
+        const picker=document.querySelector<HTMLElement>(".picker");
+        picker?.querySelector("input")?.focus({preventScroll:true});
+        picker?.scrollIntoView({block:"start"});
+      }}>Import a skill ↓</button>
       {result&&<button className="chip" onClick={()=>document.getElementById("output")?.scrollIntoView()}>Review last output ↓</button>}
       <details><summary>What gets built?</summary><p>Your task, rules and selected steps become SKILL.md. The builder records credits, checks the resulting folder and offers the ZIP after review.</p></details>
     </div>
@@ -79,10 +88,7 @@ export function Build({s}:Props){
           <button className="chip" aria-pressed={!active.length} onClick={()=>skip(s.approved.map(r=>r.ticket))}>Use my instructions only</button>
           <button className="chip" aria-pressed={active.length===s.approved.length} onClick={()=>skip([])}>Include all approved</button>
         </div>}
-        <h3>{active.length?"Combine "+active.length+" source"+(active.length===1?"":"s"):"Start from scratch"}</h3>
-        <label>Folder name<input value={name} maxLength={60} onChange={e=>rename(e.target.value)}/></label>
-        <label>Task<textarea maxLength={900} value={a.task} onChange={e=>s.setAnswers({...a,task:e.target.value})}
-          placeholder="Describe what the skill should accomplish."/></label>
+        <h3>{active.length?"Combine "+active.length+" source"+(active.length===1?"":"s"):"Instructions and limits"}</h3>
         <label>What should it never do?<textarea maxLength={900} value={a.rule} onChange={e=>s.setAnswers({...a,rule:e.target.value})}/></label>
         <label>Expected output<input maxLength={500} value={a.output} placeholder="A checklist with priorities"
           onChange={e=>s.setAnswers({...a,output:e.target.value})}/></label>

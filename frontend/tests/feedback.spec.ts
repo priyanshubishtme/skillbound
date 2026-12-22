@@ -7,7 +7,7 @@ test("Find shows matches even with only a category and output",async({page})=>{
   await page.getByRole("button",{name:"Web design",exact:true}).click();
   await page.getByRole("button",{name:"Next →"}).click();
   await page.getByRole("button",{name:"Responsive code"}).click();
-  await page.getByRole("button",{name:"Review",exact:true}).click();
+  await page.getByRole("button",{name:/^8 Review/}).click();
   await page.getByRole("button",{name:"Find matches →"}).click();
   await expect(page.locator(".match-card").first()).toContainText("responsive-site");
   await expect(page.locator(".match-results")).toContainText("Web design match");

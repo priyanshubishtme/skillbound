@@ -16,7 +16,11 @@ export function Find({s}:Props) {
     ...(key==="goal" && value!==old.goal ? {focus:"",output:""} : {})}));
   function jump(i:number){
     setStep(i);
-    requestAnimationFrame(()=>document.querySelector(".tile-step")?.scrollIntoView({behavior:"instant",block:"start"}));
+    requestAnimationFrame(()=>{
+      const panel=document.querySelector<HTMLElement>(".tile-step");
+      panel?.querySelector("h3")?.focus({preventScroll:true});
+      panel?.scrollIntoView({behavior:"instant",block:"start"});
+    });
   }
   function extra(key:keyof Answers, label:string, placeholder:string){
     return <label>{label}<input maxLength={500} value={a[key]} placeholder={placeholder}
@@ -32,13 +36,13 @@ export function Find({s}:Props) {
       <p>Pick what matters. Skip anything you’re unsure about.</p>
       <ol className="timeline">
         {stages.map(([name,hint],i)=>
-          <li key={name}><button aria-label={name} aria-current={i===step?"step":undefined} onClick={()=>jump(i)}>
-            <span>{i<step?"✓":i+1}</span><div>{name}<small>{hint}</small></div></button></li>)}
+          <li key={name}><button aria-current={i===step?"step":undefined} onClick={()=>jump(i)}>
+            <span>{i<step?"✓":i+1}</span>{" "}<div>{name}{" "}<small>{hint}</small></div></button></li>)}
       </ol>
     </aside>
     <div className="paper tile-step">
       <small>STEP {step+1} / 8　·　{stages[step][0]}</small>
-      <h3>{review?"Review your answers":title}</h3>
+      <h3 tabIndex={-1}>{review?"Review your answers":title}</h3>
       {review ? <>
         {questions.map(([k],i)=><button className="line" key={k} onClick={()=>jump(i)}>
           <b>{stages[i][0]}</b><span>{[a[k],...(k==="goal"?[a.focus]:k==="task"?[a.output,a.audience]:k==="style"?[a.checks]:[])].filter(Boolean).join(" · ")||"Not sure"}</span> ✎</button>)}

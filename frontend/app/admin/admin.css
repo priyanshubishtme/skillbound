@@ -134,3 +134,5 @@
  .console .metrics {margin-block:30px}
  .console .overview .board {margin-bottom:28px}
 }
+
+.console.admin-loading {display:grid;align-content:center;justify-items:center;gap:24px;text-align:center}

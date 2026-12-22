@@ -5,7 +5,9 @@ import {Research} from "./Research";
 import {Design} from "./Design";
 
 
-import { useEffect, useState } from "react";
+import {toolNames,toolHeading} from "./pages";
+import {brand} from "../config/brand";
+import { useEffect, useLayoutEffect, useState, useRef } from "react";
 import { api, Book, Page, pages, useStudio } from "./state";
 import { Find } from "./Find";
 import { Library } from "./Library";
@@ -22,7 +24,6 @@ import { Brief } from "../components/Brief";
 
 const Reports=dynamic(()=>import("./FlightMap"),{loading:()=> <p role="status">Loading reports…</p>});
 
-const labels = ["Find a skill","Library","Scan","Build","Test","Prompt templates","Write a prompt","Design brief","Research","Reports","Settings"];
 const covers:Record<Page,string>={reports:"night",research:"atlas",design:"skills-960",find:"atlas", library:"skills-960", scan:"night", build:"agent-960", test:"flight", prompts:"skills-960", brief:"atlas", settings:"night"};
 
 const views={reports:Reports,research:Research,design:Design,brief:Brief,find:Find, library:Library, scan:Safety, build:Build, test:Testing, prompts:Prompts, settings:Settings};
@@ -30,20 +31,28 @@ const views={reports:Reports,research:Research,design:Design,brief:Brief,find:Fi
 export function Studio({initial="find"}:{initial?:Page}){
   const [menu,toggle]=useState(false);
   const [page,setPage]=useState<Page>(initial);
+  const heading=useRef<HTMLHeadingElement>(null);
+  const [navigation,advance]=useState(0);
+  useLayoutEffect(()=>{
+    if(!navigation)return;
+    document.title=toolHeading(page)+" · "+brand.name;
+    heading.current?.focus({preventScroll:true});
+    document.getElementById("studio")?.scrollIntoView({behavior:"instant"});
+  },[page,navigation]);
   // Mount tools on demand, then keep their drafts across tab and history changes.
   const [visited,remember]=useState<Page[]>([initial]);
   function show(target:Page){
     remember(old=>old.includes(target)?old:[...old,target]);
+    toggle(false);
     setPage(target);
+    advance(n=>n+1);
   }
   const state=useStudio();
   const [offline,fail]=useState(false);
   function go(target:Page){
-    toggle(false);
     show(target);
     state.setError("");
     if(location.pathname!=="/"+target) history.pushState(null,"","/"+target);
-    document.getElementById("studio")?.scrollIntoView({behavior:"instant"});
   }
   useEffect(()=>{
     function sync(){
@@ -92,13 +101,13 @@ export function Studio({initial="find"}:{initial?:Page}){
     <div data-visible={menu} className="tabs" role="navigation" aria-label="Workspace">
       {pages.map((target,i)=><a key={target} href={"/"+target} aria-current={page===target?"page":undefined}
         onClick={e=>{if(!e.ctrlKey&&!e.metaKey){e.preventDefault();go(target)}}}>
-        {i<5 && <small>0{i+1}</small>} {labels[i]}</a>)}
+        {i<5 && <small>0{i+1}</small>} {toolNames[target]}</a>)}
     </div>
     {!(["research","prompts"].includes(page))&&<div className="scene" key={page} ><div className="depth-art" style={{backgroundImage:"linear-gradient(90deg,#16130eef,transparent 75%),url(/"+covers[page]+".webp)"}}/>
       <div><a className="guide-link" href="/guide" target="_blank" rel="noopener">Guide ↗</a><small>✦ &nbsp; {pages.indexOf(page)<5?"SKILL WORKSHOP":"STUDIO"}</small>
-      <h1>{page==="reports"?"Phishing reports":labels[pages.indexOf(page)]}</h1></div>
+      <h1 ref={heading} tabIndex={-1}>{toolHeading(page)}</h1></div>
     </div>}
-    {["research","prompts"].includes(page)&&<div className="collection-title"><h1>{page==="research"?"Research gallery":"Prompt gallery"}</h1><a href="/guide" target="_blank" rel="noopener">Guide ↗</a></div>}
+    {["research","prompts"].includes(page)&&<div className="collection-title"><h1 ref={heading} tabIndex={-1}>{toolHeading(page)}</h1><a href="/guide" target="_blank" rel="noopener">Guide ↗</a></div>}
     {offline && <p role="alert">Library unavailable. Start the local Python service and refresh.</p>}
     {s.error && <p role="alert">{s.error}</p>}
     {s.busy && <p role="status">{s.busy}</p>}

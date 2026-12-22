@@ -4,6 +4,8 @@ import {Logo} from "../../components/Identity";
 import {brand} from "../../config/brand";
 import "./guide.css";
 
+export const metadata={title:"Guide · "+brand.name};
+
 const tools=[["library","Browse skills"],["scan","Scan a skill"],["reports","Phishing reports"],["build","Create a skill"],
   ["design","Plan a website"],["prompts","Try templates"],["test","Compare answers"],["settings","Manage access"]];
 
