@@ -1,22 +1,12 @@
 import {expect,test} from "@playwright/test";
 import {readFile} from "node:fs/promises";
 
-test("Restore a multi-page brief and scan it in the finished skill",async({page})=>{
+test("Attach a design request and scan it in the finished skill",async({page})=>{
   test.setTimeout(90000);
   await page.goto("/design");
   await page.getByText("Try an example").click();
-  const download=page.waitForEvent("download");
-  await page.getByText("Download .json").click();
-  const bytes=await readFile(await (await download).path());
-  await page.reload();
-  await page.getByText("Add pages, copy and visual styles").click();
-  await page.getByText("Continue from a saved brief").click();
-  await page.getByLabel("Restore design brief").setInputFiles({name:"brief.json",mimeType:"application/json",buffer:bytes});
-  await expect(page.getByText(/Restored 2 page/)).toBeVisible();
-  await page.getByRole("button",{name:"Visit the studio",exact:true}).click();
-  await expect(page.locator(".mock strong")).toHaveText("See the press at work");
   await page.getByText("Build a skill from this brief").click();
-  await expect(page.locator(".attached-document pre")).toContainText("River Street Print Room");
+  await expect(page.locator(".attached-document pre")).toContainText("ceramics shop");
   await page.getByRole("button",{name:"Build and scan",exact:true}).click();
   await expect(page.locator("#output pre")).toContainText("references/design-brief.md",{timeout:60000});
   await expect(page.getByText("Download ZIP ↓")).toBeEnabled();
@@ -63,4 +53,16 @@ test("Menu opens below the trigger and account has its own page",async({page})=>
   await expect(page.locator(".scene")).toHaveCount(0);
   await page.locator(".tool-bar .logo").click();
   await expect(page).toHaveURL(/dashboard$/);
+});
+
+test("Jump to a prompt detail and preview a custom deliverable",async({page})=>{
+  await page.goto("/brief");
+  await page.locator("#task").fill("Prepare a project review");
+  await page.getByLabel("Edit prompt details").selectOption("detail-5");
+  await expect(page.locator("#detail-5")).toBeFocused();
+  await page.locator("#detail-5").fill("Check the total");
+  await page.locator("#detail-2").selectOption("custom");
+  await page.getByLabel("Custom format").fill("Two charts");
+  await expect(page.locator("#brief .preview p")).toContainText("Deliverable: Two charts");
+  await expect(page.locator("#brief .preview p")).toContainText("Check the total");
 });

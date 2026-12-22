@@ -319,6 +319,7 @@ export function Prompts({s}:Props){
       <button onClick={()=>editor.current?.scrollIntoView()}>Customize template ↓</button>
       <button onClick={()=>document.querySelector(".prompt-sheet")?.scrollIntoView()}>Jump to preview ↓</button>
     </div>
+    <p>Pick a starting task, select a technique, then customize and copy the generated instructions. Templates prepare text for your agent.</p>
     <label>Search templates<input type="search" placeholder="Try WordPress, review or interview" value={filter} onChange={e=>searchTemplates(e.target.value)}/></label>
     {filter&&<button className="plain" onClick={()=>searchTemplates("")}>Show all {templates.length} templates</button>}
     {!visible.length&&<p>No matches. Try a shorter search or describe your own task below.</p>}
@@ -331,7 +332,7 @@ export function Prompts({s}:Props){
     {technique.controls}
     {index===9&&<button className="chip" onClick={()=>{s.setDirectoryIntent({category:"",query:"wordpress"});s.go("library")}}>Browse WordPress skills →</button>}
     <div className="sample">
-      <small>EXAMPLE · {templates[index][0]}</small>
+      <small>HOW IT WORKS · {templates[index][0]}</small><p>{templates[index][2]}</p><b>Example request</b>
       <p>{samples[index]}</p>
       <button className="chip" onClick={()=>{write(samples[index]);set("")}}>Use example</button>
     </div>

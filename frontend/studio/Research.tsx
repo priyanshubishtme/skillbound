@@ -67,8 +67,16 @@ export function Research({s}:Props){
           onChange={e=>update({...edits,[topic.id]:e.target.value})}/></label>
         <label>Sources and scope<textarea rows={3} maxLength={450} value={sources}
           placeholder="Add the date range, population and approved references." onChange={e=>change({...scopes,[topic.id]:e.target.value})}/></label>
-        <p><b>{topic.deliverable}</b></p>
-        <details><summary>Method and quality checks</summary><p>{topic.workflow}</p><p>{checks}</p></details>
+        <div className="research-sources">
+          <b>Find evidence for this question</b>
+          <p>Open an external search, review the papers and paste the links you want to use above. Only the question is shared when you follow a link.</p>
+          {ready&&<div className="toolbar">
+            <a className="plain" href={"https://scholar.google.com/scholar?q="+encodeURIComponent(question)} target="_blank" rel="noreferrer">Google Scholar ↗</a>
+            <a className="plain" href={"https://www.semanticscholar.org/search?q="+encodeURIComponent(question)} target="_blank" rel="noreferrer">Semantic Scholar ↗</a>
+          </div>}
+        </div>
+        <p><b>Planned output</b> · {topic.deliverable}</p>
+        <p>{topic.workflow}</p><details><summary>Quality checks</summary><p>{checks}</p></details>
         <button className="button" disabled={!ready||!!s.busy} onClick={()=>s.run("Checking the research workflow…",async()=>{
           const row=await api<Scan>("scan",{key:topic.id});
           s.addScan(row);

@@ -26,17 +26,23 @@ function Progress({ items }: { items: boolean[] }) {
       <strong>{count} / {items.length}</strong>
     </div>
     <p>Details added</p>
-    <ol>
-      {["Task", "Agent", "Ground rule","Audience","Context","Deliverable","Style","References","Checks","Length"].map((name, i) =>
-        <li key={name} className={items[i] ? "done" : ""}>
-          <span>{items[i] ? "✓" : i + 1}</span>{name}
-        </li>)}
-    </ol>
+    <select aria-label="Edit prompt details" value="" onChange={e=>{
+      const input=document.getElementById(e.target.value);
+      const group=input?.closest("details");
+      if(group)group.open=true;
+      input?.focus({preventScroll:true});
+      input?.scrollIntoView({block:"center"});
+    }}>
+      <option value="" disabled>Edit details…</option>
+      {["Task","Agent","Ground rule","Audience","Context","Deliverable","Style","References","Checks","Length"].map((name,i)=>
+        <option key={name} value={["task","agent-choice","rule"][i]||"detail-"+(i-3)}>{items[i]?"✓ ":""}{name}</option>)}
+    </select>
   </aside>;
 }
 
 export function Brief({s}:Props) {
   const [full,enlarge]=useState(false);
+  const [ownFormat,setOwnFormat]=useState(false);
   const [details,update]=useState<Record<string,string>>({});
   const modal=useRef<HTMLDialogElement>(null);
   const [custom,edit]=useState<string|null>(null);
@@ -100,23 +106,29 @@ export function Brief({s}:Props) {
         <fieldset>
           <legend>Which agent? <small>Optional</small></legend>
           {["Claude Code", "Cursor", "Codex"].map(name =>
-            <button key={name} aria-pressed={agent === name}
+            <button key={name} id={name==="Claude Code"?"agent-choice":undefined} aria-pressed={agent === name}
               onClick={() => { setAgent(agent === name ? "" : name); setMessage(""); }}>
               {name}
             </button>)}
         </fieldset>
         <div className="pair">
         {fields.slice(0,2).map(k=><label key={k}>{k}
-          <input value={details[k]||""} maxLength={900} onChange={e=>update({...details,[k]:e.target.value})}
+          <input id={"detail-"+fields.indexOf(k)} value={details[k]||""} maxLength={900} onChange={e=>update({...details,[k]:e.target.value})}
             placeholder={k==="Audience"?"Who is this for?":"What should the agent know?"}/></label>)}
         </div>
-        <label>Deliverable<select value={details.Deliverable||""} onChange={e=>update({...details,Deliverable:e.target.value})}>
+        <label>Deliverable<select id="detail-2" value={ownFormat?"custom":details.Deliverable||""} onChange={e=>{
+          const other=e.target.value==="custom";
+          setOwnFormat(other);
+          update({...details,Deliverable:other?"":e.target.value})
+        }}>
           <option value="">Choose a format</option>
-          {["Markdown report","Working code with tests","Step-by-step guide","Comparison table","Creative brief","JSON"].map(x=><option key={x}>{x}</option>)}
+          {["Markdown report","Working code with tests","Step-by-step guide","Comparison table","Creative brief","JSON","CSV with column headers","Slide outline with speaker notes","Checklist with owners and deadlines"].map(x=><option key={x}>{x}</option>)}
+          <option value="custom">Describe my own format…</option>
         </select></label>
+        {ownFormat&&<label>Custom format<input maxLength={900} placeholder="One-page PDF with a summary and two charts" value={details.Deliverable} onChange={e=>update({...details,Deliverable:e.target.value})}/></label>}
         <details><summary>Style, references and checks</summary>
           {fields.slice(3).map(k=><label key={k}>{k}
-          <textarea maxLength={900} value={details[k]||""} onChange={e=>update({...details,[k]:e.target.value})}/></label>)}
+          <textarea id={"detail-"+fields.indexOf(k)} maxLength={900} value={details[k]||""} onChange={e=>update({...details,[k]:e.target.value})}/></label>)}
         </details>
         <label htmlFor="rule">Ground rule <small>Optional</small></label>
         <input id="rule" maxLength={200} value={rule} onChange={event => setRule(event.target.value)}

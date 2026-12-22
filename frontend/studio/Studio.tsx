@@ -125,9 +125,8 @@ export function Studio({initial="find"}:{initial?:Page}){
       <a className="account-nav" aria-current={page==="account"?"page":undefined} href="/account" onClick={e=>{if(!e.ctrlKey&&!e.metaKey){e.preventDefault();go("account")}}}>Account</a>
     </div>
     <div className="page-line">
-      {page!=="dashboard"&&<button className="back-tool" aria-label="← Back" onClick={()=>history.state?.fromTool?history.back():go("dashboard")}>←</button>}
+      {page!=="dashboard"&&<button className="back-tool" aria-label="← Back" onClick={()=>page==="find"?go("dashboard"):history.state?.fromTool?history.back():go("dashboard")}>←</button>}
       <h1 ref={heading} tabIndex={-1}>{toolHeading(page)}</h1>
-      <a href="/guide" target="_blank" rel="noopener">Guide ↗</a>
     </div>
     {offline&&<p role="alert">Couldn’t load the shelf. <button className="plain" onClick={()=>{fail(false);retry(n=>n+1)}}>Retry</button></p>}
     {(s.error||s.busy)&&<div className="notice-stack">
@@ -140,6 +139,7 @@ export function Studio({initial="find"}:{initial?:Page}){
         {(target==="settings"||target==="account"?page===target:visited.includes(target)) && <View key={target==="brief"?s.template:target} s={s}/>}
       </div>;
     })}
-    <div className="tool-end"><button onClick={()=>go("dashboard")}>Dashboard</button><a href="/guide" target="_blank" rel="noopener">Guide ↗</a><button onClick={()=>{window.scrollTo(0,0);trigger.current?.focus({preventScroll:true})}}>Back to top ↑</button></div>
+    <footer className="tool-end"><button onClick={()=>go("dashboard")}>Dashboard</button><a href="/guide" target="_blank" rel="noopener">Guide ↗</a><button onClick={()=>{window.scrollTo(0,0);trigger.current?.focus({preventScroll:true})}}>Back to top ↑</button></footer>
+    <nav className="phone-nav" aria-label="Quick access">{(["dashboard","find","library","scan","build"] as Page[]).map(p=><a key={p} href={"/"+p} aria-current={p===page?"page":undefined} onClick={e=>{e.preventDefault();go(p)}}>{p==="dashboard"?"Home":p==="find"?"Find":toolNames[p]}</a>)}</nav>
   </section>;
 }

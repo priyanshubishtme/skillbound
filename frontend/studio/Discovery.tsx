@@ -9,19 +9,20 @@ export function openOnline(query:string){
 export function QuickSearch({s}:Props){
   const [term,change]=useState("");
   const query=term.trim();
+  const invalid=/[^a-zA-Z0-9 +.#_-]/.test(query);
   function go(online:boolean){
-    if(s.busy||query.length<2)return;
+    if(s.busy||invalid||query.length<2)return;
     if(online)return openOnline(query);
     s.setDirectoryIntent({query,category:"",online});
     s.go("library")
   }
   return <form className="quick-find" onSubmit={e=>{e.preventDefault();go(false)}}>
     <div><b>Search by keyword</b><span>Or answer the questions below.</span></div>
-    <input type="search" aria-label="Skill keywords" maxLength={72} placeholder="Try WordPress or market research"
+    <input type="search" aria-label="Skill keywords" aria-describedby="search-note" aria-invalid={invalid} maxLength={72} placeholder="Try WordPress or market research"
       onChange={e=>change(e.target.value)} value={term}/>
-    <button className="chip" disabled={!!s.busy||query.length<2}>Search index</button>
-    <button className="button" type="button" disabled={!!s.busy||query.length<2} onClick={()=>go(true)}>Find online ↗</button>
-    <small>Search index checks saved listings. Find online opens a live source log in a new tab. Only keywords are shared.</small>
+    <button className="chip" disabled={!!s.busy||invalid||query.length<2}>Search index</button>
+    <button className="button" type="button" disabled={!!s.busy||invalid||query.length<2} onClick={()=>go(true)}>Find online ↗</button>
+    <small id="search-note" role="status">{invalid?"Use English letters, numbers, spaces or + . # _ -":query.length===1?"Enter at least two characters.":"Search index uses saved skills. Find online shares only these keywords with public providers and opens results in a new tab."}</small>
   </form>
 }
 

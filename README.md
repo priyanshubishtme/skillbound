@@ -34,7 +34,7 @@ Run one API process with persistent account storage. It holds the current and pr
 
 | Skill directory | Design brief |
 |---|---|
-| ![Indexed skills and discovery controls](docs/screens/library.jpg) | ![Rendered web design brief](docs/screens/design.jpg) |
+| ![Indexed skills and discovery controls](docs/screens/library.jpg) | Describe the design once and export agent.md or SKILL.md from /design. |
 
 [Phone layout](docs/screens/mobile.jpg)
 
@@ -170,3 +170,9 @@ POST /api/instructions resolves a source through the bounded importer and checks
 The [country explorer](docs/phishing.md) compares [249 locations](frontend/public/world-report.csv) across five measures. Phishing Army covers 244 country-code endings, ITU reports 194 readiness tiers and Interisle covers 101 mapped endings. Kaspersky publishes ten encounter rates in each annual table. Missing values are separate from zero. Coordinates are from the MIT-licensed [world-country centroids dataset](https://github.com/gavinr/world-countries-centroids).
 
 Run browser tests serially against the local preview with one worker. When exercising live sources, allow the API rate window to reset between groups of tests. Keep the same limits in production.
+
+### Member access
+
+Open Admin as the owner and expand Member access. Search by username, then choose Disable to end that member’s sessions on this server and prevent new logins. Enable restores sign-in without deleting saved work. Member access is independent of invitations. The owner account is excluded.
+
+Local accounts use SQLite. Hosted installations use the existing Neon connection. Apply backend/schema.sql with the migration role before rollout if the runtime role cannot create tables in the skillbound schema. The first access change creates disabled_members when needed. Run one server process for immediate in-memory session revocation.

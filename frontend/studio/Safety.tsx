@@ -63,20 +63,20 @@ export function Safety({s}:Props){
   return <div style={{display:"flex",flexDirection:"column",gap:16}}>
     <div className="brief-row">
       <h2>Inspect a skill</h2>
-      <button className="chip" onClick={()=>s.go("reports")}>Global phishing reports ↗</button>
+      <button className="button" onClick={()=>s.go("library")}>Choose from the library →</button>
     </div>
     {(first||s.busy)&&<Inspector scan={first} busy={s.busy}/>}
     {!first&&!s.busy&&<p>Choose one source. The scanner reads files without running them and flags suspicious instructions, commands and network references.</p>}
-    <div className="source-grid"><div className="paper"><h3>Public GitHub</h3><p>Paste a repository, folder or file link.</p>
+    <div className="source-grid scan-inputs"><div className="paper"><h3>Public GitHub</h3><p>Paste a repository, folder or file link.</p>
       <GitHubImport s={s} onScan={()=>setNote("")}/>
     </div>
     <Drop receive={upload} disabled={!!s.busy}><h3>Drop Markdown or ZIP</h3>
       <p>UTF-8 · 128 KB per file · 40 files · 512 KB total</p>
-      <input type="file" aria-label="Upload skill" accept=".zip,.md,.markdown" disabled={!!s.busy} onChange={e=>{
+      <label>Local skill file<input type="file" aria-label="Upload skill" accept=".zip,.md,.markdown" disabled={!!s.busy} onChange={e=>{
         const file=e.target.files?.[0]; if(!file)return;
         e.target.value="";
         upload(file);
-      }}/>
+      }}/></label>
     </Drop></div>
     <details>
       <summary>Choose a local skill folder</summary>
@@ -107,7 +107,7 @@ export function Safety({s}:Props){
     <section className="network" style={{order:first?2:0}}>
       <div className="activity-panel"><ScanActivity scans={s.scans}/>
         <p>Compare phishing reports for 249 countries and territories. These figures are separate from your file’s risk score.</p>
-        <button className="plain" onClick={()=>s.go("reports")}>Explore the world map →</button>
+        <button className="plain" onClick={()=>s.go("reports")}>Global phishing reports ↗</button>
       </div>
       <aside className="dark">
         <small>STATIC ANALYSIS</small>
@@ -141,6 +141,6 @@ export function Safety({s}:Props){
         </div>)}
         <button className="button" disabled={!s.approved.length||!!s.busy} onClick={()=>s.go("build")}>Build with {s.approved.length} →</button>
       </aside>
-    </div> : <button className="plain" onClick={()=>s.go("library")}>Choose from the library →</button>}
+    </div> : null}
   </div>;
 }

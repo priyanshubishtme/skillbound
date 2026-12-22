@@ -10,7 +10,7 @@ const diagrams=[
   [["Search index","Saved catalog"],["Find matches","Ranked in this tab"],["Find online","Public providers"]],
   [["0–29","Read before use"],["30–69","Review and confirm"],["70–100","Build blocked"]],
   [["01 · Draft","Task and boundaries"],["02 · Import","Optional sources"],["03 · Review","Select passages"],["04 · Result","Scan and export ZIP"]],
-  [["Brief","Describe pages"],["Skill","Package the brief"],["Test","Compare 3 scenarios"]],
+  [["Brief","Set design rules"],["Skill","Package the brief"],["Test","Compare 3 scenarios"]],
   [["Input","Bakery menu"],["Output","Editable blocks"],["Check","375, 774, 1440 px"]],
   [["Public","Demo and guide"],["Member","Tools and saved skills"],["Owner","Invites and publishing"]]
 ];
@@ -40,7 +40,7 @@ export default function Guide(){
     const [title,...body]=section.trim().split("\n");
     return {title,blocks:body.join("\n").trim().split("\n\n")};
   });
-  return <main className="handbook">
+  return <main id="guide-start" className="handbook">
     <div className="guide-top"><Logo/><a className="member-link" href="/dashboard">Dashboard</a><a className="preview-login" href="/login">Sign in</a><a href={brand.repository+"#readme"} target="_blank" rel="noreferrer">Docs ↗</a></div>
     <div className="guide-cover"><small>FIELD GUIDE　 /　01–06</small>
       <h1>From idea<br/>to skill.</h1>
@@ -62,5 +62,6 @@ export default function Guide(){
           <a className="button" href={"/"+tools[i][0]}>{tools[i][1]} →</a>
         </section>)}</div>
     </div>
+    <footer className="guide-top"><a className="preview-login" href="/login">Sign in</a><a className="member-link" href="/dashboard">Dashboard</a><a className="member-link" href="/account">Account</a><a href="#guide-start">Back to top ↑</a></footer>
   </main>;
 }

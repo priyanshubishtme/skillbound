@@ -55,3 +55,8 @@
 @container(max-width:760px){.guide-stats{grid-template-columns:1fr 1fr}.guide-figure{grid-template-columns:1fr}.guide-figure div{padding:12px 16px}}
 
 @container(min-width:761px){.guide-figure[data-count="4"]{grid-template-columns:1fr 1fr}}
+
+div.guide-top{position:sticky;top:0;z-index:5;background:#faf7ec;padding-block:14px;border-bottom:1px solid #d2c8ab}
+.reading aside{top:100px;max-height:calc(100svh - 120px);overflow:auto}
+.reading section{scroll-margin-top:115px}
+footer.guide-top{margin-top:28px;padding:18px 0}

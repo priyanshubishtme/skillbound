@@ -11,11 +11,6 @@ import regions from "../config/regions.json";
 type Country=keyof typeof coords;
 const name=(code:Country)=>regions[code];
 const codes=Object.keys(regions) as Country[];
-function listCountries(filter:string){
-  const term=filter.trim().toLowerCase();
-  return codes.filter(c=>name(c).toLowerCase().includes(term)||c.toLowerCase()===term)
-    .sort((a,b)=>Number(b.toLowerCase()===term)-Number(a.toLowerCase()===term)||name(a).localeCompare(name(b)))
-}
 const reports:Record<number,Partial<Record<Country,number>>>={
   2025:{PE:17.46,BD:16.98,MW:16.65,TN:16.19,CO:15.67,BR:15.48,EC:15.27,MG:15.23,KE:15.23,VN:15.05},
   2024:{PE:19.06,GR:18.21,VN:17.53,MG:17.17,EC:16.90,LS:16.87,SO:16.70,BN:16.55,TN:16.51,KE:16.38}
@@ -61,7 +56,7 @@ const measures=["Listed hostnames","Cybersecurity readiness","Phishing attacks",
 
 export default function Reports({s}:Props){
   const compare=useRef<HTMLDetailsElement>(null);
-  const [filter,narrow]=useState("");
+
   const [country,select]=useState<Country>("IN");
   const [layer,choose]=useState(0);
   const [offset,turn]=useState(0);
@@ -87,36 +82,15 @@ export default function Reports({s}:Props){
   const [,,attacks,domains,managed]=world[country];
   const high=layer===0?50:layer===2?1000:17;
   return <div className="report-page">
-    <div className="toolbar">
-      <button className="chip" onClick={()=>s.go("scan")}>← Scan a skill</button>
-      <button className="chip" onClick={()=>{
-        if(compare.current){
-          compare.current.open=true;
-          compare.current.scrollIntoView({block:"start"});
-          compare.current.querySelector("input")?.focus({preventScroll:true});
-        }
-      }}>Compare locations ↓</button>
-      <button className="plain" onClick={()=>document.getElementById("country-sources")?.scrollIntoView()}>Sources and figures ↓</button>
-    </div>
-    <p>Pick a measure, then choose a location. Compare locations ranks the same measure across the dataset. Unpublished means the source gave no figure.</p>
     <div className="flight">
-    <div className="flight-head"><b>{measures[layer]}</b>
-      <a className="report-download" download href="/world-report.csv">CSV · 249 locations ↓</a></div>
     <div className="flight-head layers" role="group" aria-label="Choose a measure">
       {layers.map((m,i)=><button key={i} aria-pressed={layer===i} onClick={()=>change(country,i)}>{i>2?"Encounters "+m.title:m.title}</button>)}
-    </div>
-    <div className="country-picker">
-      <label>Find a location<input type="search" value={filter} placeholder="Name or country code" onChange={e=>narrow(e.target.value)}/></label>
-      {filter.trim()&&<div className="toolbar">
-        {listCountries(filter).slice(0,6).map(c=><button key={c} className="chip" onClick={()=>{change(c,layer);narrow("")}}>{name(c)}</button>)}
-        {!listCountries(filter).length&&<span role="status">No matching locations. Try a two-letter code.</span>}
-      </div>}
     </div>
     <div className="phishing">
       <label>Explore a country<select value={country} onChange={e=>change(e.target.value as Country,layer)}>
         {[...codes].sort((a,b)=>name(a).localeCompare(name(b))).map(c=><option key={c} value={c}>{name(c)}</option>)}
       </select></label>
-      <output aria-live="polite"><strong>{label(country,layer)}</strong>{layer>2?" in ":""}<span>{name(country)}</span></output>
+      <div><small>{measures[layer]}</small><output aria-live="polite"><strong>{label(country,layer)}</strong>{layer>2?" in ":""}<span>{name(country)}</span></output></div>
     </div>
     <p><a href={active.url} target="_blank" rel="noreferrer">{active.source} ↗</a> · <b>{active.date} · {rows.length} locations with data</b><br/>{active.note}</p>
     <div className="ocean">
@@ -147,15 +121,21 @@ export default function Reports({s}:Props){
         <span><i style={{background:"#b5b2a4"}}/>No data</span>
       </div>
     </div>
+    <div className="report-actions">
+      <button className="chip" onClick={()=>{
+        if(compare.current){compare.current.open=true;compare.current.querySelector("input")?.focus()}
+      }}>Compare locations ↓</button>
+      <a className="report-download" download href="/world-report.csv">Download CSV · 249 locations ↓</a>
+    </div>
     <section className="country-report" id="country-sources">
       <h3>{name(country)} · All measures</h3>
-      <dl>{layers.map((m,i)=><div key={i}>
-        <dt><b>{measures[i]}</b><br/><a href={m.url} target="_blank" rel="noreferrer">{m.source} ↗</a> · {m.date}</dt>
+      <dl>{layers.map((m,i)=><div key={i} data-current={i===layer}>
+        <dt><button className="plain" aria-pressed={i===layer} onClick={()=>{change(country,i);document.querySelector(".phishing")?.scrollIntoView({block:"center"})}}>{measures[i]}</button><br/><a href={m.url} target="_blank" rel="noreferrer">{m.source} ↗</a> · {m.date}</dt>
         <dd>{label(country,i)}</dd>
         {i===2&&attacks!=null&&<dd>{formatted(domains!)} phishing domains among {formatted(managed!)} managed</dd>}
       </div>)}</dl>
     </section>
-    <details className="country-list" ref={compare}><summary>Compare locations · {measures[layer]}</summary>
+    <details className="country-list" ref={compare}><summary>Location rankings · {measures[layer]}</summary>
       <input type="search" aria-label="Filter report" value={query} onChange={e=>{search(e.target.value);turn(0)}} placeholder="Country, territory or ending"/>
       <div className="actions">
         <button className="chip" disabled={!offset} onClick={()=>turn(offset-8)}>← Previous</button>

@@ -43,7 +43,11 @@ A GitHub repository link opens a folder chooser when needed. Paste a precise ski
 
 For oversized repositories choose the instructions-only option on a library entry. Only SKILL.md and its applicable terms are requested for inspection. Excluded code, assets and other files have no safety verdict. Do not infer that the whole package is safe.
 
-SkillSpector runs without an LLM. Local rules inspect hidden text, credential handling, command execution and network behavior. Incomplete scans fail closed. Check the coverage count and unresolved references. A missing reference can mean a file was left out or an instruction refers to something the agent is expected to create. A domain in text is not evidence of a connection. Open Phishing from the tools menu or choose Global phishing reports in Scan. The [world report](../../docs/phishing.md) covers 249 locations. The blocklist layer counts hostnames by 244 domain endings, ITU reports readiness for 194 countries and economies, and Interisle reports attacks for 101 mapped endings. The 2024 and 2025 Kaspersky layers each publish only ten encounter rates. Domain endings do not locate victims or attackers. Download the CSV for the sources and all values. The map has no effect on scoring. Activity totals describe only the current tab.
+Phishing reports are separate from skill scans. Pick one location and select a measure to update the map. Use Compare locations for a ranked list or download the CSV below the map. An unpublished rate is unknown, not zero.
+
+SkillSpector runs without an LLM. Local rules inspect hidden text, credential handling, command execution and network behavior. Incomplete scans fail closed. Check the coverage count and unresolved references. A missing reference can mean a file was left out or an instruction refers to something the agent is expected to create. A domain in text is not evidence of a connection. Activity totals describe only the current tab.
+
+Open Phishing from the tools menu or choose Global phishing reports in Scan. The [world report](../../docs/phishing.md) covers 249 locations. The blocklist layer counts hostnames by 244 domain endings, ITU reports readiness for 194 countries and economies, and Interisle reports attacks for 101 mapped endings. The 2024 and 2025 Kaspersky layers each publish only ten encounter rates. Domain endings do not locate victims or attackers.
 
 Severity bases are info 0, low 10, medium 30, high 70 and critical 95. Unknown severity defaults to 70. Use the highest base and add five per additional distinct finding, at most 20 extra, capped at 100. The report displays up to 60 highest-priority findings.
 
@@ -66,11 +70,11 @@ Follow the numbered steps to draft, import, review and export. Check the exact o
 
 ## Write a prompt and test a skill
 
-In Write a prompt, use Create agent.md from prompt or paste instructions directly into Design brief. The editor uses local rules to add implementation and testing guidance. Download agent.md and give it to your coding agent. For a multi-page specification, expand Add pages, copy and visual styles and complete each page before exporting.
+In Write a prompt, choose Edit details to jump to any of ten fields. Pick a deliverable or describe your own format. Review the final text before copying it. Changing a field replaces manual edits.
 
-In /design, write the goal and visual rules once. Add a page for each destination, then use Text, Feature, Steps, Question and Contact to arrange its sections. Choose Full preview to read the site at desktop or phone width. Illustrations show placement. Your agent implements the actual pages.
+Choose Create agent.md from prompt or type your request in Design brief. Include the audience, visual principles, constraints and main action. Local rules add implementation steps and checks for elements such as forms, dashboards and checkout flows.
 
-Download JSON to resume later through Continue from a saved brief. Download Markdown to share with a developer. Both contain all pages. Drafts stay in this tab until you download them or send them to another tool.
+Download agent.md to share instructions with your coding agent. For a reusable skill, download SKILL.md and save it inside an implement-design folder. The export contains instructions. Your coding agent builds the site.
 
 Build a skill from this brief sends a snapshot to Build. Review the task and attached text before generating. The server scans references/design-brief.md with the rest of the skill. Changes in the editor require sending a new copy. Each attachment is limited to 128 KB.
 
@@ -78,7 +82,7 @@ Prompt templates produce instructions for a chat or agent. Pick a print, fill th
 
 Choose Play tour to rotate automatically, hover to pause or select a print by name. Research has 18 templates. GitHub collection shows 34 pinned workflows alongside topic matches.
 
-Choose an illustrated card in Prompt templates. Research uses a 3D wall with a grid fallback when WebGL is unavailable. Swipe, use the arrow keys or select a topic by name. Each research topic starts with a sample question. Set scope and sources, then download a research plan, edit it as a prompt or scan the original workflow to start a build. Related entries come from the directory. Their category is inferred from names and metadata. Verify their contents before reuse. A plan does not retrieve papers or verify citations.
+Choose an illustrated card in Prompt templates. Research uses a 3D wall with a grid fallback when WebGL is unavailable. Swipe, use the arrow keys or select a topic by name. Each research topic starts with a sample question. Set scope and sources, then download a research plan, edit it as a prompt or scan the original workflow to start a build. Related entries come from the directory. Their category is inferred from names and metadata. Verify their contents before reuse. Use the Scholar links to search your question externally. Verify the authors, publication dates and findings before adding links to your plan. The plan itself does not retrieve papers or verify citations.
 
 The prompt editor offers plain text, Markdown and JSON. If the final text is already JSON, its structure is retained. Otherwise JSON wraps the edited text in a prompt field.
 
@@ -99,6 +103,8 @@ In Build, open Start from an example or an existing plan. The WordPress example 
 ## Access and data
 
 Use Dashboard for your tools, All tools for research and settings, and Back to return to the previous tool. The workspace logo returns to Dashboard. Account manages sign-in and access. Settings manages optional connections. Download unfinished work before leaving the workspace.
+
+In Admin, the owner can invite new members or close registration. Closing registration leaves existing accounts active. To suspend a specific account, open Member access, search for the username and confirm Disable. Enable lets that member sign in again with their existing password.
 
 Guests can use local tools. Membership saves up to five indexed IDs on request. Sign-out and reload clear the editor. Hosted membership requires an invitation. Sessions and scan tickets expire within an hour and end on server restart. Member passwords use Argon2id. The private owner credential uses bcrypt. Sign-in and signup share six attempts per minute. The single-server deployment shares a per-minute budget of 60 API requests including 14 writes or live searches and five model requests. External provider quotas and charges are separate. Hosted HTTPS protects transport. Usernames and saved IDs are readable by the database operator. Protect the volume and backups. Never put API tokens in skill files, search terms or browser storage.
 
