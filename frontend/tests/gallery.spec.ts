@@ -93,3 +93,22 @@ test("Carry the research question and approved workflow into a scanned skill",as
   await expect(preview).toContainText(question);
   await expect(preview).toContainText("Only studies since 2020");
 });
+
+test("A site brief preserves page content and reading order",async({page})=>{
+  await page.goto("/design");
+  await page.getByText("Try an example").click();
+  await page.getByRole("button",{name:"Move section 2 up"}).click();
+  await page.locator(".page-tabs").getByText("Studio visits").click();
+  const longCopy="A line of text. ".repeat(180);
+  await page.getByRole("textbox",{name:"Body text",exact:true}).fill(longCopy);
+  await page.getByText("Full preview").click();
+  const body=page.locator(".mock p");
+  expect(await body.evaluate(el=>el.clientHeight>=el.scrollHeight)).toBe(true);
+  const site=JSON.parse(await download(page,"json","design-brief"));
+  expect(site.pages[0].sections[0].kind).toBe("Steps");
+  expect(site.pages[1].copy.body).toBe(longCopy);
+  await page.locator(".document").getByText("Markdown",{exact:true}).click();
+  const md=await download(page,"md","design-brief");
+  expect(md).toContain("River Street Print Room");
+  expect(md.indexOf("From press to post")).toBeLessThan(md.indexOf("Sunday stems"));
+});

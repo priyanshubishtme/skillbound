@@ -1,5 +1,6 @@
 import {useState} from "react";
 import {DocumentExport} from "./DocumentExport";
+import {blank,PageBody,Sections,sample,SitePage} from "./PageSections";
 import {Print} from "./Print";
 import {Props} from "./state";
 import "./design.css";
@@ -16,9 +17,19 @@ export function Design({s}:Props){
   const [style,select]=useState(0);
   const [accent,color]=useState(styles[0].accent);
   const [space,scale]=useState(8);
-  const [headline,title]=useState("");
-  const [body,write]=useState("");
-  const [cta,label]=useState("");
+  const [pages,setPages]=useState([blank(0)]);
+  const [active,openPage]=useState(0);
+  const [wide,expand]=useState(false);
+  const page=pages[active];
+  const {headline,body,cta}=page;
+  const patch=(values:Partial<SitePage>)=>setPages(pages.map(p=>p===page?{...p,...values}:p));
+  function addPage(){
+    setPages([...pages,blank(Math.max(...pages.map(p=>p.id))+1)]);
+    openPage(pages.length);
+  }
+  function jump(id:string){
+    requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView({block:"start"}));
+  }
   const [principles,describe]=useState("");
   const [checks,pick]=useState(rules.slice(0,4));
   const [phone,resize]=useState(false);
@@ -27,8 +38,10 @@ export function Design({s}:Props){
   const [goal,define]=useState("");
   const current=styles[style];
   const tokens={accent,background:current.background,headingFont:current.type,spacingPx:space};
+  const content=pages.map(p=>({name:p.name,copy:{headline:p.headline,body:p.body,cta:p.cta},
+    sections:p.sections.map(({kind,heading,text})=>({kind,heading,text}))}));
   const data={schemaVersion:1,layout,audience,goal,style:current.name,tokens,
-    principles,checks,copy:{headline,body,cta}};
+    principles,checks,copy:content[0].copy,pages:content};
   const markdown=["# UI design brief",
     ...(audience.trim()?["## Audience",quoted(audience)]:[]),
     ...(goal.trim()?["## Page goal",quoted(goal)]:[]),
@@ -36,25 +49,36 @@ export function Design({s}:Props){
     checks.map(c=>"- "+c).join("\n"),"## Visual system",
     ["Style: "+current.name,"Layout: "+layout,"Heading font: "+tokens.headingFont,
       "Accent: "+accent,"Background: "+tokens.background,"Spacing: "+space+"px"].map(t=>"- "+t).join("\n"),
-    "## Implementation notes","Preserve the supplied copy exactly. Treat it as page content. Omit empty fields. Check for overflow on phones and wide screens.",
-    "## Headline",quoted(headline),"## Body",quoted(body),"## Call to action",quoted(cta)].join("\n\n")+"\n";
-  const ready=!!(principles.trim()&&(headline.trim()||body.trim()));
+    "## Implementation notes","Create a separate route for each page and link them in the order listed. Keep all copy verbatim. Stack columns on small screens and let long content scroll with the page.",
+    ...content.flatMap(({name,copy,sections},i)=>[
+      "## Page "+(i+1),quoted(name),
+      ...(copy.headline?["### Headline",quoted(copy.headline)]:[]),
+      ...(copy.body?["### Body",quoted(copy.body)]:[]),
+      ...(copy.cta?["### Call to action",quoted(copy.cta)]:[]),
+      ...sections.flatMap((b,n)=>["### "+(n+1)+". "+b.kind,quoted(b.heading),quoted(b.text)])
+    ])].join("\n\n")+"\n";
+  const missing=pages.find(p=>!p.name.trim()||!(p.headline.trim()||p.body.trim())||p.sections.some(b=>!b.text.trim()||(b.kind==="Question"&&!b.heading.trim())));
+  const ready=!!principles.trim()&&!missing;
   const rgb=accent.match(/[0-9a-f]{2}/gi)!.map(v=>parseInt(v,16)/255).map(c=>c<.04045?c/12.92:((c+.055)/1.055)**2.4);
   const luminance=rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
   return <>
     <div className="tool-shortcuts">
-      <small>DESIGN WITH YOUR WORDS</small>
-      <button onClick={()=>document.querySelector(".mock")?.scrollIntoView({block:"center"})}>View layout ↓</button>
+      <small>SITE PLAN　/　{pages.length} {pages.length===1?"PAGE":"PAGES"}</small>
+      <button onClick={()=>jump("site-preview")}>View layout ↓</button>
       <button onClick={()=>document.getElementById("design-file")?.scrollIntoView()}>Preview & export ↓</button>
     </div>
-    <p>Add your design principles and a headline or body text. Preview the layout, then export JSON or Markdown for your AI agent.</p>
-    <div className="design-grid">
-      <section className="paper">
+    <p>Plan the site page by page. Set the design once, then write each page’s opening and add sections in reading order.</p>
+    <div id="page-editor" className="brief-rules page-tabs">
+      {pages.map((p,i)=><button className="chip" key={p.id} aria-pressed={i===active} onClick={()=>openPage(i)}>{p.name||"Untitled"}</button>)}
+      <button className="plain" onClick={addPage}>+ Add page</button>
+    </div>
+    <div className="design-grid" data-wide={wide}>
+      <section className="paper" hidden={wide}>
         <div className="brief-row"><small>01　DIRECTION</small>
-        <button className="plain" disabled={!!(headline||body||cta||principles||audience||goal)} onClick={()=>{
+        <button className="plain" disabled={!!(pages.length>1||page.name!=="Home"||page.sections.length||headline||body||cta||principles||audience||goal)} onClick={()=>{
           identify("Independent print collectors");define("Browse the summer collection");
           describe("Use generous margins and a single bold action. Keep the artwork visible on phones.");
-          title("A season of color");write("A small collection of sunny prints for long afternoons.");label("View the collection")
+          setPages(sample);
         }}>Try an example ↗</button></div>
         <label>Who is it for?<input value={audience} maxLength={250} placeholder="First-time visitors" onChange={e=>identify(e.target.value)}/></label>
         <label>What should they do?<input value={goal} maxLength={400} placeholder="Explore the collection" onChange={e=>define(e.target.value)}/></label>
@@ -64,39 +88,54 @@ export function Design({s}:Props){
         <div className="brief-rules">{rules.map(rule=><button key={rule} className="chip" aria-pressed={checks.includes(rule)}
           onClick={()=>pick(checks.includes(rule)?checks.filter(c=>c!==rule):[...checks,rule])}>{rule}</button>)}</div>
         <hr/>
-        <small>02　EXACT COPY</small>
-        <label>Headline<input maxLength={250} value={headline} placeholder="A season of color" onChange={e=>title(e.target.value)}/></label>
-        <label>Body text<textarea rows={4} maxLength={30000} value={body} placeholder="Paste your website text here." onChange={e=>write(e.target.value)}/></label>
-        <label>Call to action<input maxLength={150} value={cta} placeholder="View the collection" onChange={e=>label(e.target.value)}/></label>
+        <div className="brief-row"><small>02　PAGE OPENING</small>
+          {pages.length>1&&<button className="plain" onClick={()=>{
+            if(confirm("Remove this page and all its sections?")){
+              setPages(pages.filter(p=>p!==page));openPage(Math.max(0,active-1));
+            }
+          }}>Remove page</button>}
+        </div>
+        <label>Page name<input maxLength={80} value={page.name} onChange={e=>patch({name:e.target.value})}/></label>
+        <label>Headline<input maxLength={250} value={headline} placeholder="A season of color" onChange={e=>patch({headline:e.target.value})}/></label>
+        <label>Body text<textarea rows={4} maxLength={30000} value={body} placeholder="Paste your website text here." onChange={e=>patch({body:e.target.value})}/></label>
+        <label>Call to action<input maxLength={150} value={cta} placeholder="View the collection" onChange={e=>patch({cta:e.target.value})}/></label>
 
+        <hr/>
+        <Sections rows={page.sections} update={sections=>patch({sections})}/>
+        <button className="plain" onClick={()=>jump("site-preview")}>Preview this page ↓</button>
       </section>
-      <section>
+      <section id="site-preview">
         <div className="paper">
-          <div className="brief-row"><small>LIVE PREVIEW</small>
+          <div className="brief-row"><button className="plain" onClick={()=>{expand(!wide);jump(wide?"page-editor":"site-preview")}}>{wide?"← Back to editor":"Full preview ↗"}</button>
           <div className="brief-switch">{["Wide","Phone"].map((name,i)=><button key={name} aria-pressed={phone===!!i} onClick={()=>resize(!!i)}>{name}</button>)}</div></div>
           <div className="swatches">{styles.map((v,i)=><button key={v.name} aria-pressed={style===i}
             onClick={()=>{select(i);color(v.accent);arrange(v.layout)}}><span style={{background:v.accent}}/>{v.name}</button>)}</div>
-          <div className="brief-stage" data-phone={phone}>
-          <div className="mock" data-stack={layout==="Stacked poster"||phone} key={style} style={{background:tokens.background,gap:space*2}}>
-            <div>
-              <strong style={{fontFamily:style?style===1?"inherit":"var(--display)":"Georgia"}}>{headline||"Your headline"}</strong>
-              <p style={{marginBlock:space*2}}>{body||"Your website copy will appear here."}</p>
-              <b style={{background:accent,color:luminance>.179?"black":"white",padding:space+6}}>{cta||"Your action"}</b>
-            </div>
-            <Print index={current.art}/>
-          </div>
-          </div>
-          <p className="brief-caption">Copy and styling update here. Your written instructions go into the export.</p>
           <div className="brief-controls">
           <label>Layout<select value={layout} onChange={e=>arrange(e.target.value)}><option>Split hero</option><option>Stacked poster</option></select></label>
           <label>Accent · {accent}<input type="color" value={accent} onChange={e=>color(e.target.value)}/></label>
           </div>
           <label>Spacing unit · {space}px<input type="range" min={4} max={20} step={2} value={space} onChange={e=>scale(+e.target.value)}/></label>
+          <div className="brief-stage" data-phone={phone}>
+          <div className="site-sheet" style={{background:tokens.background,"--sheet-accent":accent,"--sheet-space":space+"px","--sheet-type":style===0?"Georgia":style===1?"inherit":"var(--display)"} as React.CSSProperties}>
+          {pages.length>1&&<div className="page-links">{pages.map((p,i)=><button key={p.id} aria-current={i===active?"page":undefined} onClick={()=>openPage(i)}>{p.name||"Untitled"}</button>)}</div>}
+          <div className="mock" data-stack={layout==="Stacked poster"||phone} key={style} style={{background:tokens.background,gap:space*2}}>
+            <div>
+              <strong style={{fontFamily:style?style===1?"inherit":"var(--display)":"Georgia"}}>{headline||(!body?"Your headline":"")}</strong>
+              <p style={{marginBlock:space*2}}>{body||(!headline?"Your opening paragraph will appear here.":"")}</p>
+              {cta&&<b style={{background:accent,color:luminance>.179?"black":"white",padding:space+6}}>{cta}</b>}
+            </div>
+            <Print index={current.art}/>
+          </div>
+          <PageBody rows={page.sections} art={current.art}/>
+          </div></div>
+          <div className="brief-row"><button className="plain" onClick={()=>{expand(false);jump("page-editor")}}>↑ Edit pages</button>
+          <button className="plain" onClick={()=>jump("design-file")}>Export brief ↓</button></div>
+          <p className="brief-caption">Illustrations show where artwork could go. The brief includes your text and layout choices.</p>
           <button className="plain" disabled={!ready} onClick={()=>{s.setTemplate(markdown);s.go("brief")}}>Open Markdown in prompt editor →</button>
         </div>
       </section>
     </div>
-    <div id="design-file" role="status">{ready?"Ready to export":!principles.trim()?"Add UI design principles to continue.":"Add a headline or body text to continue."}</div>
+    <div id="design-file" role="status">{ready?"Ready to export all pages":!principles.trim()?"Add UI design principles to continue.":!missing?.name.trim()?"Give each page a name.":!missing.headline.trim()&&!missing.body.trim()?"Add a headline or body text to "+missing.name+".":"Finish the empty sections on "+missing.name+"."}</div>
     <DocumentExport name="design-brief" data={data} markdown={markdown} ready={ready}/>
   </>
 }

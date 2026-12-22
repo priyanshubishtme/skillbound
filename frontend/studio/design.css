@@ -56,3 +56,34 @@
 .studio .file-reader pre { font:14px/1.65 ui-monospace,monospace; margin-bottom:0; max-height:min(40dvh,320px); padding:14px; tab-size:2 }
 .studio .file-reader pre[data-expanded=true] { max-height:none }
 @container(max-width:525px){.studio .file-reader,.studio details.instructions {padding:10px}.studio .picked-book{gap:8px;grid-template-columns:4px minmax(0,1fr)}}
+
+.design-grid[data-wide=true] {grid-template-columns:minmax(0,1fr)}
+.design-grid[data-wide=true]>.paper {display:none}
+.page-tabs button,.site-sheet,.page-links button {overflow-wrap:anywhere;max-width:100%}
+.page-blocks fieldset {padding:14px;margin:22px 0;min-width:0;border:1px solid #c9bea5;border-radius:16px}
+.page-blocks legend {padding:0 7px;font-weight:700}
+.page-blocks .brief-row button:last-child {margin-left:auto}
+.page-blocks + button {margin-top:22px}
+.site-sheet {container-type:inline-size;border:1px solid #131b1633;border-radius:16px;overflow:clip;box-shadow:0 5px 14px #3c332314}
+.brief-stage[data-phone=true] .site-sheet {max-width:340px;margin:auto;border:5px solid #16221e;border-radius:28px}
+.studio .brief-stage .site-sheet .mock {max-width:none;border:none;border-radius:0;box-shadow:none;align-items:start}
+.site-sheet .mock svg {align-self:center}
+.studio .site-sheet .mock p,.studio .site-sheet .page-part p {max-height:none;overflow:visible;white-space:pre-wrap;font-size:clamp(15px,2.5cqw,20px);line-height:1.6;max-width:65ch}
+.site-sheet .mock strong {font-size:clamp(30px,7cqw,84px)}
+.site-sheet .mock :is(strong,p):empty,.page-part h4:empty {display:none}
+.page-links {display:flex;flex-wrap:wrap;gap:14px;padding:4% 6%;font-size:15px;font-weight:700}
+.page-links button[aria-current] {box-shadow:0 3px var(--sheet-accent)}
+.site-sheet .page-part {border-top:1px solid #1b2c2838;padding:calc(20px + var(--sheet-space) * 2) 6%;margin:0}
+.page-part h4,.page-part summary {font-family:var(--sheet-type);font-size:clamp(23px,4cqw,48px);letter-spacing:-.025em;line-height:1.15;margin:0;font-weight:700}
+.page-part summary {cursor:pointer;font-size:clamp(18px,3cqw,30px)}
+.page-part[data-kind=Feature] {display:grid;grid-template-columns:32% minmax(0,1fr);gap:6%;align-items:center;background:#ffffff60}
+.page-part svg {width:100%;height:auto;border-radius:5px}
+.page-part ol {list-style:decimal-leading-zero;padding-left:2.2em}
+.page-part li {padding:var(--sheet-space) 0;line-height:1.5}
+.page-part li::marker {font-weight:800}
+.page-part[data-kind=Contact] {background:#172f30;color:#fffdf5}
+.studio .site-sheet .page-part[data-kind=Contact] p {color:inherit}
+@container(max-width:395px){
+ .site-sheet .mock,.page-part[data-kind=Feature] {grid-template-columns:1fr;gap:14px}
+ .site-sheet svg {max-width:145px;margin:auto}
+}

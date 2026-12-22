@@ -3,8 +3,8 @@ import { brand } from "../config/brand";
 const questions = [
   ["What is an agent skill?",
     "A skill is a set of reusable instructions for a recurring task. For example, a meeting notes skill can tell your agent how to organize decisions, owners and deadlines."],
-  ["What can I do here today?",
-    "Answer a few questions, choose a skill, review its scan and download a tailored folder. The prompt editor on its own page also lets you create one-off instructions."],
+  ["When should I use a prompt instead of a skill?",
+    "Use a prompt for a single request, like drafting one meeting summary. If you need the same format after every meeting, save the instructions as a skill."],
   ["Do I need an API key?",
     "No. Skill scanning and template building work without a model key. Connecting an AI provider is optional."],
   ["How do accounts work?",
