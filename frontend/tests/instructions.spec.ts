@@ -22,14 +22,14 @@ test("Download a selected original without scanning or starting a build",async({
   await expect(page.locator(".preview p")).toContainText("Group studies");
 });
 
-test("Render WebGL artwork and switch to accessible grid",async({page})=>{
-  await page.goto("/prompts");
+test("Research uses a WebGL wall and prompts use an illustrated grid",async({page})=>{
+  await page.goto("/research");
   const room=page.locator(".room:visible");
   await expect(room.locator("canvas")).toBeVisible();
   await expect(room.locator(".framed")).toHaveCount(0);
   expect(await room.locator("canvas").evaluate(c=>!!(c as HTMLCanvasElement).getContext("webgl2"))).toBeTruthy();
-  await page.getByRole("button",{name:/Grid view/}).click();
-  await expect(page.locator(".flat-art button:visible")).toHaveCount(13);
+  await page.goto("/prompts");
+  await expect(page.locator(".templates button:visible")).toHaveCount(13);
 });
 
 test("Drop a local answer into the example comparison and replace its grade",async({page})=>{

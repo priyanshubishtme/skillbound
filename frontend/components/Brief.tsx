@@ -80,13 +80,15 @@ export function Brief({s}:Props) {
       <button aria-pressed={full} onClick={()=>{enlarge(!full);document.getElementById("brief")?.scrollIntoView()}}>{full?"← Return to editor":"Full width preview"}</button>
       <button disabled={!ready} onClick={copy}>Copy final text</button>
     </div>
-    <p>Start from a task or <button className="plain" onClick={()=>s.go("prompts")}>browse templates</button>. Edit the exact text your agent will receive before copying.</p>
-    <button className="plain" onClick={()=>s.go("design")}>Design principles + copy → JSON or Markdown</button>
+    <p>Describe the result you need or <button className="plain" onClick={()=>s.go("prompts")}>choose a template</button>. Add only the details that matter.</p>
     <div className="workspace" data-full={full}>
       <Progress items={[ready, Boolean(agent), Boolean(rule.trim()),...fields.map(k=>Boolean(details[k]?.trim()))]}/>
       <div className="editor" onChange={() => {setMessage("");edit(null)}} onClick={e=>{if(e.target instanceof Element && e.target.closest("button"))edit(null)}}>
         {s.template && <div><b>Template loaded</b> <button className="chip" onClick={()=>s.setTemplate("")}>Remove ×</button></div>}
         <label htmlFor="task">What should your agent do?</label>
+        <textarea id="task" required maxLength={6000} rows={5}
+          value={task} onChange={event => setTask(event.target.value)}
+          placeholder="What should the agent deliver, and who will use it?"/>
         <div className="examples">
           {examples.map(([name, value, drawing]) =>
             <button key={name} aria-pressed={task === value}
@@ -95,9 +97,6 @@ export function Brief({s}:Props) {
               {name}
             </button>)}
         </div>
-        <textarea id="task" required maxLength={600} rows={3}
-          value={task} onChange={event => setTask(event.target.value)}
-          placeholder="Choose an example above or write your own task…"/>
         <fieldset>
           <legend>Which agent? <small>Optional</small></legend>
           {["Claude Code", "Cursor", "Codex"].map(name =>
@@ -130,13 +129,19 @@ export function Brief({s}:Props) {
         <button className="save" disabled={!task.trim()&&!s.template} onClick={()=>modal.current?.showModal()}>Edit full preview ↗</button>
         {custom!==null && <small>Changing a field resets manual edits.</small>}
         <button className="button" disabled={!ready} onClick={copy}>Copy prompt <Arrow/></button>
+        <div className="prompt-files">
         <button className="save" disabled={!ready} onClick={download}>Download .txt <Arrow down/></button>
         <button className="save" disabled={!ready} onClick={()=>saveDocument("my-prompt.md",prompt,"text/markdown")}>Download .md ↓</button>
         <button className="save" disabled={!ready} onClick={()=>{
           let data;
           try{data=JSON.parse(prompt)}catch{data={prompt}}
           saveDocument("my-prompt.json",JSON.stringify(data,null,2),"application/json")
-        }}>Download .json ↓</button>
+        }}>Download .json ↓</button></div>
+        <button className="save" disabled={!ready} onClick={()=>{
+          if(prompt.length>12000)return setMessage("Shorten the prompt to 12,000 characters for Design brief.");
+          if(s.principles&&s.principles!==prompt&&!confirm("Replace the design instructions with this prompt?"))return;
+          s.describe(prompt);s.go("design")
+        }}>Create agent.md from prompt →</button>
         <div role="status">{message}</div>
       </div>
     </div>

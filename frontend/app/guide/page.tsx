@@ -15,7 +15,7 @@ const diagrams=[
   [["Public","Demo and guide"],["Member","Tools and saved skills"],["Owner","Invites and publishing"]]
 ];
 const tools=[["library","Browse skills"],["scan","Scan a skill"],["build","Create a skill"],
-  ["prompts","Try templates"],["build","Build the example"],["settings","Manage access"]];
+  ["prompts","Try templates"],["build","Build the example"],["account","Manage access"]];
 
 function block(text:string,i:number){
   if(text.startsWith("|")){

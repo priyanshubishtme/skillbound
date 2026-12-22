@@ -105,3 +105,66 @@
 #studio .starter-tools,#studio .score-summary{padding:14px 0;margin-block:8px}
 #studio .starter-tools summary,#studio .score-summary summary{font-weight:700}
 #studio .tile-step,#studio .match-results,#studio .prompt-sheet{scroll-margin-top:95px}
+
+#studio .menu-anchor{position:relative}
+#studio .tool-menu{min-width:112px}
+#studio #tool-links:not([hidden]){width:max-content;max-width:86vw;top:calc(100% + 10px)}
+.small-account{display:none}
+.account-nav[aria-current]{background:#efce80}
+.page-line{display:flex;align-items:center;gap:14px;padding:clamp(18px,2.4cqw,36px) 0}
+#studio .page-line h1{font-size:clamp(28px,3.25cqw,50px);line-height:1.1}
+.page-line a{font-size:15px;font-weight:700;margin-left:auto;white-space:nowrap}
+.back-tool{border-radius:50%;width:40px;height:40px;flex:none;border:1px solid #bdb9a8;font-size:22px}
+.back-tool:hover{background:#efce80}
+#studio .desk-links button{display:flex;flex-direction:column;gap:10px;padding:22px}
+#studio .desk-links b{font:750 clamp(21px,1.8cqw,28px) var(--display);letter-spacing:-.035em}
+#studio .desk-links span{font-weight:450;margin-bottom:12px}
+#studio .desk-links strong{margin-top:auto;color:#174e43;font-size:15px}
+#studio .desk-links small{background:#e1ece3;border-radius:8px;padding:4px 10px}
+#studio .report-jump{display:flex;align-items:center;gap:18px;text-align:left;background:#f4e5bd;padding:20px;border-radius:14px;width:100%}
+#studio .desk-library{margin:25px 0 34px}
+.account-grid,.agent-plan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2cqw,34px);align-items:start}
+#studio .account-grid .paper,#studio .agent-plan .paper{width:100%;margin:0;min-width:0;padding:clamp(18px,2.3cqw,36px)}
+.account-actions>*:not(h3){display:block;border-top:1px solid #d2cdbd;text-align:left;padding:16px 0;width:100%;font-weight:750}
+.account-actions span{display:block;margin-top:5px;font-weight:400}
+#studio .agent-file{background:#173c35;color:#fffdf6}
+#studio .agent-file pre{padding:16px;background:#102c27;color:#fffdf6;overflow:auto;max-height:360px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;font-size:15px}
+#studio .agent-file .button{background:#f1ce79;color:#15170f}
+#studio .expand-plan{margin:20px 0}
+#studio .templates{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:14px}
+#studio .templates button{display:flex;align-items:center;gap:16px;padding:14px;border-radius:16px}
+#studio .templates svg{flex:none;width:58px;height:auto;border-radius:6px}
+#studio .templates b{display:block;font-size:18px}
+#studio .template-heading{scroll-margin-top:100px}
+#studio #brief .workspace:not([data-full=true]){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+#studio #brief .workspace .progress{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:10px 20px}
+#studio #brief .progress ol{display:none}
+#studio #brief .meter{width:78px;margin:0}
+#studio #brief .preview{top:95px;gap:12px}
+#studio #brief .examples{display:flex;gap:8px;flex-wrap:wrap;margin-block:12px}
+#studio #brief .examples button{font-size:14px;padding:8px 12px;border-radius:12px;min-height:38px}
+#studio #brief .examples svg{display:none}
+@container(max-width:760px){
+ .account-grid,.agent-plan{grid-template-columns:minmax(0,1fr)}
+ #studio #brief .workspace:not([data-full=true]){display:block}
+ #studio .report-jump{display:grid;gap:8px}
+}
+@container(max-width:650px){
+ #studio .menu-anchor{position:static}
+ #studio .tool-menu{min-width:82px}
+ #studio #tool-links:not([hidden]){width:100%;max-width:100%;top:100%}
+ .small-account{display:contents}
+ .page-line{gap:8px}
+ #studio .page-line h1{font-size:clamp(22px,6cqw,30px)}
+ .back-tool{width:34px;height:34px}
+}
+
+#studio #brief .meter strong{font-size:14px;white-space:nowrap}
+#studio #brief .preview .save{margin:0}
+#studio #brief .preview .prompt-files{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:15px}
+#studio #brief .preview .prompt-files button{padding:8px 0}
+#studio .desk-welcome{margin-top:0;font-size:18px;font-weight:600}
+#studio .agent-file pre{margin:16px 0}
+#studio .templates button span{display:grid;gap:6px}
+#studio .templates button small{height:auto;min-height:0;line-height:1.25;margin:0}
+#studio .agent-file .brief-row{flex-wrap:wrap}

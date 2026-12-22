@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {DocumentExport} from "./DocumentExport";
+import {DocumentExport,saveDocument} from "./DocumentExport";
 import {blank,PageBody,Sections,sample,SitePage} from "./PageSections";
 import {Print} from "./Print";
 import {Props} from "./state";
@@ -31,7 +31,8 @@ export function Design({s}:Props){
   function jump(id:string){
     requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView({block:"start"}));
   }
-  const [principles,describe]=useState("");
+  const {principles,describe}=s;
+  const [extended,extend]=useState(false);
   const [checks,pick]=useState(rules.slice(0,4));
   const [phone,resize]=useState(false);
   const [layout,arrange]=useState(styles[0].layout);
@@ -98,20 +99,51 @@ export function Design({s}:Props){
   const destinationIndex=pages.findIndex(p=>page.destination.trim()&&p.name.trim().toLowerCase()===page.destination.trim().toLowerCase());
   const rgb=accent.match(/[0-9a-f]{2}/gi)!.map(v=>parseInt(v,16)/255).map(c=>c<.04045?c/12.92:((c+.055)/1.055)**2.4);
   const luminance=rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
+  const requirements=principles.trim();
+  const instruction=[
+    "# Design implementation instructions",
+    "## Project request",quoted(requirements),
+    audience&&"Audience: "+quoted(audience),goal&&"Primary action: "+quoted(goal),
+    "## Implementation",
+    "- Review the existing pages, components and tokens before editing. Keep conventions that fit the request.",
+    "- Preserve supplied copy and links. Flag missing assets and facts instead of filling them in.",
+    "- Define typography, spacing, colors and interactive states as reusable styles. Follow the supplied design rules first.",
+    /form|login|sign[ -]?up|contact/i.test(requirements)&&"- Label each field. Keep entered values after errors and announce success or failure.",
+    /shop|product|checkout|cart/i.test(requirements)&&"- Cover unavailable products, empty basket, item changes and checkout confirmation. Only show verified prices.",
+    /dashboard|chart|table|report/i.test(requirements)&&"- Give charts text summaries and tables header cells. Handle loading, empty data and service errors.",
+    /motion|animat|scroll/i.test(requirements)&&"- Keep scrolling usable without animation and provide a reduced-motion path.",
+    /nav|route|page/i.test(requirements)&&"- Connect the page routes. Mark the current location and verify back navigation.",
+    ready&&"## Page specification",ready&&markdown,
+    "## Acceptance checks",
+    ...checks.map(x=>"- "+x),
+    "- Verify layout at 320, 768 and 1440 px. Check keyboard order, contrast, wrapping and every action.",
+    "- Report the pages changed, checks performed and anything that still needs content or approval."
+  ].filter(Boolean).join("\n\n")+"\n";
   return <>
-    <div className="tool-shortcuts">
-      <small>SITE PLAN　/　{pages.length} {pages.length===1?"PAGE":"PAGES"}</small>
-      <button onClick={()=>jump("site-preview")}>View layout ↓</button>
-      <button onClick={()=>document.getElementById("design-file")?.scrollIntoView()}>Preview & export ↓</button>
+    <div className="agent-plan">
+      <section className="paper">
+        <small>DESIGN REQUEST</small>
+        <h3>What should your agent build?</h3>
+        <label>UI design principles<textarea id="principles" rows={7} value={principles} maxLength={12000}
+          placeholder="Build a mobile-first shop for handmade ceramics. Use ivory backgrounds, large product photos and a simple checkout."
+          onChange={e=>describe(e.target.value)}/></label>
+                <button className="plain" disabled={!!(pages.length>1||page.name!=="Home"||page.sections.length||headline||body||cta||principles||audience||goal||page.artNote)} onClick={()=>{
+          identify("Independent print collectors");define("Browse the summer collection");
+          describe("Use generous margins and a single bold action. Keep the artwork visible on phones.");
+          setPages(sample);extend(true);
+        }}>Try an example ↗</button>
+        <p>Paste your prompt or write the design rules here. The preview updates in this tab using a checklist based on your request.</p>
+      </section>
+      <section className="paper agent-file">
+        <div className="brief-row"><h3>agent.md</h3>
+          <button className="button" disabled={!requirements} onClick={()=>saveDocument("agent.md",instruction,"text/markdown")}>Download agent.md ↓</button></div>
+        <pre tabIndex={0}>{requirements?instruction:"Your request will become implementation steps and acceptance checks."}</pre>
+        <p>Give this file to your coding agent with the project. Ask it to follow agent.md and report what it tested.</p>
+        {requirements&&!ready&&extended&&<small>Only the instructions are ready. Finish the page plan below to include it.</small>}
+      </section>
     </div>
-    <div className="brief-purpose"><div><b>Plan a website for a developer or AI agent</b>
-      <p>Describe your pages and style. Preview the layout, then hand off a specification. Your site stays unpublished.</p></div>
-      <button className="chip" onClick={()=>{
-        if(ready)return jump("design-file");
-        if(missing)openPage(pages.indexOf(missing));
-        expand(false);
-        requestAnimationFrame(()=>document.getElementById(!principles.trim()?"principles":!missing?.name.trim()||duplicate?"page-name":!missing.headline.trim()&&!missing.body.trim()?"page-headline":"page-editor")?.focus())
-      }}>{ready?"Export JSON or Markdown ↓":!principles.trim()?"1 · Set design rules →":"2 · Complete page copy →"}</button></div>
+    <button className="chip expand-plan" aria-expanded={extended} onClick={()=>extend(!extended)}>{extended?"Hide page editor":"Add pages, copy and visual styles"}</button>
+    <div hidden={!extended}>
     <details className="resume-brief">
       <summary>Continue from a saved brief</summary>
       <p>Choose a design-brief.json exported here. The file opens in this tab. Download a fresh JSON copy before leaving to keep your changes.</p>
@@ -127,16 +159,10 @@ export function Design({s}:Props){
     <div className="design-grid" data-wide={wide}>
       <section className="paper" hidden={wide}>
         <div className="brief-row"><small>01　DIRECTION</small>
-        <button className="plain" disabled={!!(pages.length>1||page.name!=="Home"||page.sections.length||headline||body||cta||principles||audience||goal||page.artNote)} onClick={()=>{
-          identify("Independent print collectors");define("Browse the summer collection");
-          describe("Use generous margins and a single bold action. Keep the artwork visible on phones.");
-          setPages(sample);
-        }}>Try an example ↗</button></div>
+</div>
         <label>Who is it for?<input value={audience} maxLength={250} placeholder="First-time visitors" onChange={e=>identify(e.target.value)}/></label>
         <label>What should they do?<input value={goal} maxLength={400} placeholder="Explore the collection" onChange={e=>define(e.target.value)}/></label>
-        <label>UI design principles<textarea id="principles" rows={4} value={principles} maxLength={12000}
-          placeholder="Use an editorial grid, large type and one clear action. Keep navigation quiet."
-          onChange={e=>describe(e.target.value)}/></label>
+
         <div className="brief-rules">{rules.map(rule=><button key={rule} className="chip" aria-pressed={checks.includes(rule)}
           onClick={()=>pick(checks.includes(rule)?checks.filter(c=>c!==rule):[...checks,rule])}>{rule}</button>)}</div>
         <hr/>
@@ -208,5 +234,6 @@ export function Design({s}:Props){
       <span>Give the ZIP to your coding agent to implement the site. Use JSON to reopen this draft or Markdown to share it with a developer.</span>
     </div>
     <DocumentExport name="design-brief" data={data} markdown={markdown} ready={ready}/>
+    </div>
   </>
 }

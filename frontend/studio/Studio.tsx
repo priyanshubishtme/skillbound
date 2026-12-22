@@ -28,9 +28,8 @@ import { Brief } from "../components/Brief";
 
 const Reports=dynamic(()=>import("./FlightMap"),{loading:()=> <p role="status">Loading reports…</p>});
 
-const covers:Record<Page,string>={dashboard:"atlas",reports:"night",research:"atlas",design:"skills-960",find:"atlas", library:"skills-960", scan:"night", build:"agent-960", test:"flight", prompts:"skills-960", brief:"atlas", settings:"night"};
 
-const views={dashboard:Dashboard,reports:Reports,research:Research,design:Design,brief:Brief,find:Find, library:Library, scan:Safety, build:Build, test:Testing, prompts:Prompts, settings:Settings};
+const views={account:Settings,dashboard:Dashboard,reports:Reports,research:Research,design:Design,brief:Brief,find:Find, library:Library, scan:Safety, build:Build, test:Testing, prompts:Prompts, settings:Settings};
 
 export function Studio({initial="find"}:{initial?:Page}){
   const nav=useRef<HTMLDivElement>(null);
@@ -91,7 +90,7 @@ export function Studio({initial="find"}:{initial?:Page}){
       window.removeEventListener("hashchange",sync);
     };
   },[]);
-  const needsShelf=visited.some(name=>["find","library","build","settings"].includes(name));
+  const needsShelf=visited.some(name=>["find","library","build"].includes(name));
   useEffect(()=>{
     if(needsShelf)api<Book[]>("library").then(rows=>state.setBooks(old=>
       [...rows,...old.filter(row=>row.id.startsWith("remote-"))]
@@ -102,18 +101,6 @@ export function Studio({initial="find"}:{initial?:Page}){
     const timer=window.setTimeout(()=>state.setKey(""),15*60*1000);
     return ()=>window.clearTimeout(timer);
   },[state.key,state.setKey]);
-  useEffect(()=>{
-    const scene=document.querySelector<HTMLElement>(".scene");
-    const media=matchMedia("(prefers-reduced-motion: no-preference)");
-    if(!scene || !media.matches)return;
-    function scroll(){
-      const y=Math.max(0,Math.min(1,window.scrollY/430));
-      scene?.style.setProperty("--shift",String(y));
-    }
-    scroll();
-    window.addEventListener("scroll",scroll,{passive:true});
-    return ()=>window.removeEventListener("scroll",scroll);
-  },[page]);
   const {popup,download}=useRatings();
   const s={...state,go,page,download};
   function link(target:Page){
@@ -122,30 +109,26 @@ export function Studio({initial="find"}:{initial?:Page}){
   }
   return <section data-page={page} className="studio" id="studio" aria-label="Skill workspace">{popup}
     <div className="tool-bar" ref={nav}>
-      <Logo/>
+      <Logo dashboard={()=>go("dashboard")}/>
       <div className="tabs" role="navigation" aria-label="Workspace">
         {link("dashboard")}
         <div className="primary-tools">{pages.slice(0,5).map(link)}</div>
-        <button ref={trigger} className="tool-menu" aria-controls="tool-links" aria-expanded={menu} onClick={()=>toggle(!menu)}>
+        <div className="menu-anchor"><button ref={trigger} className="tool-menu" aria-controls="tool-links" aria-expanded={menu} onClick={()=>toggle(!menu)}>
           {menu?"Close ×":"All tools ☰"}</button>
         <div id="tool-links" hidden={!menu}>
           <div className="mobile-links">{pages.slice(0,5).map(link)}</div>
           <div>{pages.slice(5,9).map(link)}</div>
-          <div>{pages.slice(9,11).map(link)}<a href="/guide" target="_blank" rel="noopener">Guide ↗</a><a href="/">Website ↗</a></div>
+          <div>{link("reports")}{link("settings")}<span className="small-account">{link("account")}</span><a href="/guide" target="_blank" rel="noopener">Guide ↗</a></div>
+        </div>
         </div>
       </div>
-      <a className="account-nav" href="/settings" onClick={e=>{if(!e.ctrlKey&&!e.metaKey){e.preventDefault();go("settings")}}}>Account</a>
+      <a className="account-nav" aria-current={page==="account"?"page":undefined} href="/account" onClick={e=>{if(!e.ctrlKey&&!e.metaKey){e.preventDefault();go("account")}}}>Account</a>
     </div>
-    <div className="trail">
-      <button onClick={()=>history.state?.fromTool?history.back():page==="dashboard"?location.assign("/"):go("dashboard")}>← Back</button>
-      <span aria-hidden="true">/</span>{toolHeading(page)}
+    <div className="page-line">
+      {page!=="dashboard"&&<button className="back-tool" aria-label="← Back" onClick={()=>history.state?.fromTool?history.back():go("dashboard")}>←</button>}
+      <h1 ref={heading} tabIndex={-1}>{toolHeading(page)}</h1>
       <a href="/guide" target="_blank" rel="noopener">Guide ↗</a>
     </div>
-    {!(["research","prompts"].includes(page))&&<div className="scene" key={page} ><div className="depth-art" style={{backgroundImage:"linear-gradient(90deg,#16130eef,transparent 75%),url(/"+covers[page]+".webp)"}}/>
-      <div>
-      <h1 ref={heading} tabIndex={-1}>{toolHeading(page)}</h1></div>
-    </div>}
-    {["research","prompts"].includes(page)&&<div className="collection-title"><h1 ref={heading} tabIndex={-1}>{toolHeading(page)}</h1></div>}
     {offline&&<p role="alert">Couldn’t load the shelf. <button className="plain" onClick={()=>{fail(false);retry(n=>n+1)}}>Retry</button></p>}
     {(s.error||s.busy)&&<div className="notice-stack">
       {s.error&&<div role="alert">{s.error}<button aria-label="Dismiss error" onClick={()=>s.setError("")}>×</button></div>}
@@ -154,7 +137,7 @@ export function Studio({initial="find"}:{initial?:Page}){
     {pages.map(target=>{
       const View=views[target];
       return <div key={target+(target==="test"?s.result?.ticket:"")} className="tool-panel" hidden={target!==page}>
-        {(target==="settings"?page==="settings":visited.includes(target)) && <View key={target==="brief"?s.template:target} s={s}/>}
+        {(target==="settings"||target==="account"?page===target:visited.includes(target)) && <View key={target==="brief"?s.template:target} s={s}/>}
       </div>;
     })}
     <div className="tool-end"><button onClick={()=>go("dashboard")}>Dashboard</button><a href="/guide" target="_blank" rel="noopener">Guide ↗</a><button onClick={()=>{window.scrollTo(0,0);trigger.current?.focus({preventScroll:true})}}>Back to top ↑</button></div>

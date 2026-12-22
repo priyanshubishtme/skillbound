@@ -47,7 +47,7 @@ test("Build steps stay in flow and Back restores the draft",async({page})=>{
   await task.fill("Summarize a project");
   await page.getByText("3 · Review").click();
   const steps=page.locator("#build-steps");
-  expect(await steps.evaluate(el=>el.getBoundingClientRect().top>=document.querySelector(".scene")!.getBoundingClientRect().bottom)).toBe(true);
+  expect(await steps.evaluate(el=>el.getBoundingClientRect().top>=document.querySelector(".page-line")!.getBoundingClientRect().bottom)).toBe(true);
   await page.locator(".primary-tools a[href='/scan']").click();
   await page.getByRole("button",{name:"← Back",exact:true}).click();
   await expect(page).toHaveURL(/build$/);

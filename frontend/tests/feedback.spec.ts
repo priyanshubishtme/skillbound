@@ -28,7 +28,7 @@ test("JSON prompt keeps technique and round limit when opened in editor",async({
 });
 
 test("Guest account actions open and dismiss a modal",async({page})=>{
-  await page.goto("/settings");
+  await page.goto("/account");
   await page.getByRole("button",{name:"Sign up",exact:true}).click();
   const modal=page.getByRole("dialog");
   await expect(modal.getByLabel("Username")).toBeVisible();

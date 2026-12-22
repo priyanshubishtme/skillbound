@@ -1,7 +1,7 @@
 import { brand } from "../config/brand";
 
-export function Logo() {
-  return <a className="logo" href="/" aria-label={brand.name + " home"}>
+export function Logo({dashboard}:{dashboard?:()=>void}={}) {
+  return <a className="logo" href={dashboard?"/dashboard":"/"} onClick={dashboard?e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();dashboard()}}:undefined} aria-label={brand.name + (dashboard?" dashboard":" home")}>
     <svg viewBox="0 0 48 48" width="42" aria-hidden="true">
       <path fill="currentColor" d="M2 13Q15 14 22 23V43Q14 36 2 35ZM46 13Q33 14 26 23V43Q34 36 46 35Z"/>
       <path d="M24 0Q25 10 34 11Q25 12 24 22Q23 12 14 11Q23 10 24 0"/>
@@ -30,7 +30,7 @@ export function Header() {
     <div className="quick-links">
     <a className="member-link" href="/guide">Guide</a>
     <a className="preview-login" href="/login">Sign in</a>
-    <a className="account-link" href="/settings" aria-label="Account settings" title="Account settings">
+    <a className="account-link" href="/account" aria-label="Account settings" title="Account settings">
       <svg viewBox="0 0 24 24" width="21" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
         <circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2Z"/>
       </svg><span>Account</span>

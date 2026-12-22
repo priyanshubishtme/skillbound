@@ -17,13 +17,13 @@ export function Dashboard({s}:Props){
     api<NonNullable<typeof user>>("session").then(identify).catch(()=>identify(undefined));
   },[s.page]);
   return <>
-    <div className="brief-row"><h2>{user?.username?"Welcome, "+user.username:"Your workspace"}</h2>
+    {user?.username&&<div className="brief-row"><p className="desk-welcome">Welcome, {user.username}</p>
       <div className="toolbar">
         {stats?.admin&&<a className="chip" href="/admin">Administration ↗</a>}
-        <button className="chip" onClick={()=>s.go("settings")}>Account</button>
+
         {user?.hosted&&<form method="post" action="/logout"><button className="plain">Sign out</button></form>}
       </div>
-    </div>
+    </div>}
     <div className="desk-cards">{routes.map(([page,text,image])=>
       <button key={page} onClick={()=>s.go(page)}>
         <img src={"/"+image+".webp"} alt=""/><b>{toolHeading(page)} ↗</b>{text}
@@ -31,16 +31,22 @@ export function Dashboard({s}:Props){
     <section className="desk-library">
       <div><small>SKILL LIBRARY</small>
         <h3>{stats?stats.indexed.toLocaleString("en-US")+" indexed skills":"Browse the full directory"}</h3>
-        <p>{stats?.featured?.toLocaleString("en-US")} featured · {s.selected.length} selected · {s.scans.length} scanned in this tab</p>
+        <p>Browse {stats?.featured?.toLocaleString("en-US")} featured skills or search the full directory. Select up to five to scan and combine.</p>
       </div>
       <button className="button" onClick={()=>{s.setDirectoryIntent({query:"",category:""});s.go("library")}}>Full directory →</button>
       <button className="chip" onClick={()=>s.go("library")}>Open library</button>
     </section>
+    <h2>Prompts and research</h2>
     <div className="desk-links">
-      {(["prompts","brief","design","research","reports"] as Page[]).map(p=>
-        <button key={p} onClick={()=>s.go(p)}>{toolHeading(p)} →</button>)}
-      <a href="/guide" target="_blank" rel="noopener">Field guide ↗</a>
-      <a href="/#faq" target="_blank" rel="noopener">FAQs ↗</a>
+      {([
+        ["prompts","Adapt an example for writing, coding or design.","Browse templates"],
+        ["brief","Turn your task, context and constraints into a prompt.","Write a prompt"],
+        ["design","Turn design requirements into an agent.md file.","Create instructions"],
+        ["research","Choose a method and plan which sources to check.","Explore topics"]
+      ] as [Page,string,string][]).map(([p,description,action],i)=>
+        <button key={p} onClick={()=>s.go(p)}><small>0{i+1}</small><b>{toolHeading(p)}</b>
+          <span>{description}</span><strong>{action} →</strong></button>)}
     </div>
+    <button className="report-jump" onClick={()=>s.go("reports")}><b>Phishing reports ↗</b> Compare published measures across 249 countries and territories.</button>
   </>
 }

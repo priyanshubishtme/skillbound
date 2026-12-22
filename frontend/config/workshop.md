@@ -66,6 +66,8 @@ Follow the numbered steps to draft, import, review and export. Check the exact o
 
 ## Write a prompt and test a skill
 
+In Write a prompt, use Create agent.md from prompt or paste instructions directly into Design brief. The editor uses local rules to add implementation and testing guidance. Download agent.md and give it to your coding agent. For a multi-page specification, expand Add pages, copy and visual styles and complete each page before exporting.
+
 In /design, write the goal and visual rules once. Add a page for each destination, then use Text, Feature, Steps, Question and Contact to arrange its sections. Choose Full preview to read the site at desktop or phone width. Illustrations show placement. Your agent implements the actual pages.
 
 Download JSON to resume later through Continue from a saved brief. Download Markdown to share with a developer. Both contain all pages. Drafts stay in this tab until you download them or send them to another tool.
@@ -76,7 +78,7 @@ Prompt templates produce instructions for a chat or agent. Pick a print, fill th
 
 Choose Play tour to rotate automatically, hover to pause or select a print by name. Research has 18 templates. GitHub collection shows 34 pinned workflows alongside topic matches.
 
-Use a gallery on /prompts or /research. The WebGL room switches to a grid if 3D rendering is unavailable. Drag horizontally, swipe, press arrow keys in the gallery or choose Grid view. Open the selected print to customize its details. Each research topic starts with a sample question. Set scope and sources, then download a research plan, edit it as a prompt or scan the original workflow to start a build. Related entries come from the directory. Their category is inferred from names and metadata. Verify their contents before reuse. A plan does not retrieve papers or verify citations.
+Choose an illustrated card in Prompt templates. Research uses a 3D wall with a grid fallback when WebGL is unavailable. Swipe, use the arrow keys or select a topic by name. Each research topic starts with a sample question. Set scope and sources, then download a research plan, edit it as a prompt or scan the original workflow to start a build. Related entries come from the directory. Their category is inferred from names and metadata. Verify their contents before reuse. A plan does not retrieve papers or verify citations.
 
 The prompt editor offers plain text, Markdown and JSON. If the final text is already JSON, its structure is retained. Otherwise JSON wraps the edited text in a prompt field.
 
@@ -96,7 +98,7 @@ In Build, open Start from an example or an existing plan. The WordPress example 
 
 ## Access and data
 
-Use Dashboard for your tools, All tools for research and settings, and Back to return to the previous tool. The logo opens the public homepage. Download unfinished work before leaving the workspace.
+Use Dashboard for your tools, All tools for research and settings, and Back to return to the previous tool. The workspace logo returns to Dashboard. Account manages sign-in and access. Settings manages optional connections. Download unfinished work before leaving the workspace.
 
 Guests can use local tools. Membership saves up to five indexed IDs on request. Sign-out and reload clear the editor. Hosted membership requires an invitation. Sessions and scan tickets expire within an hour and end on server restart. Member passwords use Argon2id. The private owner credential uses bcrypt. Sign-in and signup share six attempts per minute. The single-server deployment shares a per-minute budget of 60 API requests including 14 writes or live searches and five model requests. External provider quotas and charges are separate. Hosted HTTPS protects transport. Usernames and saved IDs are readable by the database operator. Protect the volume and backups. Never put API tokens in skill files, search terms or browser storage.
 

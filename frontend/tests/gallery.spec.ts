@@ -13,6 +13,7 @@ for(const width of [320,774,1440]){
   test("Design exports preserve copy and visual settings at "+width,async({page})=>{
     await page.setViewportSize({width,height:850});
     await page.goto("/design");
+    await page.getByText("Add pages, copy and visual styles").click();
     const doc=page.locator(".document:visible");
     await expect(doc.getByText(/Download/).first()).toBeDisabled();
     const requests:string[]=[];
@@ -48,9 +49,7 @@ test("Research gallery navigation and related listings",async({page})=>{
   const gallery=page.locator(".rotunda:visible");
   await gallery.locator(".room").press("ArrowRight");
   await expect(gallery.locator("h2")).toHaveText("User interviews");
-  await gallery.getByRole("button",{name:/Grid view/}).click();
-  await expect(gallery.locator(".flat-art button")).toHaveCount(18);
-  await gallery.getByRole("button",{name:"Market research"}).click();
+  await gallery.getByLabel("Select a print").selectOption({label:"Market research"});
   await page.getByLabel("Your question").fill("Where are customers underserved?");
   const json=await download(page,"json","market-landscape");
   expect(JSON.parse(json).question).toBe("Where are customers underserved?");
@@ -60,17 +59,10 @@ test("Research gallery navigation and related listings",async({page})=>{
   await expect(page.locator("article:visible h3")).toBeVisible();
 });
 
-test("Drag around the prompt gallery then export the selected prompt",async({page})=>{
+test("Choose an illustrated prompt and export it",async({page})=>{
   await page.goto("/prompts");
-  const gallery=page.locator(".rotunda:visible");
-  await gallery.locator(".room").scrollIntoViewIfNeeded();
-  await page.evaluate(()=>document.fonts.ready);
-  const box=(await gallery.locator(".room").boundingBox())!;
-  const x=box.x+box.width*.5,y=box.y+box.height*.45;
-  await page.mouse.move(x,y);await page.mouse.down();
-  await page.mouse.move(x-102,y,{steps:8});await page.mouse.up();
-  await expect(gallery.locator("h2")).toHaveText("Scroll story");
-  await gallery.getByText("Open print ↗").click();
+  await expect(page.locator(".room")).toHaveCount(0);
+  await page.getByRole("button",{name:/Scroll story/}).click();
   await page.getByText("Use example",{exact:true}).click();
   await page.getByRole("button",{name:"JSON",exact:true}).click();
   const pending=page.waitForEvent("download");

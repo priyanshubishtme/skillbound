@@ -62,7 +62,7 @@ export function useTechnique(clear:()=>void){
       onChange={e=>{edit(e.target.value);clear()}}/></label>}
     <div className="toolbar"><b>Prompt layout</b>{layouts.map(l=>
       <button key={l} className="chip" aria-pressed={layout===l} onClick={()=>{format(l);clear()}}>{l}</button>)}</div>
-    <small>02　CHOOSE A TASK TEMPLATE</small>
+    <small>02　DESCRIBE YOUR TASK</small>
   </section>;
   return {controls,render,layout,name};
 }

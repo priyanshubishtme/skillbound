@@ -48,6 +48,7 @@ export function useStudio() {
   const [directoryIntent,setDirectoryIntent]=useState<{query:string;category:string;online?:boolean}>();
   const [query,setQuery] = useState("");
   const [logs,setLogs] = useState<string[]>([]);
+  const [principles,describe]=useState("");
   const [template,setTemplate] = useState("");
   const [attachment,attach]=useState<{kind:"designBrief"|"promptDraft";text:string}>();
   const [step,setStep] = useState(0);
@@ -64,7 +65,7 @@ export function useStudio() {
   const approved = scans.filter(s=>s.report.score < 30 ||
     (s.report.score < 70 && accepted.includes(s.ticket)));
   const addScan = (row:Scan)=>setScans(old=>[row,...old.filter(s=>s.report.hash!==row.report.hash)]);
-  return {attachment,attach,directoryIntent,setDirectoryIntent,template,setTemplate,answers,setAnswers,books,setBooks,selected,setSelected,scans,setScans,
+  return {principles,describe,attachment,attach,directoryIntent,setDirectoryIntent,template,setTemplate,answers,setAnswers,books,setBooks,selected,setSelected,scans,setScans,
     addScan,accepted,setAccepted,approved,result,setResult,key,setKey,busy,error,setError,
     run,query,setQuery,logs,setLogs,step,setStep};
 }

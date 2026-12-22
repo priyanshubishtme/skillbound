@@ -71,7 +71,6 @@ export function Gallery({labels,active,select,open,title,offset=0}:Props){
         {labels.map((label,i)=><option key={label} value={i}>{label}</option>)}
       </select>
       {!flat&&<button aria-pressed={rolling} onClick={()=>{zoom(false);roll(!rolling)}}>{rolling?"Pause tour":"Play tour ▷"}</button>}
-      <button onClick={()=>{roll(false);toggle(!flat)}}>{flat?"3D gallery":"Grid view"}　{flat?"◉":"▦"}</button>
     </div>
     {flat?<div className="flat-art">{labels.map((label,i)=>
       <button key={label} aria-pressed={i===active} onClick={()=>{select(i);enter()}}>
@@ -115,7 +114,7 @@ export function Gallery({labels,active,select,open,title,offset=0}:Props){
       <div className="hall-buttons">
         <button aria-label="Previous print" onClick={()=>turn(-1)}>←</button>
         <button aria-label="Next print" onClick={()=>turn(1)}>→</button>
-        <button onClick={enter}>Open print ↗</button>
+        <button onClick={enter}>Edit research plan ↓</button>
       </div>
     </div>
     {!flat&&<p>{rolling?(hover||focus||drag?"Tour paused while you inspect the artwork. Move away to resume.":"Tour playing · Next in 3.6 seconds — "+labels[wrap(active+1)]):"Drag or use the arrows to choose. Play tour cycles through the collection every 3.6 seconds."}</p>}

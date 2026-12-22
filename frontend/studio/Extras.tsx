@@ -1,6 +1,6 @@
 import {saveDocument} from "./DocumentExport";
 import {Drop} from "./Drop";
-import {Gallery} from "./Gallery";
+import {Print} from "./Print";
 import {useTechnique} from "./Techniques";
 import { useState, useEffect, useRef } from "react";
 import { api, Props } from "./state";
@@ -30,24 +30,16 @@ export function Settings({s}:Props){
       if(form)new FormData(form).forEach((v,k)=>body.set(k,String(v)));
       const response=await fetch("/api/account/"+action,{method:"POST",body,signal:AbortSignal.timeout(15000)});
       if(!response.ok){warn((await response.json()).detail);return}
-      s.setKey("");location.replace(action==="logout"?"/settings":"/dashboard");
+      s.setKey("");location.replace(action==="logout"?"/account":"/dashboard");
     }catch{warn("Unable to reach the account service.")}
     finally{wait(false)}
   }
   const [draft,type]=useState("");
   const [show,reveal]=useState(false);
-  return <><div className="tool-shortcuts">
-    <small>SETTINGS</small>{session&&(!session.hosted||session.username==="owner")&&<a className="chip" href="/admin">Administration ↗</a>}
-    {["Account","AI key","Discovery"].map((title,i)=><button key={title}
-      onClick={()=>document.querySelectorAll(".connections .paper:not(dialog)")[i]?.scrollIntoView()}>{title} ↓</button>)}
-  </div><section className="status-strip" aria-label="Workspace status">
-    <div><small>WORKSPACE</small><b>{session?session.username||"Guest · this tab":"Connecting…"}</b></div>
-    <div><small>LIBRARY</small><button className="plain" onClick={()=>s.go("library")}>Saved skills →</button></div>
-    <div><small>DISCOVERY</small><b>{session?.github?"GitHub token configured":"Public search"}</b></div>
-    <div><small>AI ASSISTANCE</small><b>{s.key?"Key in memory":"Manual mode"}</b></div>
-  </section><div className="split connections">
+  if(s.page==="account")return <div className="account-grid">
     <aside className="paper">
-      <small>01　ACCOUNT</small><h3>{session?.username||"Your session"}</h3>
+      <small>{session?.hosted?"HOSTED ACCOUNT":"LOCAL SESSION"}</small>
+      <h3>{session?session.username||"Guest":"Checking session…"}</h3>
       {error&&!session && <p role="alert">{error}</p>}
       {session && (session.username?<><p>Signed in · {Math.ceil(session.remaining/60)} min left</p>
         {session.hosted?<form method="post" action="/logout"><button className="button">Sign out</button></form>:
@@ -77,9 +69,16 @@ export function Settings({s}:Props){
       <p>Changing sessions clears unsaved work. Download your files first.</p>
 
     </aside>
-    <div>
+    <section className="paper account-actions">
+      <h3>Manage access</h3>
+      <button onClick={()=>s.go("library")}>Library →<span>Save or restore your selection of indexed skills.</span></button>
+      <button onClick={()=>s.go("settings")}>Settings →<span>Manage the optional OpenAI key and search providers.</span></button>
+      {session&&(!session.hosted||session.username==="owner")&&<a href="/admin">Administration ↗<span>Owner access for catalog updates{session.hosted?" and invitations":""}.</span></a>}
+    </section>
+  </div>;
+  return <div className="account-grid connections">
       <section className="paper">
-        <small>02　OPTIONAL AI</small><h3>OpenAI</h3>
+        <small>OPTIONAL AI</small><h3>OpenAI</h3>
         <b className="signal">{s.key?"Key loaded · unverified":"Key-free mode"}</b>
         <p>Leave blank to build locally on the server. Add a key for model-assisted drafts, scan explanations and test comparisons.</p><p>15 minutes in this tab · 5 requests/min · Provider fees may apply</p>
         <label>Session key<input type={show?"text":"password"} autoComplete="off" placeholder="Paste your API key"
@@ -93,15 +92,14 @@ export function Settings({s}:Props){
           <p>With a key loaded, builds send the task and workflow. Rewrites, explanations and comparisons send the selected content when requested. Refreshing clears the key.</p>
         </details>
       </section>
-      <section className="paper"><small>03　DISCOVERY</small><h3>Public search</h3>
+      <section className="paper"><small>DISCOVERY</small><h3>Public search</h3>
         <p>The featured shelf is a subset of the saved directory. Find online sends keywords to public providers. A server token enables GitHub code search. The optional Vercel token adds skills.sh API results. Neither is required to browse saved skills.</p>
         {session && <dl>{[["Featured shelf",counts?counts.featured.toLocaleString():"—"],["Full directory",counts?counts.indexed.toLocaleString():"—"],["GitHub",session.github?"Token configured":"Public access"],
           ["Vercel API",session.vercel?"Token configured":"Off"]].map(([name,value])=>
           <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>}
         <button className="chip" onClick={()=>s.go("library")}>Search skills →</button>
       </section>
-    </div>
-  </div></>;
+  </div>;
 }
 
 type Comparison={a:string;b:string;verdict:string;assisted:string};
@@ -321,17 +319,16 @@ export function Prompts({s}:Props){
       <button onClick={()=>editor.current?.scrollIntoView()}>Customize template ↓</button>
       <button onClick={()=>document.querySelector(".prompt-sheet")?.scrollIntoView()}>Jump to preview ↓</button>
     </div>
-    <Gallery labels={templates.map(t=>t[0])} active={index} title="Prompt collection"
-      select={changeTemplate} open={()=>editor.current?.scrollIntoView({block:"start"})}/>
-    <div ref={editor}><h2>Prompt library.</h2></div>
-
-    <p>Choose a method for your agent, then pick a starting task. Try the example or supply your own text.</p>
-    {technique.controls}
     <label>Search templates<input type="search" placeholder="Try WordPress, review or interview" value={filter} onChange={e=>searchTemplates(e.target.value)}/></label>
     {filter&&<button className="plain" onClick={()=>searchTemplates("")}>Show all {templates.length} templates</button>}
     {!visible.length&&<p>No matches. Try a shorter search or describe your own task below.</p>}
     <div className="templates">{visible.map(({name,tags,i})=>
-      <button key={i} aria-pressed={index===i} onClick={()=>changeTemplate(i)}><small>{tags}</small>{name}</button>)}</div>
+      <button key={i} aria-pressed={index===i} onClick={()=>{
+        changeTemplate(i);editor.current?.focus()
+      }}><Print index={i}/><span><small>{tags}</small><b>{name}</b></span></button>)}</div>
+    <div ref={editor} tabIndex={-1} className="template-heading"><h2>{templates[index][0]}</h2>
+      <p>Use the example or add your own task. Choose how the agent should work and how to format the prompt.</p></div>
+    {technique.controls}
     {index===9&&<button className="chip" onClick={()=>{s.setDirectoryIntent({category:"",query:"wordpress"});s.go("library")}}>Browse WordPress skills →</button>}
     <div className="sample">
       <small>EXAMPLE · {templates[index][0]}</small>
