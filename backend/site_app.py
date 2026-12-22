@@ -53,7 +53,7 @@ async def page_security(request: Request, call_next):
     response.headers["X-Frame-Options"] = "DENY"
     if name.startswith("_next/static/"):
         response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
-    elif response.status_code == 200 and request.url.path in PUBLIC_SITE - {"/"}:
+    elif response.status_code == 200 and request.url.path in PUBLIC_SITE - {"/", "/guide"}:
         response.headers["Cache-Control"] = "public, max-age=86400"
     return response
 

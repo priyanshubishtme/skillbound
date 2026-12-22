@@ -21,9 +21,11 @@ def test_owner_session(monkeypatch):
     def home():
         return "demo"
 
+    site.get("/guide")(home)
+    assert c.get("/guide").json() == "demo"
     assert c.get("/").json() == "demo"
     assert c.get("/api/appearance").json() == {"preview": True}
-    for path in ("/library", "/guide", "/admin", "/scan"):
+    for path in ("/library", "/dashboard", "/admin", "/scan"):
         assert c.get(path).headers["location"] == "/login"
     assert c.post("/api/appearance").status_code == 401
     headers = {"origin": origin}
@@ -35,7 +37,7 @@ def test_owner_session(monkeypatch):
     assert c.post("/login", data={"password":"test-only"}).status_code == 403
     assert c.post("/login", headers=headers, data={"password":"no"}).status_code == 401
     result = c.post("/login", headers=headers, data={"password":"test-only"})
-    assert result.status_code == 303
+    assert result.status_code == 303 and result.headers["location"] == "/dashboard"
     assert "HttpOnly" in result.headers["set-cookie"]
     assert "Secure" in result.headers["set-cookie"]
     cookie = result.headers["set-cookie"].split(";")[0]
@@ -73,7 +75,8 @@ def test_invited_member(monkeypatch, tmp_path):
     monkeypatch.setenv("STUDIO_INVITE", data["invite"])
     assert "Invitation code" in c.get("/signup").text
     assert c.post("/signup", data={**data,"username":"owner"}).status_code == 401
-    assert c.post("/signup", data=data).status_code == 303
+    assert c.post("/signup", data=data).headers["location"] == "/dashboard"
+    assert c.get("/admin").headers["location"] == "/dashboard"
     assert c.get("/who").json() == "reader"
     assert c.post("/logout").status_code == 303
     assert c.get("/who").status_code == 303

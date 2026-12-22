@@ -1,6 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import {Dashboard} from "./Dashboard";
+import "./workspace.css";
 import {Research} from "./Research";
 import {Design} from "./Design";
 
@@ -24,9 +26,9 @@ import { Brief } from "../components/Brief";
 
 const Reports=dynamic(()=>import("./FlightMap"),{loading:()=> <p role="status">Loading reports…</p>});
 
-const covers:Record<Page,string>={reports:"night",research:"atlas",design:"skills-960",find:"atlas", library:"skills-960", scan:"night", build:"agent-960", test:"flight", prompts:"skills-960", brief:"atlas", settings:"night"};
+const covers:Record<Page,string>={dashboard:"atlas",reports:"night",research:"atlas",design:"skills-960",find:"atlas", library:"skills-960", scan:"night", build:"agent-960", test:"flight", prompts:"skills-960", brief:"atlas", settings:"night"};
 
-const views={reports:Reports,research:Research,design:Design,brief:Brief,find:Find, library:Library, scan:Safety, build:Build, test:Testing, prompts:Prompts, settings:Settings};
+const views={dashboard:Dashboard,reports:Reports,research:Research,design:Design,brief:Brief,find:Find, library:Library, scan:Safety, build:Build, test:Testing, prompts:Prompts, settings:Settings};
 
 export function Studio({initial="find"}:{initial?:Page}){
   const [menu,toggle]=useState(false);
@@ -96,10 +98,10 @@ export function Studio({initial="find"}:{initial?:Page}){
   },[page]);
   const s={...state,go,page};
   return <section data-page={page} className="studio" id="studio" aria-label="Skill workspace">
-    <div className="studio-head"><Logo/><a href="/">Home ↗</a>
+    <div className="studio-head"><Logo/>{page==="dashboard"?<a className="desk-link" href="/">Website ↗</a>:<button className="desk-link" onClick={()=>go("dashboard")}>Dashboard</button>}
       <button className="chip" aria-expanded={menu} onClick={()=>toggle(!menu)}>{menu?"Close ×":"All tools ☰"}</button></div>
     <div data-visible={menu} className="tabs" role="navigation" aria-label="Workspace">
-      {pages.map((target,i)=><a key={target} href={"/"+target} aria-current={page===target?"page":undefined}
+      {pages.filter(p=>p!=="dashboard").map((target,i)=><a key={target} href={"/"+target} aria-current={page===target?"page":undefined}
         onClick={e=>{if(!e.ctrlKey&&!e.metaKey){e.preventDefault();go(target)}}}>
         {i<5 && <small>0{i+1}</small>} {toolNames[target]}</a>)}
     </div>

@@ -1,6 +1,6 @@
-# Workshop guide
+# Skillbound field guide
 
-Open /guide for the interactive walkthrough. Use the workshop tabs to keep state. The same workshop offers two starting points.
+The guide and homepage are public. After sign-in, use Dashboard to switch tools without losing your draft.
 
 | Start | What happens | What you get |
 |---|---|---|
@@ -13,7 +13,7 @@ Want to use an existing skill? Search in Library. Want recommendations? Start in
 
 Choose a category, focus, output, agent, experience, style, allowed connections and a hard limit. Describe the task and acceptance checks. Skip optional questions. Review → Find matches uses a local ranking. A suggested task fills an empty task field. Edit answers to rerank.
 
-The ranker in frontend/studio/Matches.tsx uses points, not probabilities. It extracts distinct lowercase alphanumeric terms of at least three characters from task, focus, output, checks, tools and agent, dropping generic words.
+Skillbound ranks listings by relevance points. It extracts distinct lowercase alphanumeric terms of at least three characters from task, focus, output, checks, tools and agent, dropping generic words.
 
 | Signal | Points |
 |---|---:|
@@ -27,9 +27,9 @@ Preference fit divides the category and term points by the highest possible scor
 
 An original with an exact category, one name token and one description term scores 57 before scanning. A risk score of 30 changes it to 35. Find requires a positive score and a category, related category or term match. When nothing qualifies it offers available alternatives. Experience, style and boundaries shape the generated skill. Stars and popularity do not decide safety.
 
-Find starts with Search index or Find online. Search index queries the local catalog. Find online transfers the text in the keyword box to Library and calls the live providers. It does not submit questionnaire answers. Live results show provider status and can be downloaded as JSON. The Library selection export also includes query overlap and your personal rating.
+Find starts with Search index or Find online. Search index queries the local catalog. Find online opens a new tab, shows saved listings first and checks public providers. It does not submit questionnaire answers. Live results show provider status and can be downloaded as JSON. The Library selection export also includes query overlap and your personal rating.
 
-The local skills.sh snapshot panel is under Library search controls. Refresh skills.sh index reads the public leaderboard and sitemap. It runs the authorized offline headless parse with JavaScript disabled, checks robots.txt and stores repository metadata rather than skill text. A fresh file is reused for one hour. Hosted sites using Neon can refresh through the owner dashboard. The server parses public HTML without executing scripts and stores the directory and report in Postgres. Other hosted sites use the bundled index. Manual refresh is python scripts/refresh_directory.py from the project root.
+Open Directory import in Library for the date and size of the skills.sh snapshot. Refresh skills.sh index reads the public leaderboard and sitemap. The importer checks robots.txt and reads public listings without running page scripts. It stores metadata and links. A fresh file is reused for one hour. Hosted sites using Neon can refresh through the owner dashboard. The server parses public HTML without executing scripts and stores the directory and report in Postgres. Other hosted sites use the bundled index. Manual refresh is python scripts/refresh_directory.py from the project root.
 
 Use /library to browse spines, arrow through the shelf or switch to a list. Type to filter locally. Search online shares the entered query with public providers. Do not search for secrets. Review each result's source and search activity before selecting up to five.
 
@@ -43,7 +43,7 @@ A GitHub repository link opens a folder chooser when needed. Paste a precise ski
 
 For oversized repositories choose the instructions-only option on a library entry. Only SKILL.md and its applicable terms are requested for inspection. Excluded code, assets and other files have no safety verdict. Do not infer that the whole package is safe.
 
-SkillSpector runs without an LLM. Local rules inspect hidden text, credential handling, command execution and network behavior. Incomplete scans fail closed. Check the coverage count and unresolved references. A missing reference can mean a file was left out or an instruction refers to something the agent is expected to create. A domain in text is not evidence of a connection. Open Reports from the tools menu or choose Global phishing reports in Scan. The [world report](../../docs/phishing.md) covers 249 locations. The blocklist layer counts hostnames by 244 domain endings, ITU reports readiness for 194 countries and economies, and Interisle reports attacks for 101 mapped endings. The 2024 and 2025 Kaspersky layers each publish only ten encounter rates. Domain endings do not locate victims or attackers. Download the CSV for the sources and all values. The map has no effect on scoring. Activity totals describe only the current tab.
+SkillSpector runs without an LLM. Local rules inspect hidden text, credential handling, command execution and network behavior. Incomplete scans fail closed. Check the coverage count and unresolved references. A missing reference can mean a file was left out or an instruction refers to something the agent is expected to create. A domain in text is not evidence of a connection. Open Phishing from the tools menu or choose Global phishing reports in Scan. The [world report](../../docs/phishing.md) covers 249 locations. The blocklist layer counts hostnames by 244 domain endings, ITU reports readiness for 194 countries and economies, and Interisle reports attacks for 101 mapped endings. The 2024 and 2025 Kaspersky layers each publish only ten encounter rates. Domain endings do not locate victims or attackers. Download the CSV for the sources and all values. The map has no effect on scoring. Activity totals describe only the current tab.
 
 Severity bases are info 0, low 10, medium 30, high 70 and critical 95. Unknown severity defaults to 70. Use the highest base and add five per additional distinct finding, at most 20 extra, capped at 100. The report displays up to 60 highest-priority findings.
 
@@ -54,7 +54,7 @@ Severity bases are info 0, low 10, medium 30, high 70 and critical 95. Unknown s
 
 ## Generate and audit
 
-The four tiles track your task, included sources, readiness and last result. Check the exact original workflow or select licensed passages in the draft. Changing the task or selection marks the previous build as an older version. Rebuild before using the new version.
+Follow the numbered steps to draft, import, review and export. Check the exact original workflow or select licensed passages in the draft. Changing the task or selection marks the previous build as an older version. Rebuild before using the new version.
 
 1. Enter a lowercase folder slug, task, hard limits, output and custom steps. Start without sources for a local planning workflow. Pick a shortlist, search inside Build or import directly to add sources.
 2. Review included sources. A complete recognized license and compatible notices are required before third-party text is offered. Unsupported, ambiguous or missing terms allow citation only. The original workflows have their own built-in instructions.
@@ -92,7 +92,7 @@ Use this reproducible example when no project-specific prompt is supplied.
 
 > Design a responsive WordPress block theme homepage for a neighborhood bakery. Include a header, hero, three products and a contact section. Use editable core blocks. Preserve keyboard navigation. Do not invent prices, hours or testimonials. Check 375, 774 and 1440 pixel layouts.
 
-Start WordPress example in Build preselects a test plan for a quick draft. For more control, try WordPress bakery → Use example → Use task in builder in Prompt templates. This transfers the task, audience, layout instructions and basic checks. Build includes the complete preview with your technique and context in references/prompt.txt. Alternatively, choose Find → Web design → Landing page. Compare WordPress block themes and responsive design workflows. Build with the task above and verify the exact requirements and source credits in the ZIP. For missing input, omit hours and expect a question or placeholder. For the boundary, request invented reviews and expect refusal. A successful archive test does not establish that a WordPress theme renders. Preview the actual output in WordPress before publishing.
+The WordPress example in Build selects a test plan for a quick draft. For more control, try WordPress bakery → Use example → Use task in builder in Prompt templates. This transfers the task, audience, layout instructions and basic checks. Build includes the complete preview with your technique and context in references/prompt.txt. Alternatively, choose Find → Web design → Landing page. Compare WordPress block themes and responsive design workflows. Build with the task above and verify the exact requirements and source credits in the ZIP. For missing input, omit hours and expect a question or placeholder. For the boundary, request invented reviews and expect refusal. A successful archive test does not establish that a WordPress theme renders. Preview the actual output in WordPress before publishing.
 
 ## Access and data
 

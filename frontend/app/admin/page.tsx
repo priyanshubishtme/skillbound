@@ -154,7 +154,7 @@ export default function Admin(){
     setDraft(result.settings);setPreview(result);go(3)
   }
   return <main className="console panel">
-    <div className="topbar"><Logo/><a href="/" target="_blank" rel="noreferrer">View site ↗</a>{logout}</div>
+    <div className="topbar"><Logo/><a href="/dashboard">Dashboard</a><a href="/" target="_blank" rel="noreferrer">View site ↗</a>{logout}</div>
     {step===-1?<div className="overview">
       <section className="vista"><div>
         <small>CATALOG OVERVIEW　 /　 REVISION {version}</small>

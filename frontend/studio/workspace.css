@@ -1,0 +1,24 @@
+#studio .studio-head .desk-link{display:inline-flex;margin-left:auto;font-size:clamp(13px,1.5cqw,18px);font-weight:750}
+#studio .studio-head .desk-link:hover{text-decoration:underline}
+#studio .studio-head{gap:10px}
+.desk-cards,.desk-links{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr));margin:22px 0}
+.desk-cards button,.desk-links>*{text-align:left;padding:18px;border:1px solid #cfc4ae;border-radius:20px;background:#fffdf7;line-height:1.5;overflow-wrap:anywhere}
+.desk-cards button{align-content:start;display:grid}
+.desk-cards img{width:100%;aspect-ratio:2;object-fit:cover;border-radius:12px}
+.desk-cards b{font:750 clamp(21px,2cqw,34px) var(--display);letter-spacing:-.04em;margin:18px 0 8px}
+.desk-links>*{font-weight:700}
+.desk-cards button:hover,.desk-links>*:hover{background:#fae4aa;border-color:#5e4920}
+.desk-library{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:clamp(18px,3cqw,44px);background:#e1ece3;border-radius:22px}
+.desk-library>div{margin-right:auto}
+#studio .desk-library h3{margin:10px 0}
+#studio .desk-library p{margin:0}
+@container(max-width:940px){.desk-cards,.desk-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container(max-width:510px){
+ .desk-cards,.desk-links{grid-template-columns:1fr;gap:10px}
+ .desk-cards button{grid-template-columns:28% 1fr;column-gap:14px;font-size:14px;padding:12px}
+ .desk-cards img{grid-row:span 2;aspect-ratio:1}
+ .desk-cards b{margin:0 0 4px}
+ #studio .studio-head .logo{font-size:5cqw;gap:4px}
+ #studio .studio-head .logo svg{width:7cqw}
+ #studio .studio-head .chip{font-size:13px;padding-inline:8px}
+}

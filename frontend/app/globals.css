@@ -267,3 +267,6 @@ h1 svg { position:absolute; left:0; width:100%; bottom:-.065em; fill:var(--gold)
 .launch .report-feature:hover {background:#21544e}
 .launch .report-feature b {color:#ffda7a;margin:0 0 4px}
 @container(max-width:520px){.launch .report-feature{align-items:start;flex-direction:column}}
+
+[data-preview] .member-link,[data-preview] .endpaper a[href="/dashboard"]{display:none}
+[data-preview] .launch .preview-login{margin-top:14px}

@@ -12,7 +12,7 @@ from starlette.concurrency import run_in_threadpool
 
 COOKIE = "__Host-studio"
 LOGIN = Path(__file__).with_name("auth.html").read_text(encoding="utf8")
-PUBLIC_SITE = {"/", "/icon.svg", "/agent-480.webp", "/skills-480.webp", "/skills-960.webp",
+PUBLIC_SITE = {"/", "/guide", "/icon.svg", "/agent-480.webp", "/skills-480.webp", "/skills-960.webp",
                "/atlas.webp", "/night.webp", "/agent-960.webp", "/auth-display.woff2", "/auth-body.woff2"}
 
 
@@ -105,7 +105,7 @@ def install(app, limiter, local=False):
                 sessions.pop(next(iter(sessions)))
             token = secrets.token_urlsafe(32)
             sessions[identifier(token)] = (now + 3600, name)
-            response = page() if local else RedirectResponse("/", 303)
+            response = page() if local else RedirectResponse("/dashboard", 303)
             response.set_cookie(cookie, token, max_age=3600, secure=not local, httponly=True, samesite="strict")
             response.headers["Cache-Control"]="no-store"
             return response
@@ -114,6 +114,8 @@ def install(app, limiter, local=False):
                 return JSONResponse({"detail":"Session expired. Sign in again."},401)
             return RedirectResponse("/login",303)
         expires, request.state.username = sessions.get(token, (0,""))
+        if not local and path.rstrip("/") == "/admin" and request.state.username != "owner":
+            return RedirectResponse("/dashboard", 303, headers={"Cache-Control":"no-store"})
         request.state.remaining = max(0, int(expires-now))
         context = principal.set(token if token in sessions else "")
         try:

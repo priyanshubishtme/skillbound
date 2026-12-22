@@ -21,13 +21,14 @@ export function Header() {
   return <header>
     <Logo/>
     <nav aria-label="Main">
-      <a href="/find">Find a skill</a>
-      <a href="/library">Library</a>
+      <a className="member-link" href="/find">Find a skill</a>
+      <a className="member-link" href="/dashboard">Dashboard</a>
+      <a className="preview-login" href="/guide">Guide</a>
       <a href="#how">How it works</a>
       <a href="#faq">FAQ</a>
     </nav>
     <div className="quick-links">
-    <a href="/guide">Guide</a>
+    <a className="member-link" href="/guide">Guide</a>
     <a className="preview-login" href="/login">Sign in</a>
     <a className="account-link" href="/settings" aria-label="Account settings" title="Account settings">
       <svg viewBox="0 0 24 24" width="21" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">

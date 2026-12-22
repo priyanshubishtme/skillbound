@@ -6,8 +6,16 @@ import "./guide.css";
 
 export const metadata={title:"Guide · "+brand.name};
 
-const tools=[["library","Browse skills"],["scan","Scan a skill"],["reports","Phishing reports"],["build","Create a skill"],
-  ["design","Plan a website"],["prompts","Try templates"],["test","Compare answers"],["settings","Manage access"]];
+const diagrams=[
+  [["Search index","Saved catalog"],["Find matches","Ranked in this tab"],["Find online","Public providers"]],
+  [["0–29","Read before use"],["30–69","Review and confirm"],["70–100","Build blocked"]],
+  [["01 · Draft","Task and boundaries"],["02 · Import","Optional sources"],["03 · Build","Scan and export ZIP"]],
+  [["Brief","Describe pages"],["Skill","Package the brief"],["Test","Compare 3 scenarios"]],
+  [["Input","Bakery menu"],["Output","Editable blocks"],["Check","375, 774, 1440 px"]],
+  [["Public","Demo and guide"],["Member","Tools and saved skills"],["Owner","Invites and publishing"]]
+];
+const tools=[["library","Browse skills"],["scan","Scan a skill"],["build","Create a skill"],
+  ["prompts","Try templates"],["build","Build the example"],["settings","Manage access"]];
 
 function block(text:string,i:number){
   if(text.startsWith("|")){
@@ -33,12 +41,13 @@ export default function Guide(){
     return {title,blocks:body.join("\n").trim().split("\n\n")};
   });
   return <main className="handbook">
-    <div className="guide-top"><Logo/><a href="/library">Library</a><a href={brand.repository+"#readme"} target="_blank" rel="noreferrer">Docs ↗</a></div>
+    <div className="guide-top"><Logo/><a className="member-link" href="/dashboard">Dashboard</a><a className="preview-login" href="/login">Sign in</a><a href={brand.repository+"#readme"} target="_blank" rel="noreferrer">Docs ↗</a></div>
     <div className="guide-cover"><small>FIELD GUIDE　 /　01–06</small>
       <h1>From idea<br/>to skill.</h1>
-      <p>Start with a file you want to check or a task you want to automate.</p>
+      <p>Learn how to find a skill, check its instructions and build your own. Read freely. Sign in to use the tools.</p>
       <div><a href="/scan">Check a file ↗</a><a href="/build">Start a build ↗</a></div>
     </div>
+    <div className="guide-stats">{[["5","skills per selection"],["40","files per scan"],["3","test scenarios"],["249","report locations"]].map(([n,label])=><div key={label}><b>{n}</b>{label}</div>)}</div>
     <div className="jump-index">{chapters.map(({title},i)=><a key={title} href={"#chapter-"+i}>{i+1} · {title}</a>)}</div>
     <div className="reading">
       <aside><b>In this guide</b>{chapters.map(({title},i)=>
@@ -47,6 +56,8 @@ export default function Guide(){
       </aside>
       <div>{chapters.map(({title,blocks},i)=>
         <section key={title} id={"chapter-"+i}><small>CHAPTER　0{i+1}</small><h2>{title}</h2>
+          <figure className="guide-figure" aria-label={title}>{diagrams[i].map(([step,info])=>
+            <div key={step}><b>{step}</b>{info}</div>)}</figure>
           {blocks.map(block)}
           <a className="button" href={"/"+tools[i][0]}>{tools[i][1]} →</a>
         </section>)}</div>

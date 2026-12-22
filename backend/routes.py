@@ -52,7 +52,7 @@ last_attempt = 0.0
 def snapshot_status():
     stamp = catalog.SNAPSHOT_TIME or int((ROOT / "directory.json").stat().st_mtime)
     local = (postgres.enabled() or not os.getenv("STUDIO_DEPLOYMENT")) and (ROOT.parent / "scripts/refresh_directory.py").is_file()
-    return dict(local=local, leaders=len(LEADERS), indexed=browse("")["count"], saved=stamp)
+    return dict(local=local, leaders=len(LEADERS), indexed=len(ITEMS), featured=len(catalog.FEATURED), saved=stamp)
 
 
 def owner_only(request):

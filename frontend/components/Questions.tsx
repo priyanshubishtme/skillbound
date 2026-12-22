@@ -8,7 +8,7 @@ const questions = [
   ["Do I need an API key?",
     "No. Skill scanning and template building work without a model key. Connecting an AI provider is optional."],
   ["How do accounts work?",
-    "On the hosted site, owners and invited members use the same sign-in page. New members need an invitation code while registration is open. Open Account to save your shortlist or sign out. The local version also supports guests."],
+    "The demo and guide are public. Sign in to open your dashboard. Ask the owner for an invitation to join. In Settings, save up to five skills or sign out. The local version also supports guests."],
   ["Where does my task go?",
     "The editor runs in your tab. Builds and uploads go to the Skillbound server. Search terms go to external sources only on public search. Model features send content to OpenAI when connected. Refreshing clears the workspace. Never enter secrets in a task."],
 ];
@@ -34,7 +34,7 @@ export function Questions() {
           <a href="/find">Find a skill ↗</a>
         </section>
         <section><b>Tools</b>
-          <a href="/library">Skill library</a><a href="/scan">Safety check</a>
+          <a href="/dashboard">Dashboard</a><a href="/scan">Safety check</a>
           <a href="/build">Build a skill</a><a href="/test">Compare results</a>
         </section>
         <section><b>Resources</b><a href="/guide">Skillbound guide</a>

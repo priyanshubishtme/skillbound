@@ -12,9 +12,10 @@ export default function Home() {
     <Walkthrough/>
     <section className="launch">
       <h2>Choose your next step.</h2>
+      <p className="preview-login">Sign in for the tools below, or read the public guide first.</p>
       <div>
         <a href="/find"><b>Find a skill ↗</b>Get recommendations based on your task.</a>
-        <a href="/library"><b>Library ↗</b>Browse saved skills or search online.</a>
+        <a className="member-link" href="/library"><b>Library ↗</b>Browse saved skills or search online.</a>
         <a href="/scan"><b>Check a skill ↗</b>Inspect a link, file or folder.</a>
         <a href="/build"><b>Build a skill ↗</b>Start from scratch or combine sources.</a>
         <a href="/test"><b>Test a skill ↗</b>Compare answers and score each task.</a>
